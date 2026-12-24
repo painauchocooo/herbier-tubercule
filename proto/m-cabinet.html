@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
+<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<title>Tubercule — Le Cabinet</title>
+<style>
+  .ciel { overflow: hidden; bottom: 0; } #plante { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  #plante img, #plante canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #plante canvas { opacity: 0; mix-blend-mode: multiply; }
+  main { position: relative; z-index: 1; } .terre { padding-top: 12px; transition: background-color .35s, color .35s; }
+  .carton { height: auto; } .carton p { max-width: 34em; } .usage { font-weight: 500; } .titre { font: 400 31px/1.05 var(--f-titre); padding-right: 44px; }
+  .debut .bas { top: 48px; }   /* sous le nom, qui peut être long */
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; } dt { font-weight: 500; }
+  #point { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; border: 3px solid var(--cobalt); opacity: 0; } #point::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--cobalt); animation: pulse 1.8s ease-out infinite; }
+</style>
+</head>
+<body>
+<div class="ciel" aria-hidden="true"><div id="plante"></div><i id="point"></i></div>
+<main id="pas"></main>
+<section class="terre" aria-live="polite"><div class="carton"></div></section>
+<script src="donnees.js?v=1d5b8bc4"></script>
+<script src="m.js?v=1d5b8bc4"></script>
+<script>
+// Une plante, un écran. En glissant vers le haut, la caméra va d'un organe à l'autre et la terre prend la couleur de l'usage.
+menu(2);
+const i0 = CABINET.findIndex(p => p.slug === parent.TUB.id), k0 = i0 >= 0 ? i0 : Math.random() * CABINET.length | 0, p = CABINET[k0], apres = CABINET[(k0 + 1) % CABINET.length];
+document.title = "Tubercule — " + p.nom;
+const R = [{ x: 50, y: 50, z: 1, h: `<h1 class="nom">${p.nom}</h1><p class="latin">${p.latin}</p><p>${p.chapeau}</p>` },
+  ...p.notes.map(n => ({ x: n.x, y: n.y, z: 2.5, u: n.usage, pt: 1, h: `${n.usage ? `<p class="usage">${USAGES[n.usage]}</p>` : ""}<h2 class="titre">${n.titre}</h2><p>${n.texte}</p>` })),
+  ...(p.poison ? [{ x: 50, y: 50, z: 1, u: "empoisonner", mal: 1, h: `<h2 class="titre">Où est le poison</h2><p>${p.poison.resume}</p>` }] : []),
+  { x: 50, y: 50, z: 1, h: `<dl><dt>Famille</dt><dd>${p.famille}</dd><dt>Origine</dt><dd>${p.origine}</dd><dt>Toxine</dt><dd>${p.toxine}</dd></dl><div class="gestes"><a class="action" href="${FICHE(apres.slug)}">${apres.nom} →</a><a class="lien" href="collection.html">Index</a></div>` }];
+$("#pas").innerHTML = '<div class="pas"></div>'.repeat(R.length);
+const boite = $("#plante"), carton = $(".carton"), bloc = $(".terre"), point = $("#point"), im = new Image(); im.alt = ""; im.src = web(p.slug, "-600"); boite.append(im);
+let ratio = .75, ici = -1, W = 0, H = 0, raf = 0;
+im.decode().then(() => { ratio = im.naturalWidth / im.naturalHeight; dessiner(); const f = new Image(); f.alt = ""; f.src = p.image; return f.decode().then(() => { im.after(f); }).then(poison); }).catch(() => {});   // la planche en grand ensuite : on zoome dedans
+// le poison : les organes toxiques se teintent en rose, plus fort là où il est concentré
+async function poison() {
+  if (!p.poison?.masque) return; const m = new Image(); m.src = p.poison.masque; await m.decode();
+  const c = document.createElement("canvas"), w = c.width = 700, hh = c.height = Math.round(700 / ratio), g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(im, 0, 0, w, hh); const A = g.getImageData(0, 0, w, hh).data; g.clearRect(0, 0, w, hh); g.drawImage(m, 0, 0, w, hh); const d = g.getImageData(0, 0, w, hh), D = d.data;
+  for (let i = 0; i < D.length; i += 4) { const n = D[i + 3] < 128 ? 0 : D[i], o = A[i + 3] > 60 && n > 100; D[i] = 248; D[i + 1] = 60; D[i + 2] = 170; D[i + 3] = o ? n > 200 ? 235 : 100 : 0; }
+  g.putImageData(d, 0, 0); boite.append(c); dessiner();
+}
+// hauteur de la terre pour chaque texte, mesurée une fois
+function mesurer() {
+  W = innerWidth; H = innerHeight; const t = document.createElement("section"); t.className = "terre"; t.style.cssText = "visibility:hidden;height:auto"; document.body.append(t);
+  for (const r of R) { t.innerHTML = `<div class="carton">${r.h}</div>`; r.t = Math.min(H * .62, Math.max(190, t.offsetHeight)); } t.remove(); dessiner();
+}
+function dessiner() {
+  raf = 0; if (!W) return; const q = clamp(scrollY / H, 0, R.length - 1), a = R[Math.floor(q)], b = R[Math.min(R.length - 1, Math.floor(q) + 1)], f = q % 1, e = doux(doux(f)), mix = (x, y) => x + (y - x) * e;
+  const T = mix(a.t, b.t), C = H - T - 20, w = Math.min(W * .9, (H - 300) * .9 * ratio), h = w / ratio, z = r => r.z > 1 ? r.z : Math.min(1, (H - r.t - 46) / h), zz = Math.exp(mix(Math.log(z(a)), Math.log(z(b))));
+  bloc.style.height = T + "px"; boite.style.width = w + "px"; boite.style.height = h + "px"; boite.style.transform = `translate(${W / 2 - mix(a.x, b.x) / 100 * w * zz}px, ${C / 2 + 8 - mix(a.y, b.y) / 100 * h * zz}px) scale(${zz})`;
+  const c = boite.querySelector("canvas"); if (c) c.style.opacity = mix(a.mal || 0, b.mal || 0);
+  point.style.cssText = `left:${W / 2}px;top:${C / 2 + 8}px;opacity:${clamp((R[Math.round(q)].pt ? 1 : 0) * (1 - Math.min(f, 1 - f) * 5))}`;
+  const k = Math.round(q); if (k !== ici) { ici = k; carton.innerHTML = R[k].h; terre(R[k].u); $(".terre > .bas")?.remove(); if (k < R.length - 1) carton.insertAdjacentHTML("afterend", BAS); bloc.classList.toggle("debut", !k); }
+}
+const demander = () => { raf = raf || requestAnimationFrame(dessiner); };
+addEventListener("scroll", demander, { passive: true }); addEventListener("resize", mesurer); mesurer(); document.fonts.ready.then(mesurer);
+</script>
+<script src="menu.js?v=1d5b8bc4"></script>
+</body>
+</html>

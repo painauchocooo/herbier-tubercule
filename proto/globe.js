@@ -134,7 +134,7 @@ async function planter() {
     monde.rotation.set(tangage, -lacet, 0, "XYZ"); monde.updateMatrixWorld();
     for (const p of P) {
       if (!p.pret) continue;
-      const c = age > p.retard ? p.but : 0; p.vk += ((c - p.k) * 120 - p.vk * 13) * dt; p.k += p.vk * dt; p.survol += ((p === vu || p === choisi || p === clavier ? 1 : 0) - p.survol) * (1 - Math.exp(-dt * 10));
+      const c = age > p.retard ? p.but : 0; p.vk += ((c - p.k) * 120 - p.vk * 13) * dt; p.k += p.vk * dt; p.survol += ((p === vu || p === choisi || p === clavier || p === window.planete?.tete ? 1 : 0) - p.survol) * (1 - Math.exp(-dt * 10));
       base.copy(p.n).applyMatrix4(monde.matrixWorld); p.face = base.z; p.z = base.z;
       Zc.copy(camera.position).sub(base).normalize(); haut.copy(base).addScaledVector(Zc, -base.dot(Zc));               // la verticale du lieu, vue de face
       const bout = haut.length(); if (p.d.cabinet) haut.y += .5 * (1 - bout) + .16; else haut.copy(base);
@@ -172,7 +172,8 @@ async function planter() {
   // ---- ce que la page demande
   window.planete = {
     viser(d) { choisi = P.find(p => p.d === d); tourner(choisi.n); butZoom = Math.max(butZoom, d.cabinet ? 1.45 : 1.6); butDec = innerWidth >= 700 ? 205 : 0; butDecY = 0;
-      if (innerHeight < 500) butDec = 150;                       // téléphone couché : fiche à droite
+      if (document.body.classList.contains("tel")) { butZoom = 1.2; butDec = 0; }   // écran du téléphone (m-carte.html)
+      else if (innerHeight < 500) butDec = 150;                       // téléphone couché : fiche à droite
       else if (innerWidth < 700) { butZoom = 1.1; butDecY = H / 2 - (innerHeight * .42 - zone.getBoundingClientRect().top) / 2; } },   // debout : la planète remonte au-dessus de la fiche
     lacher() { choisi = null; butDec = butDecY = 0; butZoom = 1; dernierGeste = performance.now(); },
     filtrer(m) {                                                 // les plantes d'ailleurs rentrent sous terre ; la planète montre celles qui restent

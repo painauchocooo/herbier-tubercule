@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Tubercule</title>
-<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
+<link rel="icon" href="favicon.svg?v=1d5b8bc4" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=1d5b8bc4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=1d5b8bc4">
 <meta name="claude:search" content="Tubercule, herbier numérique des plantes toxiques. Une promenade 3D tramée en bleu cobalt où l'on cueille des plantes, un bouquet en cyanotype avec une loupe, un cabinet de 16 planches botaniques en risographie bleu et rose qui montre où est le poison, une carte du monde et des récits d'usage. Site interactif en français.">
 <style>
   html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; overscroll-behavior: none; }
@@ -21,10 +21,15 @@
 "use strict";
 // Coquille : affiche les pages de proto/ dans un cadre plein écran. L'adresse ne garde qu'un nom simple (#cabinet-digitale).
 const VUES = { promenade: "accueil-lisiere.html", bouquet: "accueil-insolation.html", cabinet: "cabinet-regards.html",
-  territoires: "carte.html", collection: "collection.html", recits: "recits.html", sources: "sources.html" }, ACCUEIL = "accueil-lisiere.html";
+  territoires: "carte.html", collection: "collection.html", recits: "recits.html", sources: "sources.html" };
+// Téléphone tenu debout : d'autres écrans, faits pour le doigt (m-*.html). Couché, tablette, ordinateur : les pages d'origine.
+const DEBOUT = matchMedia("(max-width: 699px) and (orientation: portrait)"), GRAND = { ...VUES };
+const TEL = { promenade: "m-promenade.html", bouquet: "m-bouquet.html", cabinet: "m-cabinet.html", territoires: "m-carte.html", collection: "m-collection.html", recits: "m-recits.html", sources: "m-sources.html" };
+const traduire = p => { const k = Object.keys(GRAND).find(k => GRAND[k] === p || TEL[k] === p); return k ? VUES[k] : p; };
+let ACCUEIL; const choisir = () => { Object.assign(VUES, DEBOUT.matches ? TEL : GRAND); ACCUEIL = VUES.promenade; }; choisir();
 let cadre = null, ici = null, parLien = false, ordre = 0, requete = null;
 const defilements = new Map();                              // vue → défilement, pour le bouton « précédent »
-const lire = u => { const m = /^([^?#]*)(\?[^#]*)?(?:#(.*))?$/.exec(u); return { page: m[1] || ici?.page || ACCUEIL, q: m[2] || "", id: m[3] || "" }; };
+const lire = u => { const m = /^([^?#]*)(\?[^#]*)?(?:#(.*))?$/.exec(u); return { page: traduire(m[1] || ici?.page || ACCUEIL), q: m[2] || "", id: m[3] || "" }; };
 const nomDe = v => {
   const n = Object.keys(VUES).find(k => VUES[k] === v.page) || "promenade";
   return n === "cabinet" && v.id ? "cabinet-" + v.id : n;
@@ -49,7 +54,7 @@ function preparer(u) {
   if (tiede && tiede.q === v.q) return;
   tiede?.f.remove();
   const f = document.createElement("iframe"); f.title = "Tubercule"; f.style.cssText = "opacity:0;pointer-events:none;background:none";
-  TUB.relais = cadre; TUB.qs = v.q; tiede = { q: v.q, f }; f.src = "proto/" + v.page + "?v=2308600f"; document.body.append(f);
+  TUB.relais = cadre; TUB.qs = v.q; tiede = { q: v.q, f }; f.src = "proto/" + v.page + "?v=1d5b8bc4"; document.body.append(f);
 }
 function charger(v, nom, y) {
   const garde = !y && tiede && v.page === VUES.bouquet && tiede.q === v.q && cadre?.contentWindow.depart ? tiede.f : null;
@@ -57,7 +62,7 @@ function charger(v, nom, y) {
   tiede = null;
   const n = ++ordre, ancien = cadre, f = garde || document.createElement("iframe");
   if (ancien && ici) defilements.set(ici.nom, ancien.contentWindow.scrollY);
-  ici = { ...v, nom }; TUB.qs = v.q; TUB.retour = y > 0;
+  ici = { ...v, nom }; TUB.qs = v.q; TUB.id = v.id; TUB.retour = y > 0;
   f.title = "Tubercule"; f.style.opacity = 0; f.style.pointerEvents = "";
   // du jardin au bouquet : la page du bouquet se pose tout de suite, transparente, par-dessus le jardin, et enlève celui-ci quand elle a tout recouvert
   const relais = !y && v.page === VUES.bouquet && ancien?.contentWindow.depart ? ancien : null;
@@ -72,7 +77,7 @@ function charger(v, nom, y) {
       w.allonger?.(y);                                      // le mur sans fin des récits
       const fin = performance.now() + 6000, reprendre = () => {
         if (n !== ordre) return;
-        const pret = d.documentElement.scrollHeight - w.innerHeight >= y && (v.page !== ACCUEIL || d.querySelector("#ruban-points button"));
+        const pret = d.documentElement.scrollHeight - w.innerHeight >= y && (v.page !== ACCUEIL || DEBOUT.matches || d.querySelector("#ruban-points button"));
         if (pret) w.scrollTo({ top: y, behavior: "instant" }); else if (performance.now() < fin) setTimeout(reprendre, 40);
       };
       reprendre();
@@ -88,7 +93,7 @@ function charger(v, nom, y) {
   f.onload = montrer;
   cadre = f;
   if (garde) { if (f.contentDocument.readyState !== "loading") montrer(); return; }
-  f.src = "proto/" + v.page + "?v=2308600f";
+  f.src = "proto/" + v.page + "?v=1d5b8bc4";
   document.body.append(f);
 }
 const TUB = window.TUB = { va, ancre, preparer, qs: "" };
@@ -96,6 +101,7 @@ addEventListener("hashchange", () => {
   const n = courant(), v = parLien && requete ? requete : deNom(n), y = parLien ? 0 : defilements.get(n) || 0;
   parLien = false; requete = null; charger(v, n, y);
 });
+DEBOUT.addEventListener("change", () => { choisir(); defilements.clear(); charger({ ...ici, page: traduire(ici.page) }, ici.nom, 0); });   // on tourne le téléphone
 addEventListener("focus", () => cadre?.contentWindow.focus());
 charger(deNom(courant()), courant(), 0);
 </script>

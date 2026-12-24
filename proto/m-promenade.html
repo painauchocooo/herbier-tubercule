@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
+<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<title>Tubercule</title>
+<style>
+  #scene { position: fixed; left: 0; top: 0; width: 100%; height: calc(100vh - var(--terre) + 2px); display: block; }
+  main { position: relative; z-index: 1; }
+  #titre { position: fixed; left: 0; right: 0; top: 13vh; z-index: 2; text-align: center; pointer-events: none; font: 800 min(27.5vw, 150px)/.82 "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 75; letter-spacing: -.02em; }
+  #exposer { position: fixed; right: 12px; top: 12px; z-index: 6; min-height: 48px; padding: 0 16px; font-size: 16px; background: var(--rose); color: #111; transform: translateY(-80px); transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+  #exposer.vu { transform: none; }
+  .grand { font: 400 30px/1.1 var(--f-titre); max-width: 9.5em; } .petit { font-size: 15px; line-height: 1.35; }
+  .action.pris { background: none; color: inherit; padding: 0; text-decoration: underline; text-underline-offset: .28em; }
+  .envol { position: fixed; z-index: 7; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<h1 id="titre">TUBERCULE</h1>
+<main id="pas"></main>
+<a class="action" id="exposer" href="accueil-insolation.html">Exposer mon herbier →</a>
+<section class="terre" aria-live="polite"><div class="carton"><p class="grand">L'herbier des plantes toxiques.</p></div></section>
+<script src="m.js?v=1d5b8bc4"></script>
+<script>menu(0);</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/three-addons/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+// La balade, debout : on marche droit devant soi. Un glissé = une plante. Le décor garde la trame de points de la promenade.
+const LETTRES = ["Aucune", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
+const ORDRE = [["belladone", 1], ["digitale", 1], ["cigue", 1], ["if", 1], ["colchique", .74], ["muguet", .84], ["berce", 1], ["datura", 1], ["aconit", 1], ["laurier-rose", 1]];
+const cab = (await (await fetch("../data/cabinet.json")).json()).plantes, S = ORDRE.map(([slug, c], i) => ({ slug, c, i, p: cab.find(p => p.slug === slug), op: 1 })), N = S.length;
+let prises = (() => { try { return (JSON.parse(sessionStorage.getItem(CLE)) || []).filter(s => ORDRE.some(o => o[0] === s)); } catch { return []; } })();
+const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(prises)); } catch { /* stockage bloqué */ } };
+$("#pas").innerHTML = '<div class="pas"></div>'.repeat(N + 2);
+
+// ---- la terre : ce qu'on lit à chaque pas
+const carton = $(".carton"), bandeau = $("#exposer"); let ici = -1;
+function ecrire() {
+  const s = S[ici - 1], n = prises.length;
+  if (!ici) carton.innerHTML = `<p class="grand">L'herbier des plantes toxiques.</p>`;
+  else if (s) { const pris = prises.includes(s.slug);
+    carton.innerHTML = `<p>Plante ${ici}/${N}</p><h2 class="nom">${s.p.nom}</h2><div class="gestes"><button type="button" class="action cueillir${pris ? " pris" : ""}">${pris ? "Dans la boîte · reposer" : "Cueillir"}</button><a class="lien" href="${FICHE(s.slug)}">Ouvrir la fiche →</a></div>`; }
+  else carton.innerHTML = `<h2 class="nom">Fin du sentier.</h2><p>${n ? `${LETTRES[n]} plante${n > 1 ? "s" : ""} dans votre boîte.` : "Rien dans votre boîte : on exposera un bouquet de sept plantes."}</p><div class="gestes"><a class="action exposer" href="accueil-insolation.html">Exposer mon herbier →</a></div>`;
+  if (ici <= N) carton.insertAdjacentHTML("afterend", document.querySelector(".terre > .bas") ? "" : BAS); else $(".terre > .bas")?.remove();
+  bandeau.classList.toggle("vu", n > 0 && ici > 0 && ici <= N);
+}
+const adresse = () => "accueil-insolation.html" + (prises.length ? `?c=${prises.join(",")}` : ""), preparer = () => { garder(); parent.TUB.preparer(adresse()); };
+function exposer(e) { e.preventDefault(); const b = e.target.getBoundingClientRect(); garder(); window.depart = { x: b.left + b.width / 2, y: b.top }; va(adresse()); }
+bandeau.addEventListener("pointerdown", preparer); bandeau.addEventListener("click", exposer);
+carton.addEventListener("click", e => { if (e.target.closest(".exposer")) exposer(e); else if (e.target.closest(".cueillir")) cueillir(S[ici - 1]); });
+function cueillir(s) {
+  if (!s) return;
+  if (prises.includes(s.slug)) prises = prises.filter(x => x !== s.slug);
+  else {
+    const r = rect(s); prises.push(s.slug); navigator.vibrate?.(18);
+    if (r) { const im = new Image(); im.src = web(s.slug, "-600"); im.alt = ""; im.className = "envol"; Object.assign(im.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); document.body.append(im);
+      const dx = innerWidth - 60 - r.x - r.w / 2, dy = 36 - r.y - r.h / 2, fin = () => im.remove();   // elle se détache du sol puis file vers la boîte
+      im.animate([{ transform: "none" }, { transform: "translateY(-30px) rotate(-6deg)", offset: .24 }, { transform: `translate(${dx}px, ${dy}px) scale(.08) rotate(14deg)` }], { duration: 850, easing: "cubic-bezier(.5,0,.2,1)" }).finished.then(fin, fin); s.op = .1; }
+  }
+  garder(); ecrire();
+}
+
+// ---- la scène
+THREE.ColorManagement.enabled = false;
+const cv = $("#scene"), moteur = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance" });
+moteur.outputColorSpace = THREE.LinearSRGBColorSpace; moteur.autoClear = false; moteur.setClearColor(0xffffff, 1);
+const PAS = 9, DIST = 5, LONG = PAS * (N + 2) + 30, scene = new THREE.Scene(), nettes = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 60); scene.fog = new THREE.Fog(0xffffff, 6, 26);
+const chemin = z => .85 * Math.sin(z * .21), zDe = k => -k * PAS;
+let g = 1789; const h = () => (g = g * 16807 % 2147483647) / 2147483647, entre = (a, b) => a + (b - a) * h(), gris = l => new THREE.Color(l, l, l);
+scene.add(new THREE.AmbientLight(0xffffff, 2.1)); const soleil = new THREE.DirectionalLight(0xffffff, 2.4); soleil.position.set(-6, 5, 5); scene.add(soleil);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(80, LONG + 40), new THREE.MeshBasicMaterial({ color: gris(.97) })); sol.rotation.x = -Math.PI / 2; sol.position.z = -LONG / 2 + 10; scene.add(sol);
+const uni = o => o.index ? o.toNonIndexed() : o, teinte = (o, l) => { o = uni(o); o.setAttribute("color", new THREE.Float32BufferAttribute(new Array(o.attributes.position.count * 3).fill(l), 3)); return o; };
+{ // les arbres bordent le sentier des deux côtés, jamais dessus
+  const l = [];
+  for (let z = 6; z > -LONG; z -= entre(1.5, 2.6)) for (const c of [-1, 1]) {
+    const x = chemin(z) + c * entre(2.9, 6.5), H = entre(3, 5.4), r = entre(.1, .24), zz = z + entre(-1, 1), t = new THREE.CylinderGeometry(r * .7, r, H, 7); t.translate(x, H / 2, zz); l.push(teinte(t, .8));
+    for (let j = 0, n = 5 + h() * 4 | 0; j < n; j++) { const f = new THREE.IcosahedronGeometry(entre(.4, .85), 0); f.rotateY(entre(0, 3)); f.translate(x + entre(-1.1, 1.1), H + entre(-.5, 1.2), zz + entre(-.7, .7)); l.push(teinte(f, entre(.62, .95))); }
+  }
+  const o = mergeGeometries(l); scene.add(new THREE.Mesh(o, new THREE.MeshLambertMaterial({ vertexColors: true })), new THREE.LineSegments(new THREE.EdgesGeometry(o, 20), new THREE.LineBasicMaterial({ color: 0 })));
+  const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute([-.022, 0, 0, .022, 0, 0, .012, 1, 0], 3));
+  const herbe = new THREE.InstancedMesh(b, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 2600), o3 = new THREE.Object3D();
+  for (let i = 0; i < 2600; i++) { const z = entre(-LONG, 6), c = h() < .5 ? -1 : 1; o3.position.set(chemin(z) + c * (.55 + 5 * h() ** 1.7), 0, z); o3.rotation.set(0, entre(-1, 1), entre(-.35, .35)); o3.scale.set(entre(.7, 1.5), entre(.12, .42), 1); o3.updateMatrix(); herbe.setMatrixAt(i, o3.matrix); herbe.setColorAt(i, gris(entre(.15, .55))); }
+  herbe.frustumCulled = false; scene.add(herbe);
+}
+// ---- les plantes : un masque dans le décor tramé (réserve blanche), puis la planche nette par-dessus
+const temps = { value: 0 }, vent = { value: 0 }, chargeur = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+const VS = "uniform float uT, uV, uA; varying vec2 u; void main(){ u = uv; vec3 p = position; float k = clamp(p.y / 2.6, 0., 1.); p.x += k * k * (sin(uT + uA) * .05 + uV); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }";
+async function planter(s) {
+  const im = await chargeur(web(s.slug, "-600")), t = texture(im), ar = im.naturalWidth / im.naturalHeight, H = Math.min(2.75 / s.c, 2.45 / ar); s.ar = ar; s.H = H;
+  const geo = new THREE.PlaneGeometry(H * ar, H, 1, 14); geo.translate(0, H / 2 - H * (1 - s.c), 0);
+  s.u = { uX: { value: t }, uT: temps, uV: vent, uA: { value: s.i * 1.7 }, uO: { value: 0 } };
+  s.masque = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: s.u, vertexShader: VS, blending: THREE.NoBlending, fragmentShader: "uniform sampler2D uX; varying vec2 u; void main(){ if (texture2D(uX, u).a < .5) discard; gl_FragColor = vec4(1., 1., 1., 0.); }" }));
+  s.nette = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: s.u, vertexShader: VS, transparent: true, depthTest: false, depthWrite: false, fragmentShader: "uniform sampler2D uX; uniform float uO; varying vec2 u; void main(){ vec4 t = texture2D(uX, u); if (t.a < .02) discard; gl_FragColor = vec4(t.rgb, t.a * uO); }" }));
+  s.nette.renderOrder = -s.i; scene.add(s.masque); nettes.add(s.nette);
+}
+function texture(im) { const t = new THREE.Texture(im); t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; }
+async function affiner(s) { if (s.fine || !s.u) return; s.fine = true; try { const t = texture(await chargeur(web(s.slug))), a = s.u.uX.value; s.u.uX.value = t; a.dispose(); } catch { s.fine = false; } }
+
+const cible = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const trame = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, uniforms: { uX: { value: cible.texture }, uS: { value: new THREE.Vector2() } }, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+  fragmentShader: `uniform sampler2D uX; uniform vec2 uS; varying vec2 u; void main(){ vec4 c = texture2D(uX, u); if (c.a < .5) { gl_FragColor = vec4(1.); return; }
+    for (int i = 0; i < 8; i++) { float a = float(i) * .7854; if (texture2D(uX, u + vec2(cos(a), sin(a)) * 3. / uS).a < .5) { gl_FragColor = vec4(1.); return; } }
+    float L = dot(c.rgb, vec3(.2126, .7152, .0722)); L = L > .86 ? 1. : L; vec2 p = floor(u * uS); float n = fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); gl_FragColor = vec4(L > n * .98 ? vec3(1.) : vec3(.0745, .3098, .7608), 1.); }` }));
+const ecran = new THREE.Scene(); ecran.add(trame); const plat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+let W = 0, HC = 0;
+function taille() { W = innerWidth; HC = cv.clientHeight; moteur.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); moteur.setSize(W, HC, false); cible.setSize(Math.ceil(W / 2), Math.ceil(HC / 2)); trame.material.uniforms.uS.value.set(cible.width, cible.height); cam.aspect = W / HC; cam.fov = 40; if (W / HC < .78) cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * .78 / (W / HC)) * 180 / Math.PI; cam.updateProjectionMatrix(); }
+addEventListener("resize", taille); taille();
+const v = new THREE.Vector3();
+function rect(s) { if (!s.nette) return null; const m = s.nette.matrixWorld, a = v.set(-s.H * s.ar / 2, s.H * s.c, 0).applyMatrix4(m).project(cam), x0 = (a.x + 1) / 2 * W, y0 = (1 - a.y) / 2 * HC, b = v.set(s.H * s.ar / 2, -s.H * (1 - s.c), 0).applyMatrix4(m).project(cam); return { x: x0, y: y0, w: (b.x + 1) / 2 * W - x0, h: (1 - b.y) / 2 * HC - y0 }; }
+let q = scrollY / innerHeight, avant = performance.now(), marche = 0;
+function image(t) {
+  requestAnimationFrame(image); const dt = Math.min(.05, (t - avant) / 1000); avant = t; if (document.hidden || dt <= 0) return;
+  const q0 = q; q += (scrollY / innerHeight - q) * (1 - Math.exp(-dt * 14)); const vit = (q - q0) / dt; marche += Math.abs(q - q0) * 16; temps.value = t / 1000; vent.value += (clamp(-vit * .1, -.25, .25) - vent.value) * (1 - Math.exp(-dt * 6));
+  const k = clamp(Math.round(q), 0, N + 1); if (k !== ici) { ici = k; ecrire(); for (const s of S) if (Math.abs(s.i + 1 - k) < 1) affiner(s); if (k === N + 1) preparer(); }
+  $("#titre").style.cssText = q < 1 ? `opacity:${clamp(1 - q * 1.8)};transform:translateY(${-q * 90}px)` : "visibility:hidden";
+  const z = zDe(q) + DIST; cam.position.set(chemin(z - DIST), 1.42 + Math.sin(marche) * .035 * clamp(Math.abs(vit)), z); cam.rotation.z = -Math.cos(z * .21) * .02 * clamp(Math.abs(vit));
+  for (const s of S) { if (!s.u) continue; const zp = zDe(s.i + 1), d = z - zp, vu = d > .9 && d < 11.5; s.masque.visible = s.nette.visible = vu; if (!vu) continue;
+    const x = chemin(zp) + (s.i % 2 ? 1 : -1) * Math.max(0, DIST - d) * .42; s.masque.position.set(x, 0, zp); s.nette.position.set(x, 0, zp);   // en passant, on la frôle
+    s.op += ((prises.includes(s.slug) ? .12 : 1) - s.op) * (1 - Math.exp(-dt * 8)); s.u.uO.value = s.op * doux(clamp((11.5 - d) / 4)) * clamp((d - .9) / 1.4); s.masque.visible = s.u.uO.value > .55; }
+  moteur.setRenderTarget(cible); moteur.clear(); moteur.render(scene, cam); moteur.setRenderTarget(null); moteur.clear(); moteur.render(ecran, plat); moteur.render(nettes, cam);
+}
+// toucher la plante la cueille aussi
+$("#pas").addEventListener("click", e => { const s = S[ici - 1], r = s && rect(s); if (r && e.clientX > r.x && e.clientX < r.x + r.w && e.clientY > r.y && e.clientY < r.y + r.h && !prises.includes(s.slug)) cueillir(s); });
+requestAnimationFrame(image); window.balade = { etat: () => ({ ici, prises, pretes: S.filter(s => s.u).length }) };
+const premiere = clamp(Math.round(scrollY / innerHeight) - 1, 0, N - 1); await planter(S[premiere]).catch(() => {});
+for (const s of S) if (!s.u) planter(s).then(() => { if (s.i === ici - 1) affiner(s); }).catch(() => {});
+</script>
+<script src="menu.js?v=1d5b8bc4"></script>
+</body>
+</html>

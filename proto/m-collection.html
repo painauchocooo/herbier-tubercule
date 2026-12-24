@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
+<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<title>Tubercule — La Collection</title>
+<style>
+  :root { --terre: 330px; --rang: 62px; }
+  .ciel { z-index: 0; overflow: hidden; } .ciel img { position: absolute; bottom: 0; will-change: transform; max-width: none; }
+  main { position: relative; z-index: 6; list-style: none; } main i { display: block; height: var(--rang); scroll-snap-align: start; } main::after { content: ""; display: block; height: calc(100vh - var(--rang)); }
+  .terre { padding: 0; overflow: visible; } #roue { position: absolute; inset: 0 0 62px; overflow: hidden; }
+  #roue a { position: absolute; left: 20px; right: 20px; top: 50%; height: var(--rang); margin-top: calc(var(--rang) / -2); display: flex; align-items: center; justify-content: center; font: 400 min(10vw, 42px)/1 var(--f-titre); white-space: nowrap; text-decoration: none; will-change: transform; }
+</style>
+</head>
+<body>
+<h1 class="sr">La Collection</h1>
+<div class="ciel" aria-hidden="true"></div>
+<main id="rangs"></main>
+<section class="terre"><div id="roue"></div></section>
+<script src="donnees.js?v=1d5b8bc4"></script>
+<script src="pre-attaches.js?v=1d5b8bc4"></script>
+<script src="m.js?v=1d5b8bc4"></script>
+<script>
+// La roue des seize noms, sous le pouce. La plante du nom choisi sort de terre pendant que l'autre y rentre.
+menu(1);
+const ciel = $(".ciel"), roue = $("#roue"), RANG = 62; $("#rangs").innerHTML = "<i></i>".repeat(CABINET.length);
+const L = CABINET.map(p => { const a = document.createElement("a"); a.href = FICHE(p.slug); a.textContent = p.nom; roue.append(a); return { p, a, at: ATTACHE[p.slug] }; });
+function image(l) { if (l.im) return; const im = l.im = new Image(); im.alt = ""; im.src = web(l.p.slug, "-600"); ciel.append(im); placer(l); }
+function placer(l) { if (!l.im) return; const [ax, ay, ar] = l.at, W = ciel.clientWidth, H = ciel.clientHeight - 26, h = Math.min(H / ay * .97, W * .9 / ar), w = h * ar, x = clamp(W / 2 - ax * w, 8, Math.max(8, W - w - 8)); Object.assign(l.im.style, { width: w + "px", height: h + "px", left: x + "px", bottom: -(1 - ay) * h + "px", transformOrigin: `${ax * 100}% ${ay * 100}%` }); }
+let ici = -1, vx = 0, q0 = 0;
+function dessiner(t) {
+  requestAnimationFrame(dessiner); const q = clamp(scrollY / RANG, 0, L.length - 1); vx += ((q - q0) * 26 - vx) * .12; q0 = q;
+  const k = Math.round(q); if (k !== ici) { ici = k; for (let i = Math.max(0, k - 2); i <= Math.min(L.length - 1, k + 2); i++) image(L[i]); L.forEach((l, i) => { l.a.toggleAttribute("aria-current", i === k); }); }
+  L.forEach((l, i) => { const d = i - q, A = Math.abs(d); l.a.style.visibility = A < 2.9 ? "visible" : "hidden"; if (A < 2.9) { l.a.style.transform = `translateY(${d * RANG * (1 - A * .05)}px) scale(${1 - Math.min(.45, A * .24)})`; l.a.style.opacity = 1 - Math.min(.62, A * .4); }
+    if (l.im) { const s = doux(clamp(1 - A * 1.7)); l.im.style.visibility = s > .01 ? "visible" : "hidden"; if (s > .01) l.im.style.transform = `rotate(${Math.sin(t / 900 + i) * 1.3 + clamp(vx, -12, 12)}deg) scale(${.4 + .6 * s}, ${s})`; } });
+}
+// toucher un nom éloigné l'amène au centre ; toucher le nom du centre, ou la plante, ouvre sa fiche
+addEventListener("click", e => { if (e.target.closest("nav.site")) return; const x = e.clientY - roue.getBoundingClientRect().top; e.preventDefault(); if (x < 0) return va(FICHE(L[ici].p.slug)); const d = Math.round((x - roue.clientHeight / 2) / RANG); if (d) scrollTo({ top: clamp(ici + d, 0, L.length - 1) * RANG, behavior: "smooth" }); else va(FICHE(L[ici].p.slug)); }, true);
+addEventListener("resize", () => L.forEach(placer)); requestAnimationFrame(dessiner);
+if (!parent.TUB.retour) requestAnimationFrame(() => scrollTo({ top: (1 + Math.random() * (L.length - 2) | 0) * RANG, behavior: "instant" }));
+</script>
+<script src="menu.js?v=1d5b8bc4"></script>
+</body>
+</html>

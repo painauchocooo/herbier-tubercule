@@ -15,12 +15,12 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
+<link rel="icon" href="favicon.svg?v=1d5b8bc4" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=1d5b8bc4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=1d5b8bc4">
 <title>Tubercule — Les territoires</title>
-<link rel="stylesheet" href="vendor/polices.css?v=2308600f">
-<link rel="stylesheet" href="commun.css?v=2308600f">
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
 <style>
   @view-transition { navigation: auto; }   /* la Lisière et l'Insolation en ont une : sans elle, la navigation lève une erreur */
   :root { --typo: var(--f-texte); --cobalt: #134FC2; --encre: var(--cobalt); --rose: #F869B9; --acide: #C8F03C; }
@@ -133,9 +133,9 @@ addEventListener("click", e => {
 <p class="legende"><span><i style="background:var(--acide)"></i>Plante du Cabinet</span><span><i style="background:var(--rose)"></i>Autre plante toxique</span></p>
 <aside aria-live="polite"><span class="tiroir" aria-hidden="true"></span><button class="fermer" aria-label="Fermer">×</button><div class="contenu"></div></aside>
 
-<script src="vendor/d3.min.js?v=2308600f"></script>
-<script src="vendor/topojson-client.min.js?v=2308600f"></script>
-<script src="donnees.js?v=2308600f"></script>
+<script src="vendor/d3.min.js?v=1d5b8bc4"></script>
+<script src="vendor/topojson-client.min.js?v=1d5b8bc4"></script>
+<script src="donnees.js?v=1d5b8bc4"></script>
 <script>
 const { milieux, plantes } = CARTE;
 const svg = d3.select("#carte");
@@ -216,7 +216,7 @@ document.querySelector(".zone").addEventListener("transitionend", placer);
 addEventListener("keydown", e => { if (e.key === "Escape") aside.querySelector(".fermer").click(); });
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="globe.js?v=2308600f"></script>
-<script src="menu.js?v=2308600f"></script>
+<script type="module" src="globe.js?v=1d5b8bc4"></script>
+<script src="menu.js?v=1d5b8bc4"></script>
 </body>
 </html>

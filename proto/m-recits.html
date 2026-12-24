@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
+<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<title>Tubercule — Les Récits</title>
+<style>
+  .pas { position: relative; overflow: hidden; display: flex; flex-direction: column; } .image { flex: 1; position: relative; min-height: 0; }
+  .image img { position: absolute; left: 50%; top: 50%; height: 118%; width: auto; max-width: none; transform-origin: var(--x) var(--y); transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(.9) rotate(5deg); transition: transform 1.1s cubic-bezier(.2,.9,.25,1); }
+  .vu .image img { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(1.35); }
+  .pas .terre { position: relative; height: auto; min-height: 270px; padding: 16px 20px 72px; display: flex; flex-direction: column; justify-content: center; gap: 10px; background: var(--c); color: var(--t); } .pas .terre::before { background: var(--c); }
+  .titre { font: 400 clamp(34px, 10.4vw, 46px)/1 var(--f-titre); text-wrap: balance; } .usage { font-weight: 500; } .texte { font-size: 19px; line-height: 1.34; }
+  .texte span { display: inline-block; opacity: 0; transform: translateY(.7em) rotate(2deg); } .vu .texte span { opacity: 1; transform: none; transition: opacity .3s calc(.15s + var(--i) * 22ms), transform .5s calc(.15s + var(--i) * 22ms) cubic-bezier(.3,1.5,.5,1); }
+  nav.site .tube { stroke: #111; stroke-width: 0; }
+</style>
+</head>
+<body>
+<h1 class="sr">Les Récits</h1>
+<main id="recits"></main>
+<script src="donnees.js?v=1d5b8bc4"></script>
+<script src="m.js?v=1d5b8bc4"></script>
+<script>
+// Un récit par écran, sans fin. La graine garde le même ordre quand on revient en arrière.
+menu(4);
+const TOUS = CABINET.flatMap(p => p.notes.filter(n => n.usage).map(n => ({ ...n, p }))), CLR = "tubercule.recits.m";
+let graine = 0; try { graine = parent.TUB.retour && +sessionStorage.getItem(CLR) || 0; } catch { /* stockage bloqué */ } graine = graine || 1 + Math.random() * 2e9 | 0; try { sessionStorage.setItem(CLR, graine); } catch { /* stockage bloqué */ }
+let g = graine, fin = []; const h = () => (g = g * 16807 % 2147483647) / 2147483647, boite = $("#recits");
+function suivant() { if (!fin.length) { fin = [...TOUS]; for (let i = fin.length - 1; i; i--) { const k = h() * (i + 1) | 0; [fin[i], fin[k]] = [fin[k], fin[i]]; } } const j = Math.max(0, fin.findIndex(r => r.p !== suivant.p && r.usage !== suivant.u)), r = fin.splice(j, 1)[0]; suivant.p = r.p; suivant.u = r.usage; return r; }
+const vus = new IntersectionObserver(l => l.forEach(e => { e.target.classList.toggle("vu", e.isIntersecting); if (e.isIntersecting) terre(e.target.dataset.u); }), { threshold: .55 });
+function ajouter() {
+  const r = suivant(), s = document.createElement("section"); s.className = "pas"; s.dataset.u = r.usage; s.style.cssText = `--c:var(--${r.usage});--t:${r.usage === "fabriquer" ? "#fff" : "#111"};--x:${r.x}%;--y:${r.y}%`;
+  s.innerHTML = `<div class="image" aria-hidden="true"><img src="${web(r.p.slug)}" alt="" loading="lazy" decoding="async"></div><div class="terre"><p class="usage">${USAGES[r.usage]}</p><h2 class="titre">${r.titre}</h2><p class="texte">${r.texte.split(" ").map((m, i) => `<span style="--i:${i}">${m}</span>`).join(" ")}</p><a class="lien" href="${FICHE(r.p.slug)}">${r.p.nom} →</a></div>`;
+  boite.append(s); vus.observe(s);
+}
+// toujours une bonne avance, complétée au repos seulement : ajouter pendant un glissé ramènerait l'écran en arrière
+function allonger(y = scrollY) { if (boite.children.length * innerHeight < y + 12 * innerHeight) for (const n = Math.ceil(y / innerHeight) + 30; boite.children.length < n;) ajouter(); }
+let repos = 0, pose = true; addEventListener("scroll", () => { clearTimeout(repos); repos = setTimeout(() => pose && allonger(), 350); }, { passive: true });
+addEventListener("touchstart", () => { pose = false; }, { passive: true }); for (const t of ["touchend", "touchcancel"]) addEventListener(t, () => { pose = true; clearTimeout(repos); repos = setTimeout(() => allonger(), 900); }, { passive: true }); addEventListener("resize", () => allonger()); allonger();
+</script>
+<script src="menu.js?v=1d5b8bc4"></script>
+</body>
+</html>

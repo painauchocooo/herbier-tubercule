@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try { if (parent.TUB.relais) document.documentElement.className = "relais"; } catch { /* page ouverte seule */ }</script>
+<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
+<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
+<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<title>Tubercule — Le bouquet</title>
+<style>
+  html, body { height: 100%; overflow: hidden; background: var(--cobalt); } html.relais, .relais body { background: none; }
+  /* venue du jardin : le bleu monte du sol, bord d'herbe devant, et les plantes montent avec lui */
+  #bleu { position: fixed; inset: 0; background: var(--cobalt); } #bleu::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 36px; background: var(--cobalt); mask: var(--herbe) 0 0 / 240px 36px repeat-x; -webkit-mask: var(--herbe) 0 0 / 240px 36px repeat-x; }
+  .relais #bleu { transform: translateY(calc(100% + 40px)); } .relais.part #bleu { transform: none; transition: transform 1.15s cubic-bezier(.45,.05,.25,1); }
+  .relais #refaire, .relais .terre, .relais nav.site { opacity: 0; } #refaire, .terre, nav.site { transition: opacity .5s, color .35s; }
+  #scene { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .bq { position: absolute; inset: 0; isolation: isolate; } .pl { position: absolute; } .pl > div { position: absolute; inset: 0; transform-origin: inherit; animation: ondule 5s calc(var(--n) * -1.3s) ease-in-out infinite alternate; } .pl canvas, .pl img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .blanc .pl { scale: 0; } .blanc.sort .pl { scale: 1; transition: scale 1s calc(var(--n) * 80ms) cubic-bezier(.2,1.15,.4,1); }
+  #rond { z-index: 2; position: absolute; inset: 0; background: var(--cobalt); clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); pointer-events: none; } #rond .bq { transform-origin: var(--x, 50%) var(--y, 50%); transform: scale(1.7); }
+  #cercle { z-index: 3; position: absolute; left: 0; top: 0; width: 172px; height: 172px; margin: -86px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; opacity: 0; }
+  :root { --terre: 214px; } .carton { gap: 6px; } .terre { background: none; pointer-events: none; } .terre::before { display: none; } .terre a { pointer-events: auto; }
+  #refaire { position: fixed; left: 20px; top: 8px; z-index: 6; color: #fff; }
+</style>
+</head>
+<body>
+<div id="bleu"></div>
+<div id="scene" aria-hidden="true"><div class="bq blanc"></div><div id="rond"><div class="bq"></div></div><i id="cercle"></i></div>
+<a class="lien" id="refaire" href="accueil-lisiere.html">↺ Refaire la promenade</a>
+<section class="terre" aria-live="polite"><div class="carton"></div></section>
+<script src="donnees.js?v=1d5b8bc4"></script>
+<script src="pre-attaches.js?v=1d5b8bc4"></script>
+<script src="m.js?v=1d5b8bc4"></script>
+<script>
+// Le bouquet en cyanotype, debout. Un seul geste : poser le doigt, la loupe rend sa couleur à la plante et la nomme.
+menu(-1);
+const NOMBRES = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"], DEFAUT = ["berce", "digitale", "cigue", "belladone", "aconit", "colchique", "muguet"];
+const lus = new URLSearchParams(QS).get("c")?.split(",") || (() => { try { return JSON.parse(sessionStorage.getItem(CLE)); } catch { return null; } })() || [];
+const choix = lus.filter(s => ATTACHE[s]).slice(0, 10), cueilli = choix.length > 0, P = (cueilli ? choix : DEFAUT).map(s => ({ s, d: CABINET.find(p => p.slug === s), at: ATTACHE[s] })), n = P.length;
+const [blanc, couleur] = document.querySelectorAll(".bq"), carton = $(".carton"), rond = $("#rond"), cercle = $("#cercle"), html = document.documentElement;
+const accueil = `<h1 class="nom" style="font-size:min(7.4vw,31px);text-wrap:wrap">${n === 1 ? "Rien dans cette plante" : "Rien dans ce bouquet"}<br>ne se mange.</h1><p>${cueilli ? "Votre cueillette" : "Le bouquet du Cabinet"} · ${NOMBRES[n]} plante${n > 1 ? "s" : ""}</p><p>Touchez une plante</p>`; carton.innerHTML = accueil;
+$("#refaire").addEventListener("click", () => { try { sessionStorage.removeItem(CLE); } catch { /* stockage bloqué */ } });
+const ign = (x, y) => { const f = .06711056 * x + .00583715 * y, k = 52.9829189 * (f - Math.floor(f)); return k - Math.floor(k); };
+// l'empreinte : traits de la gravure et contour en blanc, cernés d'un halo bleu qui sépare les plantes
+async function charger(p) {
+  const im = p.im = new Image(); im.alt = ""; im.src = web(p.s, "-600"); await im.decode(); const H = 420, W = Math.round(H * im.naturalWidth / im.naturalHeight), toile = () => Object.assign(document.createElement("canvas"), { width: W, height: H }), c = toile(), x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0, W, H); const I = x.getImageData(0, 0, W, H), D = I.data, A = p.A = new Uint8Array(W * H), seuil = n >= 6 ? .42 : .52, RY = n >= 6 ? 4 : 2; p.W = W; p.H = H; p.ar = W / H; let sx = 0, sy = 0, m = 0; p.bords = [];
+  for (let j = 0, i = 0; j < H; j++) { let a = -1, b = -1; for (let k = 0; k < W; k++, i++) { const o = i * 4, al = D[o + 3]; A[i] = al; if (al > 128) { sx += k; sy += j; m++; if (a < 0) a = k; b = k; } const L = (.2126 * D[o] + .7152 * D[o + 1] + .0722 * D[o + 2]) / 255, t = Math.pow(clamp((seuil - L) / .24), 1.4) * al / 255 > ign(k, j); D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = t ? 255 : 0; } if (a >= 0 && j % 6 === 0) p.bords.push([a / W, j / H], [b / W, j / H]); }
+  for (let j = 1; j < H - 1; j++) for (let k = 1; k < W - 1; k++) { const i = j * W + k; if (A[i] > 128 && (A[i - 1] <= 128 || A[i + 1] <= 128 || A[i - W] <= 128 || A[i + W] <= 128)) D[i * 4 + 3] = 255; }
+  x.putImageData(I, 0, 0); p.phi = Math.atan2((sx / m / W - p.at[0]) * p.ar, p.at[1] - sy / m / H) * 180 / Math.PI; p.cx = sx / m / W; p.cy = sy / m / H;
+  const aplat = (coul, f) => { const s = toile(), y = s.getContext("2d"), M = y.createImageData(W, H); for (let i = 0; i < A.length; i++) M.data[i * 4 + 3] = Math.min(255, A[i] * f); y.putImageData(M, 0, 0); y.globalCompositeOperation = "source-in"; y.fillStyle = coul; y.fillRect(0, 0, W, H); return s; };
+  const bleu = aplat("#134FC2", 2), z = p.c = toile(), y = z.getContext("2d"); for (let a = 0; a < 12; a++) y.drawImage(bleu, Math.cos(a * .5236) * RY, Math.sin(a * .5236) * RY); y.drawImage(bleu, 0, 0); y.drawImage(c, 0, 0); p.papier = aplat("#fff", 1.7);
+}
+// l'éventail : les plus élancées au centre et en haut ; tout tient dans la largeur, rien n'est coupé
+function composer() {
+  const l = P.filter(p => p.c), m = l.length, W = innerWidth, B = innerHeight - 214, haut = 62; [...l].sort((a, b) => a.ar - b.ar).forEach((p, i) => { const c = i ? (i % 2 ? -1 : 1) * Math.ceil(i / 2) : 0, t = m > 1 ? Math.ceil(i / 2) / Math.ceil((m - 1) / 2 || 1) : 0; p.ang = (m === 2 ? (i ? 14 : -12) : Math.sign(c) * t * 47) - p.phi * .85; p.h = 1 - t * .36; p.z = 20 - i; });
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of l) { const a = p.ang * Math.PI / 180; for (const [u, v] of p.bords) { const dx = (u - p.at[0]) * p.ar * p.h, dy = (v - p.at[1]) * p.h, X = dx * Math.cos(a) - dy * Math.sin(a), Y = dx * Math.sin(a) + dy * Math.cos(a); x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
+  const k = Math.min((W - 24) / (x1 - x0), (B - haut) / (y1 - y0)), ox = W / 2 - (x0 + x1) / 2 * k, oy = B - y1 * k - Math.max(0, (B - haut - (y1 - y0) * k) / 2);
+  l.forEach(p => { const h = p.h * k, w = h * p.ar, i = P.indexOf(p); for (const e of p.el) { Object.assign(e.style, { left: ox - p.at[0] * w + "px", top: oy - p.at[1] * h + "px", width: w + "px", height: h + "px", transformOrigin: `${p.at[0] * 100}% ${p.at[1] * 100}%`, rotate: p.ang + "deg", zIndex: p.z }); e.style.setProperty("--n", i); } p.m = [ox, oy, p.ang * Math.PI / 180, w, h]; });
+}
+// la plante sous la loupe : d'abord celle qu'on touche vraiment, sinon la plus proche
+const dans = (p, x, y) => { const [ox, oy, a, w, h] = p.m, dx = x - ox, dy = y - oy; return [(dx * Math.cos(a) + dy * Math.sin(a)) / w + p.at[0], (-dx * Math.sin(a) + dy * Math.cos(a)) / h + p.at[1]]; };
+function trouver(x, y) { let m = null, d = 1e9; for (const p of P) { if (!p.m) continue; const [u, v] = dans(p, x, y); if (u >= 0 && u < 1 && v >= 0 && v < 1 && p.A[(v * p.H | 0) * p.W + (u * p.W | 0)] > 90 && (!m || !m.touche || p.z > m.z)) { if (m) m.touche = false; m = p; p.touche = true; d = -1; continue; } if (d < 0) continue; const e = Math.hypot((u - p.cx) * p.m[3], (v - p.cy) * p.m[4]); if (e < d) { d = e; m = p; } } P.forEach(p => { p.touche = false; }); return m; }
+let nom = null, prise = false;
+function loupe(e) {
+  const x = clamp(e.clientX, 20, innerWidth - 20), y = clamp(e.clientY - 58, 60, innerHeight - 200), p = trouver(x, y);   // un peu au-dessus du doigt, pour ne pas la cacher
+  for (const o of [rond]) { o.style.setProperty("--x", x + "px"); o.style.setProperty("--y", y + "px"); o.style.setProperty("--r", "85px"); } cercle.style.transform = `translate(${x}px, ${y}px)`; cercle.style.opacity = 1;
+  if (p && p !== nom) { nom = p; carton.innerHTML = `<h2 class="nom">${p.d.nom}</h2><div class="gestes"><a class="action" href="${FICHE(p.s)}">Ouvrir la fiche →</a></div>`; }
+}
+const scene = $("#scene"); scene.addEventListener("pointerdown", e => { prise = true; try { scene.setPointerCapture(e.pointerId); } catch { /* pointeur parti */ } loupe(e); }); scene.addEventListener("pointermove", e => { if (prise) loupe(e); }); for (const t of ["pointerup", "pointercancel"]) scene.addEventListener(t, () => { prise = false; });
+(async () => {
+  await Promise.all(P.map(p => charger(p).catch(() => {})));
+  for (const p of P) { if (!p.c) continue; p.el = [[p.c], [p.papier, p.im]].map((l, i) => { const e = document.createElement("div"), d = document.createElement("div"); e.className = "pl"; d.append(...l); e.append(d); (i ? couleur : blanc).append(e); return e; }); }
+  composer(); addEventListener("resize", composer); window.bouquet = { pret: true, P };
+  if (html.classList.contains("relais")) {
+    const R = parent.TUB.relais; await new Promise(ok => { const voir = () => R.contentWindow?.depart ? ok() : setTimeout(voir, 25); voir(); });
+    html.offsetWidth; html.classList.add("part"); setTimeout(() => blanc.classList.add("sort"), 330); setTimeout(() => { html.classList.remove("relais", "part"); parent.TUB.arriver?.(); }, 1200);
+  } else requestAnimationFrame(() => blanc.classList.add("sort"));
+  // la loupe grossit : planches fines ensuite
+  for (const p of P) if (p.im) { const f = new Image(); f.src = web(p.s); try { await f.decode(); p.im.src = f.src; } catch { /* la petite suffit */ } }
+})();
+</script>
+<script src="menu.js?v=1d5b8bc4"></script>
+</body>
+</html>

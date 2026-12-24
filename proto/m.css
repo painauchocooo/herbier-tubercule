@@ -1,0 +1,32 @@
+/* Version téléphone. Une seule idée sur tous les écrans : la plante en haut, dans le blanc ; en bas la terre, avec le nom,
+   une action et le menu-racine, sous le pouce. On avance en glissant vers le haut. */
+:root { --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; --empoisonner: var(--rose); --soigner: var(--acide); --fabriquer: var(--cobalt);
+  --celebrer: #FF8A3D; --parfumer: #B79CFF; --nourrir: #FFE14D; --terre: 292px; --sol: var(--cobalt); --sur: #fff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+html::-webkit-scrollbar { display: none; }
+body { background: #fff; color: var(--cobalt); font: 400 17px/1.36 var(--f-texte); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-anchor: none; cursor: pointer; }
+a, button { touch-action: manipulation; color: inherit; } button { font: inherit; border: 0; background: none; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pas { height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; }
+.ciel { position: fixed; left: 0; right: 0; top: 0; bottom: var(--terre); }
+.terre { position: fixed; left: 0; right: 0; bottom: 0; height: var(--terre); padding: 14px 20px 74px; z-index: 5; background: var(--sol); color: var(--sur); transition: background-color .35s, color .35s; }
+.terre::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 36px; background: var(--sol); transition: background-color .35s; mask: var(--herbe) 0 0 / 240px 36px repeat-x; -webkit-mask: var(--herbe) 0 0 / 240px 36px repeat-x; pointer-events: none; }
+.carton { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.carton > * { animation: monte .42s calc(var(--i, 0) * 45ms) cubic-bezier(.2,.9,.3,1) both; } .carton > :nth-child(2) { --i: 1; } .carton > :nth-child(3) { --i: 2; } .carton > :nth-child(4) { --i: 3; }
+@keyframes monte { from { opacity: 0; transform: translateY(18px); } }
+.nom { font: 400 clamp(33px, 10.4vw, 46px)/1 var(--f-titre); text-wrap: balance; } .latin { font-style: italic; }
+.gestes { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 6px; }
+.action { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 26px; background: var(--sur); color: var(--sol); font: 500 19px/1.1 var(--f-texte); text-decoration: none; transition: transform .12s, background-color .2s; }
+.action:active { transform: scale(.95); }
+.lien { display: inline-flex; align-items: center; min-height: 52px; font-weight: 500; text-underline-offset: .28em; text-decoration-thickness: 1.5px; }
+.bas { position: absolute; right: 8px; top: 8px; width: 52px; height: 52px; display: grid; place-items: center; z-index: 2; }
+.bas svg { width: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; animation: descend 1.6s ease-in-out infinite; }
+@keyframes descend { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(5px); } }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* le menu-racine court dans la terre, à portée de pouce */
+nav.site .tube { transition: fill .35s; } [data-sol="empoisonner"] nav.site .tube { fill: #fff; } [data-sol="parfumer"] nav.site .tube { fill: #fff; }
+nav.site, body nav.site { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 9; background: none; color: var(--sur); transition: color .35s; height: 58px; }
+@keyframes ondule { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+/* page de lecture (sources) : la page défile normalement, la racine reste en bas */
+html:has(body.lecture) { scroll-snap-type: none; } body.lecture { padding-bottom: 80px; cursor: auto; } body.lecture nav.site { background: #fff; color: var(--cobalt); }
