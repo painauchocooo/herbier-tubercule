@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule — Les Récits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  @view-transition { navigation: auto; }
+  :root {
+    --encre: #111; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C;
+    --empoisonner: var(--rose); --soigner: var(--acide); --fabriquer: var(--cobalt);
+    --celebrer: #FF8A3D; --parfumer: #B79CFF; --nourrir: #FFE14D;
+    --bord: clamp(16px, 2.6vw, 44px); --herbe: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNDAnIGhlaWdodD0nMzYnIHNoYXBlLXJlbmRlcmluZz0nY3Jpc3BFZGdlcyc+PHBhdGggZD0nTTAgMjdoM3Y5aC0zek0zIDMwaDN2NmgtM3pNNiAyNGgzdjEyaC0zek05IDNoM3YzM2gtM3pNMTIgMzNoM3YzaC0zek0xNSAzM2gzdjNoLTN6TTE4IDE4aDN2MThoLTN6TTIxIDMzaDN2M2gtM3pNMjQgMjdoM3Y5aC0zek0yNyAxMmgzdjI0aC0zek0zMCAzM2gzdjNoLTN6TTMzIDE4aDN2MThoLTN6TTM2IDMwaDN2NmgtM3pNMzkgMzNoM3YzaC0zek00MiAzM2gzdjNoLTN6TTQ1IDI0aDN2MTJoLTN6TTQ4IDI0aDN2MTJoLTN6TTUxIDMzaDN2M2gtM3pNNTQgMzBoM3Y2aC0zek01NyAzM2gzdjNoLTN6TTYwIDE4aDN2MThoLTN6TTYzIDI0aDN2MTJoLTN6TTY2IDMzaDN2M2gtM3pNNjkgMTJoM3YyNGgtM3pNNzIgMzNoM3YzaC0zek03NSAzMGgzdjZoLTN6TTc4IDNoM3YzM2gtM3pNODEgM2gzdjMzaC0zek04NCAxMmgzdjI0aC0zek04NyAzM2gzdjNoLTN6TTkwIDEyaDN2MjRoLTN6TTkzIDEyaDN2MjRoLTN6TTk2IDI0aDN2MTJoLTN6TTk5IDMzaDN2M2gtM3pNMTAyIDMwaDN2NmgtM3pNMTA1IDMzaDN2M2gtM3pNMTA4IDE4aDN2MThoLTN6TTExMSAzMGgzdjZoLTN6TTExNCAyN2gzdjloLTN6TTExNyAyNGgzdjEyaC0zek0xMjAgMzBoM3Y2aC0zek0xMjMgMThoM3YxOGgtM3pNMTI2IDMzaDN2M2gtM3pNMTI5IDEyaDN2MjRoLTN6TTEzMiAyN2gzdjloLTN6TTEzNSAxOGgzdjE4aC0zek0xMzggM2gzdjMzaC0zek0xNDEgMzBoM3Y2aC0zek0xNDQgMzNoM3YzaC0zek0xNDcgMTJoM3YyNGgtM3pNMTUwIDEyaDN2MjRoLTN6TTE1MyAzaDN2MzNoLTN6TTE1NiAzMGgzdjZoLTN6TTE1OSAyN2gzdjloLTN6TTE2MiAzM2gzdjNoLTN6TTE2NSAxOGgzdjE4aC0zek0xNjggMzNoM3YzaC0zek0xNzEgMTJoM3YyNGgtM3pNMTc0IDMzaDN2M2gtM3pNMTc3IDEyaDN2MjRoLTN6TTE4MCAzMGgzdjZoLTN6TTE4MyAyMWgzdjE1aC0zek0xODYgM2gzdjMzaC0zek0xODkgMThoM3YxOGgtM3pNMTkyIDI0aDN2MTJoLTN6TTE5NSAyN2gzdjloLTN6TTE5OCAyMWgzdjE1aC0zek0yMDEgMTJoM3YyNGgtM3pNMjA0IDIxaDN2MTVoLTN6TTIwNyAyN2gzdjloLTN6TTIxMCAyN2gzdjloLTN6TTIxMyAzMGgzdjZoLTN6TTIxNiAzMGgzdjZoLTN6TTIxOSAzMGgzdjZoLTN6TTIyMiAzM2gzdjNoLTN6TTIyNSAxMmgzdjI0aC0zek0yMjggMjdoM3Y5aC0zek0yMzEgMThoM3YxOGgtM3pNMjM0IDIxaDN2MTVoLTN6TTIzNyAyN2gzdjloLTN6Jy8+PC9zdmc+");
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: var(--cobalt); font: 16px/1.45 var(--f-texte); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  header { padding: 4vh var(--bord) 3vh; display: grid; gap: 1rem; }
+  .intro { max-width: 38rem; font-size: 1.1rem; }
+  .filtres { margin-left: -.45rem; }
+
+  /* Le mur : les titres se suivent comme les mots d'une phrase, de tailles différentes, chacun surligné de la couleur de son usage */
+  .mur { list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 2.2rem; padding: 1vh var(--bord) 16vh; }
+  .recit { max-width: 100%; transition: opacity .35s; }
+  .recit button { font: 400 calc(var(--f) * clamp(30px, 4.3vw, 78px))/1.16 var(--f-titre); color: var(--cobalt); text-align: left; border: 0; cursor: pointer; padding: 0 .12em;
+    background: linear-gradient(var(--c) 0 0) 0 92% / 100% .16em no-repeat; transition: background-size .28s cubic-bezier(.2,.9,.3,1), color .15s; }
+  .recit button:is(:hover, :focus-visible, [aria-expanded="true"]) { background-size: 100% 100%; color: var(--t); }
+  .recit button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+  .recit small { font: 400 13px/1 var(--f-label); margin-left: .25em; white-space: nowrap; }
+  .recit.tu { opacity: .13; } .recit.tu button { pointer-events: none; }
+  /* de petites plantes poussent entre les titres */
+  .pousse { align-self: flex-end; height: clamp(56px, 7.4vw, 128px); margin: 0 -.6rem -.2rem; transform-origin: 50% 100%; animation: ondule 5s calc(var(--n) * -.7s) ease-in-out infinite alternate; }
+  .pousse img { display: block; height: 100%; width: auto; }
+  @keyframes ondule { from { transform: rotate(-3.5deg) skewX(2deg); } to { transform: rotate(3.5deg) skewX(-2deg); } }
+
+  /* Aperçu : la plante du récit suit la souris */
+  .apercu { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; mix-blend-mode: multiply; }
+  .apercu img { display: block; height: min(38vh, 330px); width: auto; transform: translate(-50%, -92%) scale(.2) rotate(-14deg); transform-origin: 50% 100%; opacity: 0; transition: transform .2s, opacity .12s; }
+  .apercu.vue img { opacity: 1; transform: translate(-50%, -92%); transition: transform .5s cubic-bezier(.3,1.6,.5,1), opacity .1s; }
+
+  /* L'histoire : une bande de couleur s'ouvre sous le titre, bordée d'herbe, la plante imprimée par-dessus */
+  .histoire { flex: 0 0 calc(100% + 2 * var(--bord)); margin: 44px calc(-1 * var(--bord)) 52px; display: grid; grid-template-rows: 0fr; position: relative; color: var(--t); transition: grid-template-rows .65s cubic-bezier(.3,.9,.25,1); }
+  .histoire.on { grid-template-rows: 1fr; }
+  .histoire::before, .histoire::after { content: ""; position: absolute; left: 0; right: 0; height: 36px; background: var(--c); mask: var(--herbe) 0 0 / 240px 36px repeat-x; -webkit-mask: var(--herbe) 0 0 / 240px 36px repeat-x; }
+  .histoire::before { bottom: calc(100% - 1px); } .histoire::after { top: calc(100% - 1px); transform: scaleY(-1); }
+  .dedans { overflow: hidden; background: var(--c); min-height: 0; position: relative; isolation: isolate; }
+  .page { min-height: min(74vh, 640px); padding: clamp(26px, 5vh, 56px) var(--bord); width: min(56%, 860px); display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; }
+  .page h2 { font: 400 clamp(40px, 6.2vw, 112px)/.98 var(--f-titre); }
+  .page p { font-size: clamp(20px, 1.75vw, 30px); line-height: 1.36; max-width: 27em; }
+  .page p span { display: inline-block; opacity: 0; transform: translateY(.7em) rotate(2deg); }
+  .on .page p span { opacity: 1; transform: none; transition: opacity .3s calc(.25s + var(--i) * 26ms), transform .5s calc(.25s + var(--i) * 26ms) cubic-bezier(.3,1.5,.5,1); }
+  .suites { display: flex; align-items: center; gap: 1.6rem; font: 500 1rem var(--f-label); }
+  .suites a { color: inherit; text-underline-offset: .3em; }
+  .suites button { width: 56px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .suites svg { width: 44px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform .2s; } .suites button:hover svg { transform: translateX(8px); }
+  .planche { position: absolute; right: 3vw; bottom: -4%; height: 112%; z-index: -1; mix-blend-mode: multiply; transform-origin: var(--x) var(--y); transform: translateY(35%) scale(.9) rotate(5deg); transition: transform 1.1s cubic-bezier(.2,.9,.25,1); }
+  .on .planche { transform: scale(1.22); }
+  .planche img { display: block; height: 100%; width: auto; animation: ondule 6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .fonce .planche { mix-blend-mode: screen; } .fonce .planche img { filter: grayscale(1) invert(1) contrast(1.5); }   /* sur le cobalt : en négatif, comme le cyanotype */
+  .calme .pousse, .calme .planche img { animation: none; }
+
+  @media (max-width: 699px) {
+    .mur { gap: .1rem 1.1rem; }
+    .page { width: 100%; min-height: 0; padding-bottom: 46vh; justify-content: flex-start; gap: 1rem; }
+    .planche { height: 48vh; right: 50%; translate: 50% 0; bottom: -2vh; } .on .planche { transform: scale(1.05); }
+  }
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html">TUBERCULE</a>
+  <a href="collection.html"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html" aria-current="page"><span class="long">Les </span>Récits</a>
+</nav>
+<header>
+  <h1 class="titre-page">Les Récits</h1>
+  <p class="intro">Ce que les humains ont fait de ces plantes : empoisonner, soigner, fabriquer, célébrer. Chaque récit renvoie à sa plante dans le Cabinet.</p>
+  <div class="filtres" role="group" aria-label="Filtrer par usage"></div>
+</header>
+<main><ul class="mur" id="recits"></ul></main>
+<div class="apercu" aria-hidden="true"><img alt=""></div>
+
+<script src="donnees.js"></script>
+<script>
+// Les récits sont les notes d'usage de data/cabinet.json (via donnees.js) : rien n'est écrit à la main ici.
+const USAGES = { empoisonner: "Empoisonner", soigner: "Soigner", fabriquer: "Fabriquer", celebrer: "Célébrer", parfumer: "Parfumer", nourrir: "Nourrir" };
+const recits = CABINET.flatMap(p => p.notes.filter(n => n.usage).map(n => ({ ...n, plante: p })));
+const mur = document.getElementById("recits"), CALME = new URLSearchParams(QS).has("calme");
+document.body.classList.toggle("calme", CALME);
+const web = (s, n = "") => `../images/riso/web/${s}${n}.webp`;
+const TAILLES = [1, .66, 1.28, .82, 1.1, .7, .94];              // les titres changent de taille, comme une affiche
+const teintes = (e, u) => { e.style.setProperty("--c", `var(--${u})`); e.style.setProperty("--t", u === "fabriquer" ? "#fff" : "#111"); };
+recits.forEach((r, i) => {
+  const li = document.createElement("li"); li.className = "recit"; li.style.setProperty("--f", TAILLES[i % 7]); teintes(li, r.usage);
+  li.innerHTML = `<button type="button" aria-expanded="false">${r.titre}</button><small>${r.plante.nom}</small>`;
+  mur.append(li); r.li = li; r.b = li.firstChild; r.b.onclick = () => ouverte === r ? fermer() : ouvrir(r);
+  if (i % 4 === 2) {
+    const s = CABINET[(i * 5 + 3) % CABINET.length].slug, d = document.createElement("li");
+    d.className = "pousse"; d.setAttribute("aria-hidden", "true"); d.style.setProperty("--n", i); d.innerHTML = `<img src="${web(s, "-600")}" alt="" loading="lazy">`; mur.append(d);
+  }
+});
+
+// ---- ouvrir une histoire : la bande se glisse sous la ligne du titre
+let ouverte = null, bande = null, trajet = 0;
+const FLECHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h20M14 5l7 7-7 7"/></svg>';
+function retirer() { if (bande) { bande.remove(); bande = null; } if (ouverte) { ouverte.b.setAttribute("aria-expanded", "false"); ouverte = null; } }
+function fermer() { const b = bande; if (!b) return; b.classList.remove("on"); ouverte.b.setAttribute("aria-expanded", "false"); ouverte = null; bande = null; setTimeout(() => b.remove(), CALME ? 0 : 600); }
+function ouvrir(r) {
+  const h0 = r.li.getBoundingClientRect().top; retirer();
+  scrollBy({ top: r.li.getBoundingClientRect().top - h0, behavior: "instant" });           // la bande d'avant disparaît sans faire sauter la page
+  ouverte = r; r.b.setAttribute("aria-expanded", "true"); cacherApercu();
+  bande = document.createElement("li"); bande.className = "histoire" + (r.usage === "fabriquer" ? " fonce" : ""); teintes(bande, r.usage);
+  bande.innerHTML = `<div class="dedans"><div class="planche" style="--x:${r.x}%;--y:${r.y}%"><img src="${web(r.plante.slug)}" alt="${r.plante.nom}"></div>
+    <div class="page"><h2>${r.titre}</h2><p>${r.texte.split(" ").map((m, i) => `<span style="--i:${i}">${m}</span>`).join(" ")}</p>
+    <div class="suites"><a href="cabinet-regards.html#${r.plante.slug}">${r.plante.nom} →</a><button type="button" aria-label="Récit suivant">${FLECHE}</button></div></div></div>`;
+  let der = r.li; const bas = r.li.getBoundingClientRect().bottom;                          // dernier élément de la même ligne
+  for (let e = r.li.nextElementSibling; e && e.getBoundingClientRect().top < bas - 12; e = e.nextElementSibling) der = e;
+  der.after(bande);
+  bande.querySelector("button").onclick = () => { const l = recits.filter(q => !actif || q.usage === actif), n = l[(l.indexOf(r) + 1) % l.length]; ouvrir(n); n.b.focus({ preventScroll: true }); };
+  const b = bande; b.offsetHeight; b.classList.add("on");
+  // on amène la bande au milieu de l'écran
+  cancelAnimationFrame(trajet);
+  const y0 = scrollY, but = scrollY + b.getBoundingClientRect().top - Math.max(90, (innerHeight - Math.min(innerHeight * .74, 640)) / 2), t0 = performance.now();
+  const pas = t => { const q = CALME ? 1 : Math.min(1, (t - t0) / 700); scrollTo({ top: y0 + (but - y0) * (1 - Math.pow(1 - q, 3)), behavior: "instant" }); if (q < 1) trajet = requestAnimationFrame(pas); };
+  trajet = requestAnimationFrame(pas);
+}
+for (const n of ["wheel", "touchstart"]) addEventListener(n, () => cancelAnimationFrame(trajet), { passive: true });
+addEventListener("keydown", e => { if (e.key === "Escape" && ouverte) { const b = ouverte.b; fermer(); b.focus(); } });
+addEventListener("resize", () => { if (ouverte) fermer(); });
+
+// ---- aperçu au survol : la plante apparaît au-dessus du titre et penche avec le geste
+const ap = document.querySelector(".apercu"), apImg = ap.firstElementChild;
+let ax = 0, ay = 0, bx = 0, by = 0, rafA = 0;
+const cacherApercu = () => ap.classList.remove("vue");
+function suivre() {
+  rafA = 0; const dx = bx - ax; ax += dx * .16; ay += (by - ay) * .16;
+  ap.style.transform = `translate(${ax}px, ${ay}px) rotate(${Math.max(-16, Math.min(16, dx * .12))}deg)`;
+  if (ap.classList.contains("vue") || Math.abs(dx) > 1) rafA = requestAnimationFrame(suivre);
+}
+mur.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const b = e.target.closest(".recit button"), r = b && recits.find(q => q.b === b);
+  if (!r || r === ouverte) return cacherApercu();
+  bx = e.clientX; by = r.li.getBoundingClientRect().top + 14;
+  if (!ap.classList.contains("vue")) { ax = bx; ay = by; }
+  const src = web(r.plante.slug, "-600"); if (apImg.getAttribute("src") !== src) apImg.src = src;
+  ap.classList.add("vue"); if (!rafA) rafA = requestAnimationFrame(suivre);
+});
+mur.addEventListener("pointerleave", cacherApercu); addEventListener("scroll", cacherApercu, { passive: true });
+
+const presents = Object.keys(USAGES).filter(u => recits.some(r => r.usage === u));
+const filtres = document.querySelector(".filtres");
+let actif = null;
+for (const u of [null, ...presents]) {
+  const b = document.createElement("button");
+  b.textContent = u ? `${USAGES[u]} (${recits.filter(r => r.usage === u).length})` : `Tous (${recits.length})`;
+  if (u) { b.style.setProperty("--c", `var(--${u})`); if (u !== "fabriquer") b.style.setProperty("--t", "#111"); }
+  b.onclick = () => {
+    actif = u;
+    filtres.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if (ouverte) fermer();
+    recits.forEach(r => { const tu = !!actif && r.usage !== actif; r.li.classList.toggle("tu", tu); r.b.tabIndex = tu ? -1 : 0; });
+  };
+  b.setAttribute("aria-pressed", String(u === null));
+  filtres.append(b);
+}
+</script>
+</body>
+</html>

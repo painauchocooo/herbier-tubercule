@@ -1,0 +1,35 @@
+{
+ "slug": "colchique",
+ "ancres": [
+  [
+   62,
+   15
+  ],
+  [
+   8,
+   30
+  ],
+  [
+   45,
+   84
+  ],
+  [
+   88,
+   45
+  ],
+  [
+   42,
+   71
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.1,
+  "force": 1.0,
+  "seuil": 0.25,
+  "teinte": 0.12,
+  "pretraitement": "recadrage à l'intérieur du cadre gravé (supprime cadre, titre et légende)"
+ },
+ "remarques": "Graine : pas de capsule sur la planche (figures de détail retirées) ; ancrée au col du bulbe, là où se forme l'ovaire puis la capsule au printemps."
+}

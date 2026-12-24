@@ -1,0 +1,35 @@
+{
+ "slug": "mancenillier",
+ "ancres": [
+  [
+   47,
+   74
+  ],
+  [
+   25,
+   72
+  ],
+  [
+   12,
+   55
+  ],
+  [
+   71,
+   18
+  ],
+  [
+   5,
+   85
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.9,
+  "force": 1.2,
+  "seuil": 0.15,
+  "teinte": 0.15,
+  "pretraitement": "recadrage dans le cadre (retire coupe du fruit et légende), balance des blancs"
+ },
+ "remarques": "Rameau (pas d'arbre entier, normal pour un arbre). Plante = épi de fleurs mâles."
+}

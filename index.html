@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule</title>
+<meta name="claude:search" content="Tubercule, herbier numérique des plantes toxiques. Une promenade 3D tramée en bleu cobalt où l'on cueille des plantes, un bouquet en cyanotype avec une loupe, un cabinet de 16 planches botaniques en risographie bleu et rose qui montre où est le poison, une carte du monde et des récits d'usage. Site interactif en français.">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #attente { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; color: #134FC2; font: 500 15px/1.2 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<p id="attente">Tubercule</p>
+<script>
+"use strict";
+// Coquille : affiche les pages de proto/ dans un cadre plein écran. L'adresse ne garde qu'un nom simple (#cabinet-digitale).
+const VUES = { promenade: "accueil-lisiere.html", bouquet: "accueil-insolation.html", cabinet: "cabinet-regards.html",
+  territoires: "carte.html", collection: "collection.html", recits: "recits.html", sources: "sources.html" }, ACCUEIL = "accueil-lisiere.html";
+let cadre = null, ici = null, parLien = false, ordre = 0, requete = null;
+const defilements = new Map();                              // vue → défilement, pour le bouton « précédent »
+const lire = u => { const m = /^([^?#]*)(\?[^#]*)?(?:#(.*))?$/.exec(u); return { page: m[1] || ici?.page || ACCUEIL, q: m[2] || "", id: m[3] || "" }; };
+const nomDe = v => {
+  const n = Object.keys(VUES).find(k => VUES[k] === v.page) || "promenade";
+  return n === "cabinet" && v.id ? "cabinet-" + v.id : n;
+};
+const courant = () => decodeURIComponent(location.hash.slice(1)) || "promenade";
+const deNom = n => n.startsWith("cabinet-") ? { page: VUES.cabinet, q: "", id: n.slice(8) } : lire(VUES[n] || ACCUEIL);
+
+function va(u) {
+  const v = lire(u), n = nomDe(v);
+  requete = v;
+  if (n === courant()) charger(v, n, 0); else { parLien = true; location.hash = n; }
+}
+function ancre(id) {
+  const e = cadre.contentDocument.getElementById(id);
+  if (!e) return;
+  e.scrollIntoView(); if (e.hasAttribute("tabindex")) e.focus({ preventScroll: true });
+}
+function charger(v, nom, y) {
+  const n = ++ordre, ancien = cadre, f = document.createElement("iframe");
+  if (ancien && ici) defilements.set(ici.nom, ancien.contentWindow.scrollY);
+  ici = { ...v, nom }; TUB.qs = v.q;
+  f.title = "Tubercule"; f.style.opacity = 0;
+  let montre = false;
+  const montrer = () => {                                   // dès que la page est construite, sans attendre ses images
+    if (montre) return; montre = true;
+    if (n !== ordre) return f.remove();
+    const w = f.contentWindow, d = f.contentDocument;
+    if (y) {                                                // retour : on attend que la page ait construit son contenu
+      const fin = performance.now() + 6000, reprendre = () => {
+        if (n !== ordre) return;
+        const pret = d.documentElement.scrollHeight - w.innerHeight >= y && (v.page !== ACCUEIL || d.querySelector("#ruban-points button"));
+        if (pret) w.scrollTo({ top: y, behavior: "instant" }); else if (performance.now() < fin) setTimeout(reprendre, 40);
+      };
+      reprendre();
+    } else if (v.id) { const placer = () => d.getElementById(v.id)?.scrollIntoView(); placer(); const y0 = w.scrollY; d.fonts.ready.then(() => w.scrollY === y0 && placer()); }
+    w.focus();                                              // les flèches du clavier marchent tout de suite
+    document.getElementById("attente")?.remove();
+    const fini = () => { f.style.opacity = 1; document.querySelectorAll("iframe").forEach(x => x !== f && x.remove()); };
+    if (!ancien) fini();
+    else f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: v.page === VUES.bouquet ? 320 : 250, easing: "ease" }).finished.then(fini, fini);
+  };
+  // de la balade au bouquet : l'envol continue de s'ouvrir par-dessus jusqu'à ce que les empreintes soient prêtes (une demi-seconde au plus)
+  const relais = ancien && v.page === VUES.bouquet && ancien.contentDocument?.querySelector(".voile.on");
+  const attendre = () => {
+    const fin = performance.now() + 550, voir = () => { if (n !== ordre || f.contentDocument.documentElement.dataset.pret || performance.now() > fin) montrer(); else requestAnimationFrame(voir); };
+    voir();
+  };
+  TUB.pret = w => { if (w === f.contentWindow) relais ? attendre() : montrer(); };
+  f.onload = () => { if (!relais) montrer(); };
+  cadre = f;
+  f.src = "proto/" + v.page;
+  document.body.append(f);
+}
+const TUB = window.TUB = { va, ancre, qs: "" };
+addEventListener("hashchange", () => {
+  const n = courant(), v = parLien && requete ? requete : deNom(n), y = parLien ? 0 : defilements.get(n) || 0;
+  parLien = false; requete = null; charger(v, n, y);
+});
+addEventListener("focus", () => cadre?.contentWindow.focus());
+charger(deNom(courant()), courant(), 0);
+</script>
+</body>
+</html>

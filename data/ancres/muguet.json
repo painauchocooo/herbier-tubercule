@@ -1,0 +1,34 @@
+{
+ "slug": "muguet",
+ "ancres": [
+  [
+   50,
+   13
+  ],
+  [
+   58,
+   4
+  ],
+  [
+   22,
+   25
+  ],
+  [
+   52,
+   30
+  ],
+  [
+   75,
+   90
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.8,
+  "force": 1.3,
+  "seuil": 0.15,
+  "teinte": 0.15
+ },
+ "remarques": "Fruit : les baies rouges de la planche Thomé sont des figures détachées (retirées) ; ancre sur les boutons au sommet de la grappe. Le rhizome jaunâtre sort en rose."
+}

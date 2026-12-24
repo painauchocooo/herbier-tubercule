@@ -1,0 +1,693 @@
+{
+ "plantes": [
+  {
+   "slug": "belladone",
+   "nom": "Belladone",
+   "latin": "Atropa belladonna",
+   "famille": "Solanacées",
+   "toxine": "atropine, scopolamine",
+   "origine": "Europe, Asie occidentale",
+   "milieu": "foret-temperee",
+   "lat": 47.0,
+   "lon": 10.0,
+   "image": "images/cabinet/belladone.jpg",
+   "chapeau": "Ses baies noires et sucrées attirent la main. Son nom promet la beauté ; son genre, Atropa, emprunte celui de la Parque qui coupe le fil de la vie.",
+   "notes": [
+    {
+     "partie": "fruit",
+     "titre": "Baies",
+     "texte": "Noires, luisantes, au goût sucré. Quelques-unes suffisent à empoisonner gravement un enfant.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "fleur",
+     "titre": "Fleurs",
+     "texte": "Des clochettes solitaires, d'un violet brunâtre, de juin à août."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Grandes, ovales et molles, souvent groupées par deux, une grande et une petite."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Bella donna",
+     "texte": "Dans l'Italie de la Renaissance, des gouttes de belladone dilataient les pupilles pour un regard plus profond.",
+     "usage": "celebrer"
+    },
+    {
+     "partie": "plante",
+     "titre": "Atropine",
+     "texte": "Son alcaloïde sert aujourd'hui à dilater la pupille chez l'ophtalmologue et à relancer un cœur trop lent.",
+     "usage": "soigner"
+    }
+   ]
+  },
+  {
+   "slug": "digitale",
+   "nom": "Digitale pourpre",
+   "latin": "Digitalis purpurea",
+   "famille": "Plantaginacées",
+   "toxine": "digitoxine (hétérosides cardiotoniques)",
+   "origine": "Europe de l'Ouest",
+   "milieu": "prairie-lisiere",
+   "lat": 48.0,
+   "lon": -3.0,
+   "image": "images/cabinet/digitale.jpg",
+   "chapeau": "La plante qui arrête les cœurs est aussi celle qui a appris à la médecine à les soigner.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Doigts de gant",
+     "texte": "Des clochettes pourpres, tachetées à l'intérieur, alignées d'un seul côté de la tige. On peut y glisser un doigt : d'où son nom."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Velues, gaufrées, en rosette la première année. On les a déjà confondues avec celles de la consoude."
+    },
+    {
+     "partie": "plante",
+     "titre": "Le cœur ralenti",
+     "texte": "Ses hétérosides ralentissent et renforcent les battements du cœur, jusqu'à l'arrêt.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "fleur",
+     "titre": "1785",
+     "texte": "Le médecin anglais William Withering publie ses observations : la digitale soulage l'« hydropisie », l'insuffisance cardiaque. Ses molécules soignent encore aujourd'hui.",
+     "usage": "soigner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Bisannuelle",
+     "texte": "Une rosette la première année, une hampe florale pouvant dépasser 1,50 m la seconde, puis elle meurt."
+    }
+   ]
+  },
+  {
+   "slug": "cigue",
+   "nom": "Grande ciguë",
+   "latin": "Conium maculatum",
+   "famille": "Apiacées",
+   "toxine": "coniine",
+   "origine": "Europe, Afrique du Nord",
+   "milieu": "prairie-lisiere",
+   "lat": 41.0,
+   "lon": 20.0,
+   "image": "images/cabinet/cigue.jpg",
+   "chapeau": "La plus célèbre des exécutrices : une ombelle banale, au bord des chemins, qui a fait taire un philosophe.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Ombelles",
+     "texte": "De petites fleurs blanches en parasol, de juin à août. Rien ne les distingue de celles de la carotte sauvage."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Fruits",
+     "texte": "C'est dans les fruits verts que la coniine, l'alcaloïde mortel, est la plus concentrée."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Très découpées, comme du persil. Froissées, elles sentent l'urine de souris."
+    },
+    {
+     "partie": "plante",
+     "titre": "Athènes, 399 av. J.-C.",
+     "texte": "Socrate, condamné à mort, boit la ciguë. La paralysie monte des jambes vers le cœur ; l'esprit reste lucide.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Tige",
+     "texte": "Creuse, tachée de pourpre : d'où son nom latin, maculatum, « tachée »."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Calmant ancien",
+     "texte": "À doses infimes, elle a longtemps servi d'antidouleur, jusqu'au XIXᵉ siècle.",
+     "usage": "soigner"
+    },
+    {
+     "partie": "plante",
+     "titre": "Confusion",
+     "texte": "Chaque année, des cueilleurs la prennent pour du cerfeuil ou du persil sauvage."
+    }
+   ]
+  },
+  {
+   "slug": "aconit",
+   "nom": "Aconit napel",
+   "latin": "Aconitum napellus",
+   "famille": "Renonculacées",
+   "toxine": "aconitine",
+   "origine": "Montagnes d'Europe",
+   "milieu": "montagne",
+   "lat": 46.5,
+   "lon": 9.0,
+   "image": "images/cabinet/aconit.jpg",
+   "chapeau": "Souvent dite la plante la plus toxique d'Europe. Un bleu de montagne, casqué comme un guerrier.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Casque",
+     "texte": "Le sépale supérieur forme un capuchon bleu violet : « casque de Jupiter », « capuchon de moine »."
+    },
+    {
+     "partie": "racine",
+     "titre": "Petit navet",
+     "texte": "Sa racine tubéreuse, napellus, « petit navet », concentre le poison."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Par la peau",
+     "texte": "L'aconitine traverse la peau : cueillir la plante à mains nues peut suffire à provoquer des troubles.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "plante",
+     "titre": "Bave de Cerbère",
+     "texte": "Pour Ovide, l'aconit naît de l'écume du chien des Enfers. Médée en verse dans la coupe de Thésée."
+    },
+    {
+     "partie": "racine",
+     "titre": "Racines cuites",
+     "texte": "En Chine, des aconits apparentés, longuement cuits pour détruire le poison, entrent dans la pharmacopée traditionnelle.",
+     "usage": "soigner"
+    }
+   ]
+  },
+  {
+   "slug": "if",
+   "nom": "If commun",
+   "latin": "Taxus baccata",
+   "famille": "Taxacées",
+   "toxine": "taxines",
+   "origine": "Europe",
+   "milieu": "foret-temperee",
+   "lat": 51.0,
+   "lon": -1.0,
+   "image": "images/cabinet/if.jpg",
+   "chapeau": "L'arbre des cimetières. Tout en lui est toxique, sauf la chair rouge qui entoure sa graine.",
+   "notes": [
+    {
+     "partie": "fruit",
+     "titre": "Arille",
+     "texte": "La seule partie non toxique : une coupe rouge et sucrée. Mais la graine qu'elle entoure est mortelle."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Aiguilles",
+     "texte": "Plates, vert sombre, toxiques même sèches. Chevaux et bétail en meurent.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Arc long",
+     "texte": "Son bois, souple et nerveux, a fait les arcs des archers anglais au Moyen Âge.",
+     "usage": "fabriquer"
+    },
+    {
+     "partie": "feuille",
+     "titre": "Docétaxel",
+     "texte": "Une molécule extraite de ses aiguilles sert de base à un médicament contre le cancer.",
+     "usage": "soigner"
+    },
+    {
+     "partie": "plante",
+     "titre": "Millénaire",
+     "texte": "Certains ifs plantés près des églises auraient plusieurs milliers d'années."
+    }
+   ]
+  },
+  {
+   "slug": "laurier-rose",
+   "nom": "Laurier-rose",
+   "latin": "Nerium oleander",
+   "famille": "Apocynacées",
+   "toxine": "oléandrine (hétérosides cardiotoniques)",
+   "origine": "Bassin méditerranéen, Asie",
+   "milieu": "zone-humide",
+   "lat": 36.0,
+   "lon": 14.0,
+   "image": "images/cabinet/laurier-rose.jpg",
+   "chapeau": "Le décor des terrasses et des autoroutes du Sud. Sauvage, il pousse dans le lit des rivières à sec.",
+   "notes": [
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Étroites, coriaces, souvent groupées par trois autour de la tige. Toutes les parties sont toxiques."
+    },
+    {
+     "partie": "fleur",
+     "titre": "Fleurs",
+     "texte": "Roses, blanches ou rouges, de mai à octobre, légèrement parfumées."
+    },
+    {
+     "partie": "plante",
+     "titre": "Le cœur",
+     "texte": "Comme la digitale, il agit sur le rythme cardiaque.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "La légende des brochettes",
+     "texte": "On raconte que des soldats seraient morts après avoir cuit leur viande sur des branches de laurier-rose. Une histoire souvent répétée, jamais prouvée."
+    },
+    {
+     "partie": "plante",
+     "titre": "Ornement",
+     "texte": "Résistant à la sécheresse et à la pollution, il borde les routes de tout le bassin méditerranéen.",
+     "usage": "celebrer"
+    }
+   ]
+  },
+  {
+   "slug": "ricin",
+   "nom": "Ricin",
+   "latin": "Ricinus communis",
+   "famille": "Euphorbiacées",
+   "toxine": "ricine",
+   "origine": "Afrique de l'Est",
+   "milieu": "savane-desert",
+   "lat": 9.0,
+   "lon": 39.0,
+   "image": "images/cabinet/ricin.jpg",
+   "chapeau": "Une huile qui graisse les moteurs, une protéine qui a servi d'arme d'espion.",
+   "notes": [
+    {
+     "partie": "graine",
+     "titre": "Tique",
+     "texte": "Ses graines marbrées ressemblent à une tique gorgée de sang : c'est le sens du latin ricinus."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Immenses, palmées, découpées en étoile, souvent rougeâtres."
+    },
+    {
+     "partie": "graine",
+     "titre": "Huile",
+     "texte": "Pressées, les graines donnent une huile sans poison, utilisée dans les lubrifiants, les cosmétiques et certains plastiques. La ricine reste dans le tourteau.",
+     "usage": "fabriquer"
+    },
+    {
+     "partie": "graine",
+     "titre": "Londres, 1978",
+     "texte": "Le dissident bulgare Georgi Markov meurt après qu'une bille contenant de la ricine lui a été tirée dans la jambe par un parapluie.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "fruit",
+     "titre": "Purgatif",
+     "texte": "L'huile de ricin a longtemps été le purgatif des familles.",
+     "usage": "soigner"
+    }
+   ]
+  },
+  {
+   "slug": "datura",
+   "nom": "Datura stramoine",
+   "latin": "Datura stramonium",
+   "famille": "Solanacées",
+   "toxine": "atropine, scopolamine, hyoscyamine",
+   "origine": "Amériques",
+   "milieu": "prairie-lisiere",
+   "lat": 19.0,
+   "lon": -99.0,
+   "image": "images/cabinet/datura.jpg",
+   "chapeau": "Une fleur qui s'ouvre le soir, un fruit hérissé, et des délires qui durent des jours.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Trompette",
+     "texte": "Grande fleur blanche ou violacée, qui s'ouvre au crépuscule."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Pomme épineuse",
+     "texte": "Une capsule couverte d'épines, qui libère des centaines de graines noires."
+    },
+    {
+     "partie": "plante",
+     "titre": "Jamestown, 1676",
+     "texte": "Des soldats anglais en Virginie en mangent dans une salade et délirent pendant onze jours. La plante y gagne le nom de jimsonweed.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "graine",
+     "titre": "Récoltes",
+     "texte": "Ses graines contaminent parfois les cultures : de la farine de sarrasin a déjà provoqué des intoxications collectives en France."
+    },
+    {
+     "partie": "fleur",
+     "titre": "Visions",
+     "texte": "D'autres daturas accompagnent des rites de passage chez des peuples d'Amérique du Nord.",
+     "usage": "celebrer"
+    }
+   ]
+  },
+  {
+   "slug": "mandragore",
+   "nom": "Mandragore",
+   "latin": "Mandragora officinarum",
+   "famille": "Solanacées",
+   "toxine": "alcaloïdes tropaniques",
+   "origine": "Bassin méditerranéen",
+   "milieu": "prairie-lisiere",
+   "lat": 32.5,
+   "lon": 35.0,
+   "image": "images/cabinet/mandragore.jpg",
+   "chapeau": "La racine à forme humaine dont le cri, disait-on, tue celui qui l'arrache.",
+   "notes": [
+    {
+     "partie": "racine",
+     "titre": "Homoncule",
+     "texte": "Racine épaisse et fourchue, à l'allure de corps humain. Les charlatans la sculptaient pour accentuer la ressemblance."
+    },
+    {
+     "partie": "racine",
+     "titre": "Le cri",
+     "texte": "La légende veut qu'on l'arrache en l'attachant à un chien, en se bouchant les oreilles : son cri tue."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Rosette",
+     "texte": "De grandes feuilles plaquées au sol, d'où sortent des fleurs violettes ou blanchâtres."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Pommes d'amour",
+     "texte": "Ses baies jaunes et odorantes sont les « mandragores » de la Genèse, que Rachel échange contre une nuit avec Jacob.",
+     "usage": "celebrer"
+    },
+    {
+     "partie": "racine",
+     "titre": "Éponge soporifique",
+     "texte": "Au Moyen Âge, une éponge imbibée de mandragore et d'opium endormait les opérés.",
+     "usage": "soigner"
+    }
+   ]
+  },
+  {
+   "slug": "colchique",
+   "nom": "Colchique d'automne",
+   "latin": "Colchicum autumnale",
+   "famille": "Colchicacées",
+   "toxine": "colchicine",
+   "origine": "Europe",
+   "milieu": "prairie-lisiere",
+   "lat": 47.0,
+   "lon": 5.0,
+   "image": "images/cabinet/colchique.jpg",
+   "chapeau": "« Le pré est vénéneux mais joli en automne » (Apollinaire). Une fleur nue sur l'herbe, un tubercule sous terre.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Fleur nue",
+     "texte": "En septembre, la fleur mauve sort seule, sans feuilles : on la surnomme « cul tout nu »."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles de printemps",
+     "texte": "Les feuilles n'apparaissent qu'au printemps, avec le fruit. On les confond avec l'ail des ours.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "racine",
+     "titre": "Tubercule",
+     "texte": "Sous terre, un bulbe charnu enveloppé de brun, la réserve de la plante et du poison."
+    },
+    {
+     "partie": "plante",
+     "titre": "Goutte",
+     "texte": "La colchicine soigne encore aujourd'hui les crises de goutte.",
+     "usage": "soigner"
+    },
+    {
+     "partie": "graine",
+     "titre": "Doubler les chromosomes",
+     "texte": "Les généticiens l'utilisent pour créer de nouvelles variétés de plantes.",
+     "usage": "fabriquer"
+    }
+   ]
+  },
+  {
+   "slug": "muguet",
+   "nom": "Muguet",
+   "latin": "Convallaria majalis",
+   "famille": "Asparagacées",
+   "toxine": "convallatoxine (hétérosides cardiotoniques)",
+   "origine": "Europe",
+   "milieu": "foret-temperee",
+   "lat": 49.0,
+   "lon": 3.0,
+   "image": "images/cabinet/muguet.jpg",
+   "chapeau": "Le porte-bonheur du 1er mai est un poison du cœur.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Clochettes",
+     "texte": "Blanches, penchées, très parfumées, en avril et mai."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Baies",
+     "texte": "Rouges et brillantes en été, tentantes pour les enfants.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "feuille",
+     "titre": "Confusion",
+     "texte": "Ses feuilles ressemblent à celles de l'ail des ours, qui pousse aux mêmes endroits."
+    },
+    {
+     "partie": "fleur",
+     "titre": "Parfum impossible",
+     "texte": "Son odeur ne s'extrait pas : le muguet des parfums est entièrement recomposé par des chimistes.",
+     "usage": "parfumer"
+    },
+    {
+     "partie": "plante",
+     "titre": "1er mai",
+     "texte": "La tradition attribue à Charles IX, en 1561, l'habitude d'offrir du muguet porte-bonheur.",
+     "usage": "celebrer"
+    }
+   ]
+  },
+  {
+   "slug": "berce",
+   "nom": "Berce du Caucase",
+   "latin": "Heracleum mantegazzianum",
+   "famille": "Apiacées",
+   "toxine": "furocoumarines (phototoxiques)",
+   "origine": "Caucase",
+   "milieu": "montagne",
+   "lat": 43.0,
+   "lon": 42.0,
+   "image": "images/cabinet/berce.jpg",
+   "chapeau": "Une ombelle géante, invitée dans les jardins du XIXᵉ siècle, devenue envahissante et brûlante.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Ombelle géante",
+     "texte": "Jusqu'à 50 cm de diamètre, portée à 3 m de haut, parfois plus."
+    },
+    {
+     "partie": "tige",
+     "titre": "Sève",
+     "texte": "Sur la peau exposée au soleil, sa sève provoque des brûlures et des cloques, parfois des cicatrices durables.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Tige",
+     "texte": "Creuse, épaisse, tachée de pourpre et couverte de poils raides."
+    },
+    {
+     "partie": "plante",
+     "titre": "Ornement",
+     "texte": "Introduite en Europe au XIXᵉ siècle pour sa majesté, elle a quitté les jardins pour coloniser les berges.",
+     "usage": "celebrer"
+    },
+    {
+     "partie": "feuille",
+     "titre": "Rock, 1971",
+     "texte": "Le groupe Genesis lui consacre une chanson : « The Return of the Giant Hogweed »."
+    }
+   ]
+  },
+  {
+   "slug": "mancenillier",
+   "nom": "Mancenillier",
+   "latin": "Hippomane mancinella",
+   "famille": "Euphorbiacées",
+   "toxine": "esters de phorbol",
+   "origine": "Caraïbes, Amérique centrale",
+   "milieu": "littoral",
+   "lat": 18.0,
+   "lon": -66.0,
+   "image": "images/cabinet/mancenillier.jpg",
+   "chapeau": "L'arbre des plages qu'on ne touche pas, dont on ne mange pas le fruit, sous lequel on ne s'abrite pas.",
+   "notes": [
+    {
+     "partie": "fruit",
+     "titre": "Petite pomme de la mort",
+     "texte": "Un fruit vert, parfumé, d'apparence inoffensive : « manzanilla de la muerte ».",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Sève",
+     "texte": "Laiteuse et caustique : elle brûle la peau et les yeux. S'abriter sous l'arbre pendant la pluie suffit à se brûler."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Hippomane",
+     "texte": "Son nom latin signifie « qui rend les chevaux fous »."
+    },
+    {
+     "partie": "plante",
+     "titre": "Flèches",
+     "texte": "Les peuples des Caraïbes empoisonnaient leurs flèches avec sa sève ; la tradition attribue la mort de Ponce de León à l'une d'elles.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "tige",
+     "titre": "Bois",
+     "texte": "Séché au soleil pour neutraliser la sève, son bois sert en menuiserie.",
+     "usage": "fabriquer"
+    }
+   ]
+  },
+  {
+   "slug": "abrus",
+   "nom": "Pois rouge",
+   "latin": "Abrus precatorius",
+   "famille": "Fabacées",
+   "toxine": "abrine",
+   "origine": "Asie tropicale",
+   "milieu": "foret-tropicale",
+   "lat": 15.0,
+   "lon": 77.0,
+   "image": "images/cabinet/abrus.jpg",
+   "chapeau": "Des graines rouge et noir qu'on enfile en colliers. Intactes, inoffensives ; percées, mortelles.",
+   "notes": [
+    {
+     "partie": "graine",
+     "titre": "Graines",
+     "texte": "Rouge vif avec une tache noire, dures comme des perles. Avalées entières, elles passent ; mâchées, elles tuent.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "graine",
+     "titre": "Chapelets",
+     "texte": "Precatorius veut dire « de prière » : on en fait des chapelets et des bijoux.",
+     "usage": "fabriquer"
+    },
+    {
+     "partie": "graine",
+     "titre": "Poids de l'or",
+     "texte": "En Inde, leur poids très régulier servait d'unité pour peser l'or et les pierres : le ratti."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "Composées de nombreuses petites folioles, sur une liane grimpante."
+    },
+    {
+     "partie": "fruit",
+     "titre": "Gousses",
+     "texte": "Des gousses qui s'ouvrent en se tordant pour montrer les graines."
+    }
+   ]
+  },
+  {
+   "slug": "gloriosa",
+   "nom": "Lis glorieux",
+   "latin": "Gloriosa superba",
+   "famille": "Colchicacées",
+   "toxine": "colchicine",
+   "origine": "Afrique et Asie tropicales",
+   "milieu": "savane-desert",
+   "lat": -19.0,
+   "lon": 30.0,
+   "image": "images/cabinet/gloriosa.jpg",
+   "chapeau": "Une fleur en flammes qui grimpe par le bout de ses feuilles, et cache sous terre un faux légume.",
+   "notes": [
+    {
+     "partie": "fleur",
+     "titre": "Flammes",
+     "texte": "Des pétales ondulés, retournés vers le ciel, qui virent du jaune au rouge."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Vrilles",
+     "texte": "Le bout de chaque feuille s'enroule en vrille : la plante grimpe sans tige volubile."
+    },
+    {
+     "partie": "racine",
+     "titre": "Tubercule",
+     "texte": "Son tubercule, confondu avec l'igname ou la patate douce, cause des empoisonnements.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "plante",
+     "titre": "Emblème",
+     "texte": "Fleur nationale du Zimbabwe et fleur de l'État indien du Tamil Nadu.",
+     "usage": "celebrer"
+    },
+    {
+     "partie": "racine",
+     "titre": "Colchicine",
+     "texte": "Comme le colchique, elle produit de la colchicine, extraite pour la pharmacie.",
+     "usage": "soigner"
+    }
+   ]
+  },
+  {
+   "slug": "gympie",
+   "nom": "Gympie-gympie",
+   "latin": "Dendrocnide moroides",
+   "famille": "Urticacées",
+   "toxine": "gympietides (peptides)",
+   "origine": "Nord-est de l'Australie",
+   "milieu": "foret-tropicale",
+   "lat": -17.0,
+   "lon": 145.7,
+   "image": "images/cabinet/gympie.jpg",
+   "chapeau": "Une ortie d'Australie dont la piqûre peut faire souffrir pendant des mois.",
+   "notes": [
+    {
+     "partie": "feuille",
+     "titre": "Feuilles",
+     "texte": "En forme de cœur, duveteuses, couvertes de poils de silice creux comme des aiguilles."
+    },
+    {
+     "partie": "feuille",
+     "titre": "Douleur",
+     "texte": "Les poils injectent une toxine et restent dans la peau : la douleur revient pendant des semaines, parfois des mois.",
+     "usage": "empoisonner"
+    },
+    {
+     "partie": "fruit",
+     "titre": "Fruits",
+     "texte": "Des grappes rose violacé, comestibles une fois débarrassées de leurs poils.",
+     "usage": "nourrir"
+    },
+    {
+     "partie": "plante",
+     "titre": "Trouées",
+     "texte": "Elle colonise les clairières de la forêt tropicale, là où un arbre est tombé."
+    },
+    {
+     "partie": "plante",
+     "titre": "Chevaux",
+     "texte": "Des récits de colons parlent de chevaux rendus fous de douleur après l'avoir frôlée."
+    }
+   ]
+  }
+ ]
+}

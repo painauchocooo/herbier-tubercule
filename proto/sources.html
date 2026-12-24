@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule — Sources et crédits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  @view-transition { navigation: auto; }
+  :root { --typo: var(--f-texte); --mono: var(--f-label); --encre: #111; --cobalt: #134FC2; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: var(--encre); font: 16px/1.45 var(--typo); -webkit-font-smoothing: antialiased; }
+  header { padding: 6vh 2.2rem 3vh; }
+  main { padding: 0 2.2rem 10vh; display: grid; gap: 3.5rem; }
+  h2 { font: 400 2rem/1.05 var(--f-titre); border-bottom: 1px solid var(--encre); padding-bottom: .5rem; margin-bottom: .8rem; }
+  section > p { max-width: 44rem; margin-bottom: .8rem; }
+  ul { list-style: none; padding: 0; columns: 2 26rem; column-gap: 2.2rem; }
+  li { break-inside: avoid; padding: .45rem 0; border-bottom: 1px solid #0002; font-size: .92rem; }
+  li b { font-weight: 700; }
+  a { color: var(--cobalt); }
+  .mono { font: .78rem var(--mono); color: #555; }
+  @media (max-width: 640px) { header, main { padding-left: 1.2rem; padding-right: 1.2rem; } }
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html">TUBERCULE</a>
+  <a href="collection.html"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html"><span class="long">Les </span>Récits</a>
+</nav>
+<header><h1 class="titre-page">Sources et crédits</h1></header>
+<main>
+  <section><h2>Planches du Cabinet</h2><ul id="planches"></ul></section>
+  <section><h2>Toxicité, organe par organe</h2>
+    <p>La répartition du poison montrée par la loupe et par la Lisière vient de ces sources. Ce site n'est pas un outil médical : en cas d'ingestion, appelez le 15 ou un centre antipoison.</p>
+    <ul id="toxicite"></ul></section>
+  <section><h2>Les Territoires</h2>
+    <p>Résumés et vignettes : Wikipédia en français, sous licence CC BY-SA 4.0 ; les vignettes viennent de Wikimedia Commons, licence propre à chaque image (voir l'article). Fond de carte : Natural Earth, domaine public.</p>
+    <ul id="wikipedia"></ul></section>
+  <section><h2>Polices et bibliothèques</h2>
+    <ul>
+      <li><b>Basteleur</b> (Keussel, Velvetyne) et <b>Ronzino</b> (Collletttivo) — SIL Open Font License.</li>
+      <li><b>Bricolage Grotesque</b> (Mathieu Triay) et <b>IBM Plex Mono</b> (IBM) — SIL Open Font License, via Google Fonts.</li>
+      <li><b>three.js</b> — licence MIT. <b>d3</b> et <b>topojson-client</b> — licence ISC.</li>
+    </ul></section>
+</main>
+
+<script src="donnees.js"></script>
+<script>
+// Page générée depuis les données (images/cabinet/credits, data/poison.json, data/carte.json via donnees.js) : rien n'est saisi ici.
+const li = h => Object.assign(document.createElement("li"), { innerHTML: h });
+const hote = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+document.getElementById("planches").append(...CABINET.map(p => li(p.credit
+  ? `<b>${p.nom}</b> — ${p.credit.auteur || "auteur non identifié"} — ${p.credit.licence.replace(/^Public domain$/i, "domaine public")} — <a href="${p.credit.source}">${hote(p.credit.source)}</a>`
+  : `<b>${p.nom}</b> — crédit manquant`)));
+document.getElementById("toxicite").append(...CABINET.filter(p => p.poison).map(p => li(
+  `<b>${p.nom}</b><br>${p.poison.sources.map(s => `<a href="${s.url}">${s.titre}</a>`).join("<br>") || '<span class="mono">source à compléter</span>'}`)));
+document.getElementById("wikipedia").append(...CARTE.plantes.filter(p => p.wikipedia && p.wikipedia.lien).map(p => li(
+  `<b>${p.nom}</b> — <a href="${p.wikipedia.lien}">« ${p.wikipedia.titre} »</a>`)));
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+/* Le pré : partagé par la fin du bouquet (accueil-insolation.html) et la page Collection (collection.html). Mouvement dans pre.js. */
+  /* Les autres plantes du Cabinet : un pré. Elles poussent dans le sol cobalt, qui se prolonge dans « La suite ».
+     Chaque plante a sa colonne (cliquable en entier) ; le mouvement (vent, pousse, arrachage) est dans le script. */
+  .prairie { position: relative; z-index: 6; margin-top: -100vh; height: 220vh; pointer-events: none; }   /* remonte sous le rideau ; 130vh de défilement sur place */
+  .prairie[hidden] { display: none; }
+  .autres { --sol: 104px; --pre: calc(100vh - var(--sol) - 166px); position: sticky; top: 0; height: 100vh; min-height: 480px; display: flex; flex-direction: column; background: var(--blanc); padding: 76px 0 0; overflow: hidden; pointer-events: auto; }
+  .autres.cachee { opacity: 0; pointer-events: none; }
+  body.calme .prairie { margin-top: 0; height: auto; } body.calme .autres { position: relative; }
+  .autres :is(h1, h2) { font: 400 clamp(30px, 3.1vw, 54px)/1.1 var(--f-titre); padding: 0 24px; }
+  /* Le titre pousse lettre par lettre, en même temps que les plantes */
+  .autres .mot { display: inline-block; white-space: nowrap; overflow: hidden; overflow: clip; padding-bottom: .22em; margin-bottom: -.22em; }
+  .autres .mot i { display: inline-block; font-style: normal; transform: translateY(1.35em); }
+  .autres.eclose .mot i { transform: none; transition: transform .8s calc(var(--i) * 22ms) cubic-bezier(.2,.9,.25,1); }
+  .autres::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--sol); background: var(--cobalt); z-index: 1; }
+  ol.petite { margin-top: auto; list-style: none; display: flex; padding: 0 1vw; scrollbar-width: none; }
+  ol.petite li { flex: 1 1 0; min-width: 0; }
+  @media (hover: hover) { ol.petite .pousse, ol.grille .cadre { cursor: none; } }
+  ol.petite a { display: block; text-decoration: none; color: var(--blanc); outline-offset: -4px; }
+  ol.petite .pousse { position: relative; display: block; height: var(--pre); }
+  ol.petite .pousse img { position: absolute; display: block; max-width: none; will-change: transform; pointer-events: none; }
+  ol.petite .legende { position: relative; z-index: 3; display: block; height: var(--sol); padding: 18px 5px 0; opacity: 1; text-align: center; font-size: 13px; }
+  ol.petite .legende .n { display: block; }
+  ol.petite .legende .nom { display: inline-block; font: 400 var(--nom, 17px)/1.1 var(--f-titre); margin-top: 3px; transition: transform .35s cubic-bezier(.3,1.7,.5,1); }
+  ol.petite a:is(:hover, :focus-visible) .nom { transform: scale(1.15); }
+  #herbe { position: absolute; left: 0; bottom: calc(var(--sol) - 1px); width: 100%; z-index: 2; image-rendering: pixelated; pointer-events: none; }
+
+  /* L'arrosoir : posé en haut à droite du pré ; une fois en main, il suit la souris (pomme sous le curseur) et verse */
+  .arrosoir svg { display: block; width: 100%; overflow: visible; }
+  .arrosoir path { fill: var(--blanc); stroke: var(--cobalt); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .arrosoir .anse { fill: none; stroke-width: 5; } .arrosoir .bande { fill: var(--rose); }
+  button.arrosoir { position: absolute; right: 32px; top: 74px; z-index: 5; width: 104px; padding: 0; border: 0; background: none; color: var(--cobalt); cursor: pointer; font: 500 14px var(--mono); }
+  button.arrosoir svg { transform-origin: 70% 80%; animation: invite 4s ease-in-out infinite; }
+  button.arrosoir:hover svg { animation: none; transform: rotate(-14deg); transition: transform .3s cubic-bezier(.3,1.7,.5,1); }
+  button.arrosoir span { display: block; margin-top: 6px; }
+  button.arrosoir[aria-pressed="true"] svg { animation: none; transform: none; }
+  button.arrosoir[aria-pressed="true"] path { fill: none; stroke-width: 1.4; stroke-dasharray: 4 4; }   /* sa place vide */
+  .en-main { position: fixed; left: 0; top: 0; z-index: 70; width: 0; height: 0; pointer-events: none; visibility: hidden; }
+  .en-main.vue { visibility: visible; }
+  .en-main svg { position: absolute; left: -21px; top: -26px; width: 124px; transform-origin: 21px 26px; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+  .en-main.verse svg { transform: rotate(-34deg); }
+  .autres.arrose, .autres.arrose ol.petite a { cursor: none; } .autres.arrose ol.petite { touch-action: none; } .autres.arrose button.arrosoir { cursor: pointer; }
+  @keyframes invite { 0%, 78%, 100% { transform: rotate(0); } 84% { transform: rotate(-13deg); } 89% { transform: rotate(5deg); } 94% { transform: rotate(-7deg); } }
+
+  @media (max-width: 699px) {
+    /* le pré se parcourt au doigt, de gauche à droite */
+    .autres { --pre: calc(100vh - var(--sol) - 190px); padding-top: 72px; } .autres :is(h1, h2) { padding: 0 16px; }
+    button.arrosoir { right: 18px; top: 104px; width: 78px; }
+    ol.petite { overflow-x: auto; overflow-y: hidden; } ol.petite li { flex: 0 0 124px; }
+  }

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule — Les territoires</title>
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  @view-transition { navigation: auto; }   /* la Lisière et l'Insolation en ont une : sans elle, la navigation lève une erreur */
+  :root { --typo: var(--f-texte); --encre: #111; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: var(--encre); font: 15px/1.45 var(--typo); -webkit-font-smoothing: antialiased; }
+  header { padding: 4vh 4vw 2vh; display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+
+  .zone { position: relative; padding: 0 2vw 4vh; }
+  svg { width: 100%; height: auto; display: block; }
+  .terre { fill: var(--cobalt); }
+  .plante { cursor: pointer; transition: opacity .3s, r .2s; outline: none; }   /* le halo tient lieu de focus visible */
+  .plante circle.coeur { fill: var(--rose); stroke: var(--encre); stroke-width: 1; }
+  .plante.cabinet circle.coeur { fill: var(--acide); }
+  .attaches line { stroke: var(--encre); stroke-width: .6; }
+  .plante circle.halo { fill: none; stroke: var(--encre); stroke-width: 1; opacity: 0; transition: opacity .2s; }
+  .plante:hover circle.halo, .plante.active circle.halo, .plante:focus-visible circle.halo { opacity: 1; }
+  .plante.masquee { opacity: .08; pointer-events: none; }
+  .plante text { font: 500 11px var(--typo); paint-order: stroke; stroke: #fff; stroke-width: 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .plante:hover text, .plante.active text { opacity: 1; }
+  .legende { display: flex; gap: 1.4rem; font-size: .8rem; padding: 0 4vw; margin-top: -1vh; flex-wrap: wrap; }
+  .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--encre); margin-right: .4rem; vertical-align: -1px; }
+
+  /* Fiche rudimentaire */
+  aside { position: fixed; top: 0; right: 0; height: 100%; width: min(400px, 100%); background: #fff;
+    padding: 2rem 1.6rem; overflow-y: auto; transform: translateX(100%); transition: transform .45s cubic-bezier(.2,.8,.2,1); z-index: 60; }   /* au-dessus de la navigation : sinon elle couvre le bouton fermer */
+  aside.ouvert { transform: none; }
+  .zone, header, .legende { transition: margin-right .45s cubic-bezier(.2,.8,.2,1); }
+  @media (min-width: 700px) {
+    body.fiche-ouverte :is(.zone, header, .legende) { margin-right: 420px; }
+    body.fiche-ouverte .titre-page { font-size: min(8rem, (100vw - 420px) * .105); }   /* le titre reste sur une ligne */
+    aside { top: 64px; right: 20px; bottom: 20px; height: auto; transform: translateX(calc(100% + 30px)); }
+    /* toute la carte tient dans l'écran, sans défiler */
+    body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { flex: none; padding: 2vh 4vw 1.5vh; }
+    .zone { flex: 1; min-height: 0; padding-bottom: 1vh; }
+    .zone svg { height: 100%; }
+    .legende { flex: none; margin-top: 0; padding-bottom: 2vh; }
+  }
+  aside .fermer { position: absolute; top: 1rem; right: 1rem; font: 1.4rem var(--typo); background: none; border: 0; cursor: pointer; }
+  aside .milieu { font-size: .72rem; font-weight: 700; }
+  aside h2 { font: 400 2.8rem/.95 var(--f-titre); margin: .5rem 0 .2rem; }
+  aside .latin { font-style: italic; margin-bottom: 1rem; }
+  /* bichromie des vignettes : les sombres en cobalt, les clairs en blanc */
+  aside figure { margin: 0 0 1rem; background: #fff; }
+  aside img { width: 100%; max-height: 260px; object-fit: cover; display: block; filter: url(#bichromie); }
+  aside .extrait { font-size: .95rem; }
+  aside .liens { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .4rem; font-size: .85rem; }
+  aside a { color: var(--cobalt); }
+  .vers-cabinet { display: inline-block; background: var(--acide); color: var(--encre) !important; text-decoration: none; padding: .4rem .7rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="bichromie" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.075 1"/><feFuncG type="table" tableValues="0.31 1"/><feFuncB type="table" tableValues="0.76 1"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+
+<nav class="site" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html">TUBERCULE</a>
+  <a href="collection.html"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html" aria-current="page"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html"><span class="long">Les </span>Récits</a>
+</nav>
+<header>
+  <h1 class="titre-page">Les Territoires</h1>
+  <div class="filtres" role="group" aria-label="Filtrer par milieu naturel"></div>
+</header>
+<div class="zone"><svg id="carte" viewBox="0 0 960 500" role="img" aria-label="Carte du monde des plantes toxiques"></svg></div>
+<p class="legende"><span><i style="background:var(--acide)"></i>Plante du Cabinet</span><span><i style="background:var(--rose)"></i>Autre plante toxique</span></p>
+<aside aria-live="polite"><button class="fermer" aria-label="Fermer">×</button><div class="contenu"></div></aside>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="donnees.js"></script>
+<script>
+const { milieux, plantes } = CARTE;
+const svg = d3.select("#carte");
+// cadrage sans l'Antarctique
+const proj = d3.geoNaturalEarth1().fitExtent([[10, 10], [950, 490]],
+  { type: "MultiPoint", coordinates: [[-180, 84], [180, 84], [-180, -56], [180, -56], [0, -56], [0, 84]] });
+const aside = document.querySelector("aside"), contenu = aside.querySelector(".contenu");
+let filtre = null;
+
+// Terre en trame de points, façon impression.
+// Fond chargé en local, et test « terre ou mer » fait en dessinant la terre sur un canvas caché puis en lisant
+// ses pixels. C'est des centaines de fois plus rapide que geoContains point par point, qui prenait plusieurs secondes.
+const monde = svg.append("g");
+const echelle = () => { const n = svg.node(); return Math.max(1, 560 / Math.min(n.clientWidth, n.clientHeight * 960 / 500)); };   // marqueurs lisibles quand la carte est petite
+d3.json("land-110m.json").then(topo => {
+  const terre = topojson.feature(topo, topo.objects.land);
+  const cv = document.createElement("canvas"); cv.width = 960; cv.height = 500;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.beginPath(); d3.geoPath(proj, ctx)(terre); ctx.fill();
+  const px = ctx.getImageData(0, 0, 960, 500).data, yMax = proj([0, -58])[1];
+  const pas = 7, pts = [];
+  for (let x = 0; x < 960; x += pas) for (let y = 0; y < Math.min(500, yMax); y += pas)
+    if (px[(y * 960 + x) * 4 + 3] > 128) pts.push([x, y]);
+  monde.insert("g", ":first-child").selectAll("circle").data(pts).join("circle")
+    .attr("class", "terre").attr("cx", d => d[0]).attr("cy", d => d[1]).attr("r", 1.6);
+});
+
+const attaches = monde.append("g").attr("class", "attaches");
+const g = monde.append("g").selectAll("g").data(plantes).join("g")
+  .attr("class", d => "plante" + (d.cabinet ? " cabinet" : ""))
+  .attr("tabindex", 0).attr("role", "button").attr("aria-label", d => `${d.nom}, ${milieux[d.milieu]}`)
+  .on("click", (e, d) => ouvrir(d))
+  .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(d); } });
+g.append("circle").attr("class", "halo").attr("r", 11);
+g.append("circle").attr("class", "coeur").attr("r", d => d.cabinet ? 6 : 4.5);
+g.append("text").attr("x", 13).attr("y", 4).text(d => d.nom);
+// Les plantes voisines (Europe) se chevauchaient : on les écarte juste assez pour qu'aucune ne cache l'autre,
+// un fil fin relie chaque pastille déplacée à son vrai lieu.
+function placer() {
+  const k = echelle();
+  for (const d of plantes) { [d.vx0, d.vy0] = proj([d.lon, d.lat]); d.x = d.vx0; d.y = d.vy0; }
+  d3.forceSimulation(plantes).force("x", d3.forceX(d => d.vx0).strength(.25)).force("y", d3.forceY(d => d.vy0).strength(.25))
+    .force("collide", d3.forceCollide(d => ((d.cabinet ? 6 : 4.5) + 1.5) * k)).stop().tick(200);
+  g.attr("transform", d => `translate(${d.x},${d.y}) scale(${k})`);
+  attaches.selectAll("line").data(plantes.filter(d => Math.hypot(d.x - d.vx0, d.y - d.vy0) > 2)).join("line")
+    .attr("x1", d => d.vx0).attr("y1", d => d.vy0).attr("x2", d => d.x).attr("y2", d => d.y);
+}
+placer(); addEventListener("resize", placer);
+
+const boutons = d3.select(".filtres").selectAll("button").data([[null, "Tous"], ...Object.entries(milieux)]).join("button")
+  .text(d => d[1]).attr("aria-pressed", d => String(d[0] === filtre))
+  .on("click", (e, d) => { filtre = d[0]; boutons.attr("aria-pressed", b => String(b[0] === filtre));
+    g.classed("masquee", p => filtre && p.milieu !== filtre); });
+
+function ouvrir(d) {
+  g.classed("active", p => p === d);
+  const w = d.wikipedia || {};
+  contenu.innerHTML = `
+    <p class="milieu">${milieux[d.milieu]} · ${d.origine}</p>
+    <h2>${d.nom}</h2><p class="latin">${d.latin}</p>
+    ${d.vignette ? `<figure><img src="../${d.vignette}" alt="${d.nom}"></figure>` : ""}
+    <p class="extrait">${w.extrait || "Pas de résumé disponible."}</p>
+    <div class="liens">
+      ${d.cabinet ? `<a class="vers-cabinet" href="cabinet-regards.html#${d.slug}">Voir dans le Cabinet →</a>` : ""}
+      ${w.lien ? `<a href="${w.lien}" target="_blank" rel="noopener">Source : Wikipédia, « ${w.titre} »</a>` : ""}
+    </div>`;
+  aside.classList.add("ouvert"); document.body.classList.add("fiche-ouverte");
+}
+aside.querySelector(".fermer").onclick = () => { aside.classList.remove("ouvert"); document.body.classList.remove("fiche-ouverte"); g.classed("active", false); };
+document.querySelector(".zone").addEventListener("transitionend", placer);
+addEventListener("keydown", e => { if (e.key === "Escape") aside.querySelector(".fermer").click(); });
+</script>
+</body>
+</html>

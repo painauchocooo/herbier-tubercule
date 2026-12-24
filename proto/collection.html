@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule — La Collection</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="pre.css">
+<style>
+  @view-transition { navigation: auto; }
+  :root { --blanc: #FFFFFF; --cobalt: #134FC2; --rose: #F869B9; --encre: #111; --mono: var(--f-label); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: var(--cobalt); font: 400 16px/1.45 var(--f-texte); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  .legende { font: 400 12px/1.35 var(--mono); }
+  /* Les seize plantes côte à côte : le pré est plus large que l'écran, il se parcourt de gauche à droite */
+  .autres { position: relative; }
+  .autres h1 { margin-bottom: -80px; }   /* la liste commence plus haut que les plantes : arrosées, elles ont la place de grandir */
+  ol.petite { overflow-x: auto; overflow-y: hidden; position: relative; padding-top: 80px; }
+  ol.petite li { flex: 0 0 clamp(150px, 12.4vw, 250px); }
+  .pas { position: absolute; bottom: 0; z-index: 6; width: 110px; height: 104px; padding: 0 22px; border: 0; background: linear-gradient(to left, var(--cobalt) 62%, #134FC200); color: var(--blanc); cursor: pointer; transition: opacity .2s, transform .15s; }
+  .pas svg { width: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; display: block; transition: transform .2s; }
+  .pas:hover { color: var(--rose); } .pas[disabled] { opacity: 0; pointer-events: none; }
+  .pas:focus-visible { outline: 2px solid var(--blanc); }
+  #plus { right: 0; } #plus svg { margin-left: auto; } #plus:hover svg { transform: translateX(6px); }
+  #moins { left: 0; background: linear-gradient(to right, var(--cobalt) 62%, #134FC200); } #moins svg { transform: scaleX(-1); } #moins:hover svg { transform: translateX(-6px) scaleX(-1); }
+  @media (max-width: 699px) { ol.petite li { flex-basis: 124px; } .pas { display: none; } nav.site { gap: 4px 11px; } }
+</style>
+</head>
+<body>
+<nav class="site flottante" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html">TUBERCULE</a>
+  <a href="collection.html" aria-current="page"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html"><span class="long">Les </span>Récits</a>
+</nav>
+<main>
+<section class="autres" aria-labelledby="titre-collection">
+  <h1 id="titre-collection">Les 16 plantes du Cabinet</h1>
+  <button type="button" class="arrosoir" id="arrosoir" aria-pressed="false"><svg viewBox="0 0 124 92" aria-hidden="true"><path d="M58,32 C60,6 92,6 94,32" class="anse"/><path d="M97,38 C126,32 124,76 104,72" class="anse"/><path d="M52,70 L24,30 L31,24 L55,50 Z"/><path d="M52,32 L98,32 L105,82 L46,82 Z"/><path class="bande" d="M50.7,44 L99.7,44 L101.5,57 L49.2,57 Z"/><path d="M10,33 L32,13 L36,19 L17,38 Z"/></svg><span>Arroser</span></button>
+  <ol class="petite" id="autres-liste"></ol>
+  <canvas id="herbe" aria-hidden="true"></canvas>
+  <button type="button" class="pas" id="moins" aria-label="Plantes précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+  <button type="button" class="pas" id="plus" aria-label="Plantes suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+</section>
+</main>
+<div class="arrosoir en-main" id="en-main" aria-hidden="true"><svg viewBox="0 0 124 92" aria-hidden="true"><path d="M58,32 C60,6 92,6 94,32" class="anse"/><path d="M97,38 C126,32 124,76 104,72" class="anse"/><path d="M52,70 L24,30 L31,24 L55,50 Z"/><path d="M52,32 L98,32 L105,82 L46,82 Z"/><path class="bande" d="M50.7,44 L99.7,44 L101.5,57 L49.2,57 Z"/><path d="M10,33 L32,13 L36,19 L17,38 Z"/></svg></div>
+<script src="donnees.js"></script>
+<script src="mot.js"></script>
+<script src="pre.js"></script>
+<script>
+const ol = document.getElementById("autres-liste"), sec = document.querySelector(".autres");
+ol.innerHTML = CABINET.map((p, i) => `<li><a href="${FICHE(p.slug)}"><span class="pousse"><img src="../images/riso/web/${p.slug}-600.webp" alt=""></span><span class="legende"><span class="n">N° ${String(i + 1).padStart(4, "0")}</span> <span class="nom">${p.nom}</span></span></a></li>`).join("");
+pre(CABINET).ouvrir(true);
+const petite = creerLoupe(), imgs = [...ol.querySelectorAll("img")];
+ol.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; if (e.target.closest(".pousse") && !e.target.closest(".arrose")) petite.montrer(imgs, e.clientX, e.clientY); else petite.cacher(); });
+ol.addEventListener("pointerleave", petite.cacher);
+// La molette, les flèches du clavier et les deux boutons font avancer le pré de côté, en glissant.
+let but = null, ou = 0, raf = 0;
+const bout = () => ol.scrollWidth - ol.clientWidth, moins = document.getElementById("moins"), plus = document.getElementById("plus");
+const bornes = () => { const x = but ?? ol.scrollLeft; moins.disabled = x < 4; plus.disabled = x > bout() - 4; };
+function glisser() {
+  raf = 0; ou += (but - ou) * (RM ? 1 : .13);
+  if (Math.abs(but - ou) < .6) { ol.scrollLeft = but; but = null; bornes(); return; }
+  ol.scrollLeft = ou; raf = requestAnimationFrame(glisser);
+}
+const aller = d => { if (but === null) ou = but = ol.scrollLeft; but = clamp(but + d, 0, bout()); bornes(); if (!raf) raf = requestAnimationFrame(glisser); };
+sec.addEventListener("wheel", e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault(); aller(e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerWidth * .8 : 1.15));
+}, { passive: false });
+addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === "ArrowRight") { e.preventDefault(); aller(innerWidth * .4); } if (e.key === "ArrowLeft") { e.preventDefault(); aller(-innerWidth * .4); } });
+moins.onclick = () => aller(-innerWidth * .7); plus.onclick = () => aller(innerWidth * .7);
+ol.addEventListener("scroll", bornes, { passive: true }); addEventListener("resize", bornes); bornes();
+</script>
+</body>
+</html>

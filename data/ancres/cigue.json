@@ -1,0 +1,41 @@
+{
+ "slug": "cigue",
+ "ancres": [
+  [
+   62,
+   14
+  ],
+  [
+   39,
+   41
+  ],
+  [
+   85,
+   72
+  ],
+  [
+   9,
+   9
+  ],
+  [
+   50.5,
+   88
+  ],
+  [
+   13,
+   70
+  ],
+  [
+   88,
+   37
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.85,
+  "force": 1.25,
+  "pretraitement": "balance des blancs sur le papier (supprime le halo rose et les aplats roses entre les rayons d'ombelles)"
+ },
+ "remarques": "Source inchangée (Köhler, 1280 px). Fruit = ombelle en fruits (pourpre/rose) au centre gauche. Tige ancrée sur la tige principale en bas."
+}

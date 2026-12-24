@@ -1,0 +1,33 @@
+{
+ "slug": "ricin",
+ "ancres": [
+  [
+   55,
+   42
+  ],
+  [
+   20,
+   42
+  ],
+  [
+   62,
+   38
+  ],
+  [
+   59,
+   46.5
+  ],
+  [
+   53,
+   73
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.1,
+  "force": 1.0,
+  "garde": 0.35,
+  "pretraitement": "papier ramené au blanc ; figures de détail (capsules, bord de scan) effacées"
+ }
+}

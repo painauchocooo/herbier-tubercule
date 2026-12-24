@@ -1,0 +1,34 @@
+{
+ "slug": "berce",
+ "ancres": [
+  [
+   44,
+   29
+  ],
+  [
+   31,
+   63
+  ],
+  [
+   53.5,
+   63
+  ],
+  [
+   80,
+   24
+  ],
+  [
+   51,
+   93
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.85,
+  "force": 1.3,
+  "teinte": 0.04,
+  "pretraitement": "planche d'herbier Harvard NEBC00351668 : trois bandes de papier gommé sur les tiges comblées (recopie le long de l'axe de la tige), étiquette, tampons et enveloppe recouverts de papier, recadrage, réduction à 2806 px de haut ; seuil et garde par défaut"
+ },
+ "remarques": "Herbier (New England Botanical Club, Massachusetts, 2002) : trois ombelles (deux en fleur à gauche et à droite, une en fruits au centre) sur leurs tiges creuses, une feuille à la base. Ancres : 1 ombelle centrale (la plus grande, la loupe y affiche « Ombelle géante »), 2 tige centrale (sève), 3 tige droite, 4 ombelle droite (plante entière), 5 feuille basale."
+}

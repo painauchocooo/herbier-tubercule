@@ -1,0 +1,33 @@
+{
+ "slug": "belladone",
+ "ancres": [
+  [
+   49,
+   74
+  ],
+  [
+   19,
+   21
+  ],
+  [
+   68,
+   33
+  ],
+  [
+   91,
+   75
+  ],
+  [
+   47,
+   52
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.1,
+  "force": 1.0,
+  "garde": 0.3,
+  "pretraitement": "étamine de détail (fig. 3) effacée"
+ }
+}

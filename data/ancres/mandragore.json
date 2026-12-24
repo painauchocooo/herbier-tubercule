@@ -1,0 +1,32 @@
+{
+ "slug": "mandragore",
+ "ancres": [
+  [
+   44,
+   72
+  ],
+  [
+   8,
+   96
+  ],
+  [
+   75,
+   25
+  ],
+  [
+   40,
+   42
+  ],
+  [
+   58,
+   78
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.9,
+  "force": 1.2,
+  "pretraitement": "recadrage dans le cadre doré, fleurs de détail et légende effacées, papier ramené au blanc"
+ }
+}

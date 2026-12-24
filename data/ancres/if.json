@@ -1,0 +1,32 @@
+{
+ "slug": "if",
+ "ancres": [
+  [
+   85,
+   63
+  ],
+  [
+   20,
+   25
+  ],
+  [
+   52,
+   75
+  ],
+  [
+   66,
+   30
+  ],
+  [
+   15,
+   70
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.5,
+  "force": 0.9,
+  "pretraitement": "papier ramené au blanc (seuil 0.12)"
+ }
+}

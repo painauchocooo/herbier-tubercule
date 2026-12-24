@@ -1,0 +1,35 @@
+{
+ "slug": "abrus",
+ "ancres": [
+  [
+   73.5,
+   64.5
+  ],
+  [
+   79,
+   62
+  ],
+  [
+   89,
+   56.5
+  ],
+  [
+   15,
+   62
+  ],
+  [
+   77,
+   50
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.9,
+  "force": 1.2,
+  "seuil": 0.15,
+  "teinte": 0.15,
+  "pretraitement": "lignes du cadre gommées, balance des blancs, séparation : rouges/orangés envoyés sur l'encre rose (outils hors projet, scratchpad sep.py)"
+ },
+ "remarques": "Graines rouges à tache noire visibles dans les gousses ouvertes. Feuilles coupées net au bord droit (ligne de cadre gommée)."
+}

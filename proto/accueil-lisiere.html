@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tubercule — La Lisière</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<style>
+  :root {
+    --blanc: #FFFFFF; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; --papier: #E7DBC8; --encre: #111;
+    --empoisonner: var(--rose); --soigner: var(--acide); --fabriquer: var(--cobalt); --celebrer: #FF8A3D;
+    --texte: var(--f-texte);
+    --mono: var(--f-label);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-snap-type: y mandatory; background: var(--blanc); }
+  body { background: var(--blanc); color: var(--cobalt); font: 400 16px/1.45 var(--texte); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  a, button { color: inherit; font: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  .mono { font-family: var(--mono); }
+
+  /* Évitement et navigation */
+  .evitement { position: fixed; left: 16px; top: -200px; z-index: 60; background: var(--blanc); border: 1px solid var(--cobalt); padding: 8px 12px; font: 500 14px var(--mono); }
+  .evitement:focus { top: 64px; }
+  .inactif { cursor: default; }
+  .panneau.inactif { background: var(--blanc); color: var(--cobalt); border: 1px dashed var(--cobalt); }
+
+  canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; transition: opacity 75ms linear; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Transition vers l'Insolation : le bleu du bouquet part du bouton et remplit l'écran, sans passer par le blanc */
+  @view-transition { navigation: auto; }
+  .voile { position: fixed; inset: 0; z-index: 100; background: var(--cobalt); clip-path: circle(0 at var(--vx, 50%) var(--vy, 100%)); pointer-events: none; }
+  .voile.on { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 100%)); pointer-events: auto; transition: clip-path .6s cubic-bezier(.5,0,.6,1); }
+  .envol.blanc { z-index: 101; filter: brightness(0) invert(1); }   /* sur le bleu : en blanc, comme l'empreinte */
+
+  /* Boîte de cueillette */
+  .boite { position: fixed; right: 16px; bottom: 12px; z-index: 40; width: min(420px, calc(100vw - 32px)); background: var(--blanc); padding: 10px 12px 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+  .boite h2 { font: 500 12px/1.2 var(--mono); }
+  #compte { font: 400 13px/1.2 var(--mono); justify-self: end; }
+  .cases { grid-column: 1 / -1; list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+  .cases li { aspect-ratio: 3 / 4; min-width: 0; border-bottom: 3px dotted var(--cobalt); display: grid; overflow: hidden; }
+  .cases li.plein { border-bottom-style: solid; }
+  .cases li.attend img { visibility: hidden; }
+  .cases button { width: 100%; height: 100%; display: block; padding: 2px; }
+  .cases button:hover { background: #EEF2FB; }
+  .cases img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .exposer { grid-column: 1 / -1; display: block; background: var(--cobalt); color: var(--blanc); font: 500 15px/1.2 var(--mono); padding: 11px 14px; text-align: center; text-decoration: none; }
+  .exposer:hover { text-decoration: underline; }
+  .exposer[hidden] { display: none; }
+  .envol { position: fixed; z-index: 45; pointer-events: none; will-change: transform; }
+  .etiquette .cueillir { display: inline-block; margin: 12px 14px 0 0; background: var(--cobalt); color: var(--blanc); padding: 11px 16px; font: 500 15px/1.2 var(--mono); }
+  .etiquette .cueillir.pris { background: #E3EAFA; color: var(--cobalt); }
+  .etiquette .cueillir:hover { text-decoration: underline; }
+
+  /* Stations : 7 sections de 100 vh ; leur contenu est fixe et suit la 3D */
+  section.station { height: 100vh; scroll-snap-align: start; }
+  .ancre { position: fixed; left: 0; top: 0; z-index: 10; visibility: hidden; } /* pas de will-change : couche fantôme sur mobile */
+  body.hors .ancre, body.hors .ruban, body.hors #filets, body.hors .boite, body.hors .petite, body.hors .repere { visibility: hidden !important; }
+
+  /* Station 0 */
+  .titre { text-align: center; width: max-content; max-width: calc(100vw - 32px); }
+  .titre h1 { font: 800 clamp(72px, 12vw, 200px)/.82 "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: 'wdth' 75; letter-spacing: -.01em; color: var(--cobalt); }
+  .titre h1 .base { display: inline-block; width: 0; height: 0; }
+  /* La flèche du départ : dessinée comme une touche de clavier, parce qu'on avance au clic, au scroll ou aux flèches */
+  .avancer { position: absolute; left: calc(100% + clamp(10px, 2vw, 28px)); top: 50%; width: clamp(40px, 4.4vw, 64px); aspect-ratio: 1; margin-top: calc(clamp(40px, 4.4vw, 64px) / -2);
+    display: grid; place-items: center; transition: transform .1s; }   /* juste la flèche, cernée de blanc pour rester lisible sur l'herbe */
+  .avancer svg { width: 92%; fill: none; stroke: currentColor; stroke-width: 2.6; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff); animation: avance 1.6s ease-in-out infinite; }
+  .avancer:hover { color: var(--rose); }
+  .avancer:active, .avancer.enfoncee { transform: translateX(8px); }
+  /* La même flèche, en plus petit, au même endroit pendant toute la balade */
+  .avancer.petite { position: fixed; left: 0; top: 0; margin: 0; width: clamp(36px, 3vw, 44px); z-index: 12; opacity: 0; visibility: hidden; transition: opacity .25s, translate .35s cubic-bezier(.2,.8,.2,1); }
+  .avancer.petite.vue { opacity: 1; visibility: visible; }
+  .avancer.petite:active, .avancer.petite.enfoncee { transform: translateX(6px); }
+
+  /* Cueillir en touchant la fleur : repère qui pulse jusqu'à la première cueillette, puis étiquette sous le pointeur */
+  .repere { position: fixed; left: 0; top: 0; z-index: 11; margin: -15px 0 0 -15px; visibility: hidden; cursor: none; }
+
+  @keyframes avance { 0%, 55%, 100% { transform: none; } 75% { transform: translateX(5px); } }
+
+  /* Étiquettes de terrain */
+  .etiquette { max-width: 300px; width: 300px; background: var(--blanc); padding: 10px 16px 12px; color: var(--cobalt); }
+  .etiquette .croisee { font: 400 12px/1.3 var(--mono); }
+  .etiquette h2 { font: 400 13px/1.2 var(--mono); margin-top: 8px; }
+  .etiquette h2 .nom { display: block; margin: 5px 0 9px; font: 400 34px/.95 var(--f-titre); cursor: default; }
+  .etiquette .latin { font-style: italic; font-size: 14px; }
+  .etiquette .chapeau { font-size: 15px; line-height: 1.4; margin-top: 8px; }
+  .etiquette .poison { font-size: 15px; margin-top: 8px; }
+  .etiquette .poison strong { font-weight: 700; }
+  .usages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pastille { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1 var(--mono); padding: 5px 8px 5px 0; color: var(--cobalt); }
+  .pastille .rond { width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1px solid var(--cobalt); }
+  .pastille[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; }
+  .etiquette .ouvrir { display: inline-block; margin-top: 12px; font: 500 14px var(--mono); }
+  #filets { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
+  #filets polyline { stroke: var(--cobalt); stroke-width: 1; fill: none; }
+  /* Cartouche de coupe : où est le poison */
+  .etiquette .ou { display: none; font: 400 12px/1.3 var(--mono); margin-top: 4px; }
+  .coupe-note { background: var(--blanc); padding: 5px 9px; font: 400 13px/1.3 var(--mono); max-width: 280px; text-align: center; }
+  #filets circle { fill: var(--blanc); stroke: var(--cobalt); stroke-width: 1.5; }
+
+  /* Station 6 */
+  .fin-haut { text-align: center; }
+  .fin-haut .fin-titre { display: inline-block; background: var(--blanc); padding: 4px 14px; font: 400 clamp(34px, 4vw, 56px)/1.05 var(--f-titre); }
+  .fin-haut .fin-boite { background: var(--blanc); padding: 4px 12px; margin: 6px auto 12px; width: max-content; max-width: calc(100vw - 32px); font-size: 17px; }
+  .fin-haut .exposer { display: inline-block; font-size: 17px; padding: 14px 22px; margin-bottom: 22px; }
+  .panneaux { list-style: none; display: flex; gap: 36px; align-items: flex-end; justify-content: center; }
+  .panneaux li { display: flex; flex-direction: column; align-items: center; }
+  .panneau { display: block; background: var(--cobalt); color: var(--blanc); font: 400 15px/1.2 var(--mono); padding: 12px 16px; text-decoration: none; white-space: nowrap; }
+  .panneau:hover { text-decoration: underline; }
+  .panneau:focus-visible { outline-offset: 3px; }
+  .piquet { width: 5px; background: var(--cobalt); }
+  .fin-bas { font: 400 14px/1.4 var(--mono); background: var(--blanc); padding: 6px 12px; text-align: center; max-width: calc(100vw - 32px); }
+
+  /* Ruban des stations */
+  .ruban { position: fixed; left: 16px; bottom: 12px; z-index: 30; display: flex; align-items: center; gap: 12px; background: var(--blanc); padding: 6px 10px; font: 400 13px var(--mono); }
+  .ruban .points { display: flex; gap: 4px; }
+  .ruban button { width: 22px; height: 22px; display: grid; place-items: center; }
+  .ruban button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--cobalt); box-sizing: border-box; }
+  .ruban button.pris::before { background: var(--cobalt); }   /* cueillie : plein (le rose est réservé au poison) */
+  .ruban button[aria-current="step"]::before { box-shadow: 0 0 0 2px var(--blanc), 0 0 0 3.5px var(--cobalt); }   /* station courante : cerclée */
+  .r-dessus img { cursor: pointer; }
+  .r-plante.cueillie .r-dessus img { opacity: .12; }
+
+  /* Liste et pied de page */
+  #liste { position: relative; z-index: 20; background: var(--blanc); scroll-snap-align: start; padding: 96px 16px 48px; }
+  #liste h2 { font: 400 clamp(36px, 4.6vw, 64px)/1 var(--f-titre); margin-bottom: 20px; }
+  #liste ol { list-style: none; columns: 2 280px; gap: 32px; max-width: 900px; }
+  #liste li { font: 400 15px/1.3 var(--mono); padding: 7px 0; border-top: 1px solid var(--cobalt); break-inside: avoid; }
+  #liste a { text-decoration: none; }
+  #liste a:hover { text-decoration: underline; }
+  footer { position: relative; z-index: 20; background: var(--rose); color: var(--encre); padding: 22px 16px 26px; font-size: 16px; }
+  footer p + p { margin-top: 8px; font: 400 14px var(--mono); }
+  footer a { color: var(--encre); margin-right: 18px; }
+  footer a:focus-visible { outline-color: var(--encre); }
+
+  /* Repli DOM */
+  #repli { display: none; padding: 96px 0 40px; }
+  .repli { scroll-snap-type: none; }
+  .repli canvas#scene, .repli section.station, .repli #filets, .repli .ruban, .repli .petite, .repli .repere { display: none; }
+  .repli #repli { display: block; }
+  .repli body { padding-bottom: 170px; } /* la boîte de cueillette reste fixe en bas */
+  .repli .ancre { position: static; visibility: visible !important; transform: none !important; }
+  .repli .coupe-note { display: none; }
+  .repli .titre { position: relative; margin: 0 auto 32px; }
+  .repli .titre h1 { border-bottom: 3px solid var(--cobalt); }
+  .r-bande { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px 16px; }
+  .r-bande > :first-child { margin-left: auto; }
+  .r-bande > :last-child { margin-right: auto; }
+  .r-plante { flex: 0 0 380px; scroll-snap-align: center; display: flex; flex-direction: column; }
+  .r-dessus { height: 320px; display: flex; align-items: flex-end; justify-content: center; position: relative; z-index: 1; }
+  .r-dessus img { display: block; width: auto; }
+  .r-sol { border-top: 3px solid var(--cobalt); height: 120px; display: grid; grid-template-rows: repeat(3, 1fr); }
+  .r-sol span:nth-child(1) { background: radial-gradient(var(--cobalt) .8px, transparent 1.3px) 0 0 / 9px 9px; }
+  .r-sol span:nth-child(2) { background: radial-gradient(var(--cobalt) 1px, transparent 1.6px) 0 0 / 6px 6px; }
+  .r-sol span:nth-child(3) { background: radial-gradient(var(--cobalt) 1.3px, transparent 1.8px) 0 0 / 4px 4px; }
+  .r-plante .etiquette { margin: 20px 16px 0; width: auto; }
+  .repli .fin-haut { margin-top: 56px; padding: 0 16px; }
+  .repli .fin-bas { margin: 0 auto; border-top: 3px solid var(--cobalt); width: min(900px, 100% - 32px); max-width: none; }
+
+  @media (max-width: 699px) {
+    .panneaux { flex-direction: column; align-items: stretch; gap: 10px; }
+    .panneaux .piquet { display: none; }
+    .panneau { white-space: normal; }
+    .etiquette.ancre { left: 8px; right: 8px; top: auto; bottom: calc(var(--bas, 150px) + 6px); width: auto; max-width: none; max-height: 38vh; overflow-y: auto; transform: none !important; box-shadow: 0 -2px 0 var(--cobalt); }
+    .etiquette .chapeau { font-size: 14px; }
+    .boite { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 8px 10px 10px; box-shadow: none; }
+    .boite h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    #compte { justify-self: start; }
+    .boite .exposer { grid-column: auto; font-size: 14px; padding: 8px 10px; }
+    .ruban { left: 8px; bottom: calc(var(--bas-boite, 104px) + 6px); padding: 4px 8px; }
+    .ruban button { width: 18px; }
+    .fin-haut .panneau { padding: 8px 10px; font-size: 13px; }
+    .fin-haut .exposer { margin-bottom: 8px; }
+    .r-bande { flex-direction: column; overflow: visible; }
+    .r-plante { flex: none; }
+    .r-dessus { height: auto; }
+    .coupe-note { font-size: 12px; max-width: 220px; }
+  }
+</style>
+</head>
+<body>
+<a class="evitement" href="#liste">Aller à la liste des <span class="nb-total">16</span> plantes</a>
+<nav class="site flottante haut" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html" aria-current="page">TUBERCULE</a>
+  <a href="collection.html"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html"><span class="long">Les </span>Récits</a>
+</nav>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg id="filets" aria-hidden="true"><polyline id="filet" points="" visibility="hidden"/><circle id="point" r="4" cx="0" cy="0" visibility="hidden"/></svg>
+
+<main>
+  <section class="station" id="s-depart" aria-label="Départ">
+    <div class="titre ancre" id="titre">
+      <h1>TUBERCULE<span class="base" aria-hidden="true"></span></h1>
+      <p class="sr">L'herbier des plantes toxiques.</p>
+      <button type="button" class="avancer" id="avancer" aria-label="Commencer la promenade" aria-keyshortcuts="ArrowRight">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+  <!-- les sections des plantes sont insérées ici -->
+  <section class="station" id="s-fin" aria-label="Fin du sentier">
+    <div class="fin-haut ancre" id="fin-haut">
+      <p class="fin-titre">Fin du sentier.</p>
+      <p class="fin-boite" id="fin-boite"></p>
+      <a class="exposer" href="accueil-insolation.html" data-exposer>Exposer mon herbier →</a>
+      <ul class="panneaux">
+        <li><a class="panneau" href="cabinet-regards.html">← Le Cabinet · <span class="nb-total">16</span> plantes</a><span class="piquet" style="height:84px"></span></li>
+        <li><a class="panneau" href="carte.html">Les Territoires · la carte →</a><span class="piquet" style="height:120px"></span></li>
+        <li><a class="panneau" href="recits.html">Les Récits · ce qu'on en a fait →</a><span class="piquet" style="height:64px"></span></li>
+      </ul>
+    </div>
+    <p class="fin-bas ancre" id="fin-bas">Dix plantes croisées. Il en reste six dans le Cabinet.</p>
+  </section>
+
+  <div id="repli"></div>
+
+  <section id="liste" aria-labelledby="liste-titre">
+    <h2 id="liste-titre">Les 16 plantes du Cabinet</h2>
+    <ol id="liste-plantes"></ol>
+  </section>
+</main>
+
+<button type="button" class="avancer petite" id="suivante" aria-label="Plante suivante" aria-keyshortcuts="ArrowRight">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+</button>
+<button type="button" class="repere" id="repere" tabindex="-1" aria-hidden="true"></button>
+
+<div class="ruban" id="ruban">
+  <span id="ruban-lib">Départ</span>
+  <span class="points" id="ruban-points"></span>
+</div>
+
+<aside class="boite" id="boite" aria-labelledby="boite-titre">
+  <h2 id="boite-titre">Boîte de cueillette</h2>
+  <p id="compte">Boîte vide</p>
+  <ul class="cases" id="cases"></ul>
+  <a class="exposer" href="accueil-insolation.html" data-exposer>Exposer mon herbier →</a>
+</aside>
+<p class="sr" id="annonce" aria-live="polite"></p>
+<div class="voile" id="voile" aria-hidden="true"></div>
+
+<footer>
+  <p>Ne rien cueillir. Ne rien goûter. En cas d'ingestion, appelez le 15 ou un centre antipoison.</p>
+  <p><a href="sources.html">Sources et crédits</a></p>
+</footer>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/three-addons/"}}</script>
+<script src="mot.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = (s) => document.querySelector(s);
+const PARAMS = new URLSearchParams(QS);
+const T = PARAMS.has('t') ? Math.min(1, Math.max(0, parseFloat(PARAMS.get('t')) || 0)) : null;
+const STATION = PARAMS.has('station') ? Math.max(0, parseInt(PARAMS.get('station'), 10) || 0) : null; // ?station=k, fiable pour les captures
+const MOBILE = innerWidth < 700;
+const REDUIT = PARAMS.has('calme'); // les animations jouent même si Windows a coupé les siennes ; ?calme donne la version sans mouvement
+const USAGES_AFFICHES = ['empoisonner', 'soigner', 'celebrer', 'fabriquer'];
+const LIBELLES = { empoisonner: 'empoisonner', soigner: 'soigner', celebrer: 'célébrer', fabriquer: 'fabriquer' };
+const RGB = { empoisonner: [248, 105, 185], soigner: [200, 240, 60], celebrer: [255, 138, 61], fabriquer: [19, 79, 194] };
+const ROSE = [248, 105, 185];
+const LETTRES = ['Aucune', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze', 'Treize', 'Quatorze', 'Quinze', 'Seize'];
+// Station, x, hauteur au-dessus du sol (unités d'herbier), collet (fraction depuis le haut de l'image)
+// Les dix plantes qu'on croise en Europe, une station tous les 11
+const PLANTES = [
+  { slug: 'belladone', h: 2.9, c: 1.0 },
+  { slug: 'digitale', h: 3.1, c: 1.0 },
+  { slug: 'cigue', h: 3.05, c: 1.0 },
+  { slug: 'if', h: 3.3, c: 1.0 },
+  { slug: 'colchique', h: 2.6, c: 0.74 },
+  { slug: 'muguet', h: 2.5, c: 0.84 },
+  { slug: 'berce', h: 4.2, c: 1.0 }, // géante : plafonnée à l'écran par ajuster()
+  { slug: 'datura', h: 2.7, c: 1.0 },
+  { slug: 'aconit', h: 3.1, c: 1.0 },
+  { slug: 'laurier-rose', h: 3.5, c: 1.0 },
+].map((p, i) => ({ ...p, x: 11 * i }));
+const X_DEPART = -11, X_FIN = 11 * PLANTES.length;
+const X_MIN = -20, X_MAX = X_FIN + 24, LARGEUR = X_MAX - X_MIN, X_MILIEU = (X_MIN + X_MAX) / 2;
+const SLUGS = PLANTES.map((p) => p.slug);
+const CLE = 'tubercule.cueillette';
+
+/* ---------- Données ---------- */
+const tous = (await fetch('../data/cabinet.json').then((r) => r.json())).plantes
+  .map((p, i) => ({ ...p, num: String(i + 1).padStart(4, '0') }));
+
+$('#liste-plantes').append(...[...tous].sort((a, b) => a.num.localeCompare(b.num)).map((p) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="cabinet-regards.html#${p.slug}">N° ${p.num} ${p.nom}</a>`;
+  return li;
+}));
+document.querySelectorAll('.nb-total').forEach((e) => (e.textContent = tous.length));
+
+let stations = PLANTES.map((s) => ({ ...s, p: tous.find((q) => q.slug === s.slug) })).filter((s) => s.p);
+
+// Le poison vient de data/poison.json (même source que la loupe du Cabinet) : organes les plus concentrés.
+const POISON = (await fetch('../data/poison.json').then((r) => r.json()).catch(() => ({ plantes: {} }))).plantes;
+const ORGANES = { racine: 'la racine', feuille: 'les feuilles', fruit: 'les fruits', graine: 'les graines', fleur: 'les fleurs',
+  tige: 'les tiges', seve: 'la sève', arille: "l'arille", poils: 'les poils' };
+const SOUS_TERRE = new Set(['racine']);
+const liste = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a.at(-1) : a[0];
+function forts(p) {
+  const po = POISON[p.slug];
+  if (!po) return null;
+  const max = Math.max(...po.zones.map((z) => z.niveau));
+  return { po, organes: po.zones.filter((z) => z.niveau === max).map((z) => z.organe) };
+}
+function texteDuPoison(p) {
+  const f = forts(p);
+  // le filet de l'étiquette ne vise la note « empoisonner » que si elle porte sur un organe parmi les plus concentrés
+  const i = p.notes.findIndex((n) => n.usage === 'empoisonner' && f && f.organes.includes(n.partie));
+  if (!f) return { i, texte: '' };
+  const quoi = liste(f.organes.map((o) => ORGANES[o] || o));
+  return { i, texte: f.po.toute_la_plante ? `toute la plante, surtout ${quoi}` : quoi };
+}
+// Où est le poison, côté coupe : au-dessus ou sous le sol, d'après les organes les plus concentrés
+function ouEstLePoison(p) {
+  const f = forts(p);
+  if (!f) return '';
+  const quoi = liste(f.organes.map((o) => ORGANES[o] || o));
+  const sous = f.organes.filter((o) => SOUS_TERRE.has(o)).length;
+  if (sous === f.organes.length) return `↓ Poison : sous terre · surtout ${quoi}.`;
+  if (sous) return `↕ Poison : dessus et dessous du sol · surtout ${quoi}.`;
+  return `↑ Poison : au-dessus du sol · surtout ${quoi}.`;
+}
+
+// Une section et une étiquette par plante
+for (const s of stations) {
+  const p = s.p;
+  s.poison = texteDuPoison(p);
+  const usages = USAGES_AFFICHES.filter((u) => p.notes.some((n) => n.usage === u));
+  const sec = document.createElement('section');
+  sec.className = 'station';
+  sec.id = 's-' + p.slug;
+  sec.innerHTML = `
+    <article class="etiquette ancre" aria-label="${p.nom}">
+      <p class="croisee">Vous l'avez peut-être déjà croisée.</p>
+      <h2>N° ${p.num}<span class="sr"> · </span><span class="nom">${p.nom}</span></h2>
+      <p class="latin">${p.latin}</p>
+      <p class="chapeau">${p.chapeau}</p>
+      ${s.poison.texte ? `<p class="poison"><strong>Le poison :</strong> ${s.poison.texte}</p>` : ''}
+      <div class="usages">${usages.map((u) => `<button type="button" class="pastille" data-u="${u}" aria-pressed="false" style="--c:var(--${u})"><span class="rond"></span>${LIBELLES[u]}</button>`).join('')}</div>
+      <button type="button" class="cueillir" data-slug="${p.slug}">Cueillir</button>
+      <a class="ouvrir" href="cabinet-regards.html#${p.slug}">Ouvrir la fiche →</a>
+    </article>`;
+  const note = ouEstLePoison(p);
+  if (note) sec.insertAdjacentHTML('beforeend', `<p class="coupe-note ancre">${note}</p>`);
+  $('#s-fin').before(sec);
+  s.section = sec;
+  s.etiquette = sec.querySelector('.etiquette');
+  s.coupe = sec.querySelector('.coupe-note');
+}
+
+function stationsCompletes() {
+  return [{ x: X_DEPART, section: $('#s-depart'), nom: 'Départ' }, ...stations.map((s) => ({ ...s, nom: s.p.nom })), { x: X_FIN, section: $('#s-fin'), nom: 'Fin du sentier' }];
+}
+let ST = stationsCompletes();
+
+function majComptes() {
+  const n = stations.length;
+  document.querySelectorAll('.nb-plantes').forEach((e) => (e.textContent = n));
+}
+
+// Le ruban ne compte que les plantes : « Plante 3/10 », un point par plante
+function construireRuban() {
+  $('#ruban-points').replaceChildren(...ST.slice(1, -1).map((st, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.slug = st.slug;
+    b.dataset.nom = `Plante ${i + 1} : ${st.nom}`;
+    b.addEventListener('click', () => { focusApres = st.slug; st.section.scrollIntoView({ behavior: REDUIT ? 'auto' : 'smooth' }); });
+    return b;
+  }));
+  majBoite();
+}
+let courant = -1, focusApres = null; // focusApres : slug dont le bouton « Cueillir » prend le focus quand l'étiquette paraît
+function majRuban(k) {
+  if (k === courant) return;
+  courant = k;
+  $('#boite .exposer').hidden = k === ST.length - 1; // la fin a déjà son bouton
+  majBas();
+  const n = ST.length - 2;
+  $('#ruban-lib').textContent = k === 0 ? 'Départ' : k === ST.length - 1 ? 'Fin du sentier' : `Plante ${k}/${n}`;
+  [...$('#ruban-points').children].forEach((b, i) => (i === k - 1 ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+}
+
+function retirer(s) {
+  s.section.remove();
+  stations = stations.filter((q) => q !== s);
+  cueillies = cueillies.filter((c) => c !== s.slug);
+  ST = stationsCompletes();
+  construireRuban();
+  courant = -1;
+  majComptes();
+}
+
+/* ---------- Cueillette ---------- */
+// Contrat avec l'Insolation : sessionStorage[CLE] = JSON des slugs dans l'ordre de cueillette, repli ?c=
+const valides = (l) => [...new Set((Array.isArray(l) ? l : []).filter((x) => SLUGS.includes(x)))].slice(0, 10);
+function lireCueillette() {
+  if (PARAMS.has('cueillir')) return valides(PARAMS.get('cueillir').split(','));
+  try { return valides(JSON.parse(sessionStorage.getItem(CLE) || '[]')); } catch { return []; }
+}
+function sauver() { try { sessionStorage.setItem(CLE, JSON.stringify(cueillies)); } catch { /* stockage bloqué : ?c= suffit */ } }
+let cueillies = lireCueillette();
+const NOMBRES = (n) => (n === 0 ? 'Boîte vide' : `${n} plante${n > 1 ? 's' : ''} cueillie${n > 1 ? 's' : ''}`);
+const nomDe = (slug) => tous.find((p) => p.slug === slug)?.nom ?? slug;
+const webp = (slug, suf = '') => `../images/riso/web/${slug}${suf}.webp`;
+
+const cases = $('#cases');
+cases.replaceChildren(...SLUGS.map(() => document.createElement('li')));
+function majBoite() {
+  const n = cueillies.length;
+  [...cases.children].forEach((li, i) => {
+    const slug = cueillies[i];
+    if (li.dataset.slug === slug) return;
+    li.dataset.slug = slug ?? '';
+    li.className = slug ? 'plein' : '';
+    li.replaceChildren();
+    if (!slug) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = `Reposer : ${nomDe(slug)}`;
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = `<img src="${webp(slug, '-600')}" alt="">`;
+    b.addEventListener('click', () => reposer(slug, true));
+    li.append(b);
+  });
+  $('#compte').textContent = NOMBRES(n);
+  const nc = stations.length, reste = `Il en reste ${LETTRES[tous.length - nc].toLowerCase()} dans le Cabinet.`;
+  $('#fin-bas').textContent = n === nc ? reste : `${LETTRES[nc]} plante${nc > 1 ? 's' : ''} croisée${nc > 1 ? 's' : ''}. ${reste}`;
+  $('#fin-boite').textContent = n === 0 ? 'Rien dans votre boîte : on exposera un bouquet de sept plantes.' : `${LETTRES[n]} plante${n > 1 ? 's' : ''} dans votre boîte.`;
+  for (const s of stations) {
+    const pris = cueillies.includes(s.slug);
+    const b = s.etiquette.querySelector('.cueillir');
+    b.textContent = pris ? 'Dans la boîte · reposer' : 'Cueillir';
+    b.setAttribute('aria-label', `${pris ? 'Reposer' : 'Cueillir'} : ${s.p.nom}`);
+    b.classList.toggle('pris', pris);
+    if (s.meshes) { s.meshes[0].visible = !pris; s.uniforms.uOpacite.value = pris ? 0.12 : 1; } // empreinte : la planche à 12 %, comme le repli
+    s.fig?.classList.toggle('cueillie', pris);
+  }
+  [...$('#ruban-points').children].forEach((b) => {
+    const pris = cueillies.includes(b.dataset.slug);
+    b.classList.toggle('pris', pris);
+    b.setAttribute('aria-label', b.dataset.nom + (pris ? ', cueillie' : ''));
+  });
+}
+const annoncer = (t) => ($('#annonce').textContent = t);
+
+// Rectangle écran de la planche (3D : projection ; repli : l'image) ; null si hors écran
+let rectPlanche = (s) => { const r = s.fig?.querySelector('img')?.getBoundingClientRect(); return r && r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
+
+function envol(s, li) {
+  const a = rectPlanche(s);
+  if (REDUIT || !a || a.x + a.w < 0 || a.x > innerWidth) return;
+  const b = li.getBoundingClientRect();
+  li.classList.add('attend');
+  const img = new Image();
+  img.src = s.src ?? webp(s.slug);
+  img.alt = '';
+  img.className = 'envol';
+  Object.assign(img.style, { left: `${a.x}px`, top: `${a.y}px`, width: `${a.w}px`, height: `${a.h}px` });
+  document.body.append(img);
+  const k = Math.min(b.width / a.w, b.height / a.h);
+  const dx = b.left + b.width / 2 - (a.x + a.w / 2), dy = b.top + b.height / 2 - (a.y + a.h / 2);
+  const fin = () => { img.remove(); li.classList.remove('attend'); };
+  img.animate([
+    { transform: 'none' },
+    { transform: 'translate(0, -28px) rotate(-5deg)', offset: 0.22 }, // la plante se détache du sol
+    { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(0deg)` },
+  ], { duration: 950, easing: 'cubic-bezier(.5, 0, .2, 1)' }).finished.then(fin, fin);
+}
+
+function cueillir(slug) {
+  const s = stations.find((q) => q.slug === slug);
+  if (!s || cueillies.includes(slug) || cueillies.length >= 10) return;
+  cueillies.push(slug);
+  sauver();
+  majBoite();
+  envol(s, cases.children[cueillies.length - 1]);
+  annoncer(`${s.p.nom} cueillie. ${NOMBRES(cueillies.length)}.`);
+}
+function reposer(slug, depuisBoite) {
+  if (!cueillies.includes(slug)) return;
+  cueillies = cueillies.filter((c) => c !== slug);
+  sauver();
+  majBoite();
+  annoncer(`${nomDe(slug)} reposée. ${NOMBRES(cueillies.length)}.`);
+  if (depuisBoite) (cases.querySelector('button') ?? $('#boite .exposer')).focus();
+}
+for (const s of stations) {
+  s.etiquette.querySelector('.cueillir').addEventListener('click', () => (cueillies.includes(s.slug) ? reposer(s.slug) : cueillir(s.slug)));
+}
+
+// Les vignettes de la boîte convergent au centre en bouquet, au-dessus du voile bleu, là où l'attend le bouquet de la page suivante
+function bouquet() {
+  const imgs = [...cases.querySelectorAll('img')], n = imgs.length, hb = innerHeight * 0.6, large = innerWidth >= 700;
+  imgs.forEach((im, i) => {
+    const a = im.getBoundingClientRect();
+    if (!a.width) return;
+    const c = im.cloneNode();
+    c.className = 'envol blanc';
+    Object.assign(c.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+    document.body.append(c);
+    const k = hb / a.height, ang = n > 1 ? (i / (n - 1) - 0.5) * 50 : 0;
+    // pied des tiges au même point (sous le centre), têtes en éventail
+    const dx = innerWidth * (large ? .34 : .5) - (a.left + a.width / 2), dy = innerHeight * .88 - (a.top + a.height);
+    c.style.transformOrigin = '50% 100%';
+    // puis il continue à s'ouvrir doucement : jamais d'image arrêtée en attendant la page suivante
+    c.animate([{ transform: 'none', easing: 'cubic-bezier(.3, 0, .2, 1)' }, { transform: `translate(${dx}px, ${dy}px) rotate(${ang}deg) scale(${k})`, offset: .22, easing: 'cubic-bezier(.2, .5, .5, 1)' }, { transform: `translate(${dx}px, ${dy}px) rotate(${ang * 1.35}deg) scale(${k * 1.12})` }],
+      { duration: 3000, fill: 'forwards' });
+  });
+}
+let parti = false, relancer = null;
+// Fin du parcours ou « passer » : écrire le contrat, l'Insolation se charge pendant que le bleu gagne l'écran
+function exposer(b) {
+  sauver();
+  const url = 'accueil-insolation.html' + (cueillies.length ? `?c=${cueillies.join(',')}` : '');
+  const r = b.getBoundingClientRect(), v = $('#voile');
+  v.style.setProperty('--vx', `${r.left + r.width / 2}px`); v.style.setProperty('--vy', `${r.top + r.height / 2}px`); v.offsetWidth; v.classList.add('on');
+  if (!REDUIT) bouquet();
+  parti = true;
+  setTimeout(() => va(url), REDUIT ? 0 : 120);
+}
+document.querySelectorAll('[data-exposer]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); exposer(a); }));
+// Pendant la balade, au repos, la page du bouquet et ses données sont déjà mises en cache ; au survol du bouton, ses planches aussi.
+const chauffer = (l) => l.forEach((x) => fetch(x).then((r) => r.blob()).catch(() => {}));
+setTimeout(() => chauffer(['accueil-insolation.html', 'accueil-insolation.js', 'pre.js', 'mot.js', 'pre.css', '../data/cabinet.json']), 4000);
+const planchesDuBouquet = () => { const l = cueillies.length ? cueillies : ['berce', 'digitale', 'cigue', 'belladone', 'aconit', 'colchique', 'muguet']; chauffer([...l.map((x) => webp(x, '-600')), ...l.map((x) => `../data/ancres/${x}.json`)]); };
+document.querySelectorAll('[data-exposer]').forEach((a) => a.addEventListener('pointerenter', planchesDuBouquet, { once: true }));
+addEventListener('pageshow', () => { $('#voile').classList.remove('on'); parti = false; relancer?.(); relancer = null; document.querySelectorAll('.envol').forEach((e) => e.remove()); }); // retour arrière (bfcache) : ni voile ni bouquet figé
+
+// Hauteur occupée en bas par la boîte (et le ruban sur mobile) : l'étiquette mobile se pose au-dessus
+function majBas() {
+  const hb = innerHeight - $('#boite').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--bas-boite', `${Math.round(hb)}px`);
+  document.documentElement.style.setProperty('--bas', `${Math.round(innerHeight - $('#ruban').getBoundingClientRect().top)}px`);
+}
+addEventListener('resize', majBas);
+
+/* ---------- Avancer : flèche du titre et flèches du clavier ---------- */
+// → et ↓ avancent d'une station, ← et ↑ reculent ; touche maintenue : on marche sans s'arrêter.
+// Le bouton « Cueillir » prend le focus à l'arrivée : Entrée cueille la plante.
+let cible = 0, tPas = -Infinity;
+const position = () => scrollY / Math.max(1, ST.at(-1).section.offsetTop) * (ST.length - 1);
+function allerA(k, clavier) {
+  cible = k; tPas = performance.now();
+  focusApres = clavier ? ST[k].slug ?? null : null;
+  ST[k].section.scrollIntoView({ behavior: REDUIT ? 'auto' : 'smooth' });
+}
+const pasRepli = (sens) => $('.r-bande')?.scrollBy({ left: sens * 380, behavior: REDUIT ? 'auto' : 'smooth' });
+$('#avancer').addEventListener('click', () => (enRepli ? pasRepli(1) : allerA(1)));
+$('#suivante').addEventListener('click', () => allerA(Math.min(ST.length - 1, (performance.now() - tPas < 900 ? cible : Math.round(position())) + 1)));
+const SENS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+addEventListener('keydown', (e) => {
+  const sens = SENS[e.key], vertical = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+  if (!sens || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.('input, textarea, select')) return;
+  if (enRepli) { if (!vertical) { e.preventDefault(); pasRepli(sens); } return; }
+  const ici = position(), dernier = ST.length - 1;
+  if (ici > dernier + 0.02 && (vertical || sens > 0)) return;       // dans la liste et le pied de page : défilement normal
+  if (e.repeat && (performance.now() - tPas < 800 || Math.abs(ici - cible) > 0.35)) { e.preventDefault(); return; }   // pas de course
+  const k = (performance.now() - tPas < 900 ? cible : ici > dernier + 0.02 ? dernier + 1 : Math.round(ici)) + sens;
+  if (k > dernier && vertical) return;                                // après la fin du sentier, ↓ mène à la liste
+  e.preventDefault();
+  if (sens > 0) document.querySelectorAll('.avancer').forEach((b) => b.classList.add('enfoncee'));
+  if (k >= 0 && k <= dernier) allerA(k, true);
+});
+addEventListener('keyup', () => document.querySelectorAll('.avancer').forEach((b) => b.classList.remove('enfoncee')));
+addEventListener('blur', () => document.querySelectorAll('.avancer').forEach((b) => b.classList.remove('enfoncee')));
+
+majComptes();
+construireRuban();
+majBas();
+
+/* ---------- Repli DOM ---------- */
+let enRepli = false;
+function repli() {
+  if (enRepli) return;
+  enRepli = true;
+  document.querySelectorAll('.ancre').forEach((e) => e.style.removeProperty('visibility'));
+  document.documentElement.classList.add('repli');
+  const r = $('#repli');
+  const bande = document.createElement('div');
+  bande.className = 'r-bande';
+  const K = 118; // px par unité
+  for (const s of stations) {
+    const total = s.h / s.c;
+    const fig = document.createElement('figure');
+    fig.className = 'r-plante';
+    const hp = Math.min(Math.round(total * K), 420); // la berce géante est plafonnée en repli
+    fig.innerHTML = `<div class="r-dessus"><img src="../images/riso/web/${s.slug}.webp" srcset="../images/riso/web/${s.slug}-600.webp 1x, ../images/riso/web/${s.slug}.webp 2x" alt="Planche riso : ${s.p.nom}" decoding="async"
+      style="height:${hp}px;margin-bottom:${-Math.round(hp * (1 - s.c))}px"></div>
+      <div class="r-sol" aria-hidden="true"><span></span><span></span><span></span></div>`;
+    const img = fig.querySelector('img');
+    img.onerror = () => { if (img.srcset) { img.removeAttribute('srcset'); img.src = `../images/riso/${s.slug}.png`; } else fig.remove(); };
+    img.addEventListener('click', () => (cueillies.includes(s.slug) ? reposer(s.slug) : cueillir(s.slug)));
+    fig.append(s.etiquette);
+    bande.append(fig);
+    s.fig = fig;
+  }
+  r.append($('#titre'), bande, $('#fin-haut'), $('#fin-bas'));
+  $('#liste').before(r);
+  scrollTo(0, 0); // les sections de 100 vh ont disparu
+  majBoite();
+}
+
+/* ---------- WebGL ? ---------- */
+function webglOk() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+}
+if (PARAMS.has('nogl') || !webglOk()) {
+  repli();
+} else {
+  try { await demarrer3D(); } catch (e) { console.warn('3D indisponible, repli DOM', e); repli(); }
+}
+
+/* ---------- 3D ---------- */
+async function demarrer3D() {
+  const canvas = $('#scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); // la trame reste à 1/2 px CSS ; seules les planches profitent de la densité
+  renderer.setClearColor(0xffffff, 1);
+
+  // Aléatoire à graine fixe (mulberry32)
+  let graine = 1789;
+  const alea = () => { graine |= 0; graine = (graine + 0x6D2B79F5) | 0; let t = Math.imul(graine ^ (graine >>> 15), 1 | graine); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const entre = (a, b) => a + (b - a) * alea();
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xffffff, 7, 34);
+  const gris = (l) => new THREE.Color().setRGB(l, l, l);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.68 * Math.PI));
+  const soleil = new THREE.DirectionalLight(0xffffff, 0.75 * Math.PI);
+  soleil.position.set(-10, 3, 3);
+  scene.add(soleil);
+
+  const trait = new THREE.LineBasicMaterial({ color: 0x000000 });
+  function avecContours(geo, mat) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(geo, mat), new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), trait));
+    return g;
+  }
+  const fusion = (geos) => mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g)));
+  // Luminance par sommet (couleur), pour varier la trame dans une géométrie fusionnée
+  const teinte = (g, l) => { g = g.index ? g.toNonIndexed() : g; g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(l), 3)); return g; };
+
+  // Sol (dessus du bloc)
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(LARGEUR, 30), new THREE.MeshBasicMaterial({ color: gris(0.97) }));
+  sol.rotation.x = -Math.PI / 2;
+  sol.position.set(X_MILIEU, 0, -15);
+  scene.add(sol);
+
+  // Strates de la face de coupe : rubans à bord supérieur ondulé
+  const STRATES = [
+    { l: 0.8, haut: () => -0.012 },
+    { l: 0.62, haut: (x) => -0.85 + 0.12 * Math.sin(x * 0.31) + 0.05 * Math.sin(x * 1.7 + 1) },
+    { l: 0.46, haut: (x) => -1.65 + 0.15 * Math.sin(x * 0.23 + 2) + 0.05 * Math.sin(x * 1.3) },
+    { l: 0.3, haut: (x) => -2.45 + 0.12 * Math.sin(x * 0.27 + 4) + 0.06 * Math.sin(x * 1.1 + 3) },
+  ];
+  STRATES.forEach((st, k) => {
+    const N = Math.round(LARGEUR * 4), pos = [], idx = [], bord = [];
+    for (let i = 0; i <= N; i++) {
+      const x = X_MIN + (LARGEUR * i) / N, y = st.haut(x);
+      pos.push(x, y, 0, x, -7, 0); // la coupe descend plus bas que le bloc pour le cadrage mobile
+      bord.push(x, y, 0.004 * (k + 1));
+      if (i < N) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: gris(st.l), fog: false }));
+    m.position.z = 0.003 * (k + 1);
+    scene.add(m);
+    if (k > 0) scene.add(new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(bord, 3)), trait));
+  });
+
+  // Ligne de sol : trait plein continu
+  const ligne = new THREE.Mesh(new THREE.BoxGeometry(LARGEUR, 0.028, 0.02), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+  ligne.position.set(X_MILIEU, 0, 0.02);
+  scene.add(ligne);
+
+  const pres = (x, d) => PLANTES.some((p) => Math.abs(x - p.x) < d);
+
+  // Cailloux à moitié enfoncés dans la coupe
+  {
+    const geos = [];
+    for (let i = 0; geos.length < 70 && i < 700; i++) {
+      const x = entre(X_MIN + 1, X_MAX - 1);
+      if (pres(x, 1.6)) continue;
+      const g = new THREE.IcosahedronGeometry(1, 0);
+      g.scale(entre(0.12, 0.38), entre(0.08, 0.2), entre(0.1, 0.22));
+      g.rotateZ(entre(-0.4, 0.4));
+      g.translate(x, entre(-3.0, -0.3), 0);
+      geos.push(teinte(g, entre(0.62, 0.8))); // × l'éclairage ≈ 0,55 à 0,7 : les cailloux se tramment
+    }
+    scene.add(avecContours(fusion(geos), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  }
+
+  // Herbes : un seul InstancedMesh
+  const NB_HERBE = MOBILE ? 900 : 2000; // plafond de la synthèse, même sur un sentier plus long
+  const brin = new THREE.BufferGeometry();
+  brin.setAttribute('position', new THREE.Float32BufferAttribute([-0.025, 0, 0, 0.025, 0, 0, 0.012, 1, 0], 3));
+  brin.computeVertexNormals();
+  const herbe = new THREE.InstancedMesh(brin, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), NB_HERBE);
+  {
+    const o = new THREE.Object3D();
+    for (let i = 0; i < NB_HERBE; i++) {
+      o.position.set(entre(X_MIN, X_MAX), 0, -0.2 - 5.8 * alea() ** 2);
+      o.rotation.set(0, entre(-1.2, 1.2), entre(-0.35, 0.35));
+      const h = entre(0.15, 0.5);
+      o.scale.set(entre(0.7, 1.6), h, 1);
+      o.updateMatrix();
+      herbe.setMatrixAt(i, o.matrix);
+      herbe.setColorAt(i, gris(entre(0.25, 0.6)));
+    }
+  }
+  scene.add(herbe);
+
+  // Plan moyen : talus, fougères, ombellifères
+  {
+    const talus = [];
+    for (let x = X_MIN + 2; x < X_MAX; x += entre(7, 12)) {
+      const g = new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+      g.scale(entre(4, 7), entre(0.4, 0.9), entre(1.5, 2.5));
+      g.translate(x, 0, entre(-9, -6));
+      talus.push(g);
+    }
+    // le talus vide de la fin
+    const gf = new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    gf.scale(5, 0.7, 2); gf.translate(X_FIN, 0, -3.2);
+    talus.push(gf);
+    scene.add(new THREE.Mesh(fusion(talus), new THREE.MeshLambertMaterial({ color: 0xffffff })));
+
+    const plantes = [];
+    for (let i = 0; i < 26; i++) {
+      const x = entre(X_MIN + 3, X_MAX - 4), z = entre(-8, -2.2);
+      if (pres(x, 2)) { i--; continue; } // rien de décor dans ±2 autour d'une station
+      if (i % 3 === 2) { // ombellifère : tige, rayons fins et petits disques
+        const h = entre(1.0, 1.8), R = entre(0.3, 0.5), n = 8 + Math.floor(alea() * 5);
+        const tige = new THREE.CylinderGeometry(0.02, 0.025, h, 4); tige.translate(x, h / 2, z);
+        plantes.push(tige);
+        for (let j = 0; j < n; j++) {
+          const a = (j / n) * Math.PI * 2 + entre(-0.2, 0.2), r = R * entre(0.6, 1), dy = entre(0.25, 0.45);
+          const L = Math.hypot(r, dy);
+          const rayon = new THREE.CylinderGeometry(0.006, 0.006, L, 3);
+          rayon.translate(0, L / 2, 0);
+          rayon.rotateZ(-Math.atan2(r, dy));
+          rayon.rotateY(a);
+          rayon.translate(x, h, z);
+          const disque = new THREE.IcosahedronGeometry(0.055, 0);
+          disque.translate(x + Math.cos(a) * r, h + dy, z - Math.sin(a) * r);
+          plantes.push(rayon, disque);
+        }
+      } else { // fougère : bouquet de frondes fines
+        const n = 6 + Math.floor(alea() * 5), L = entre(0.8, 1.4);
+        for (let j = 0; j < n; j++) {
+          const f = new THREE.PlaneGeometry(0.11, L, 1, 3);
+          f.translate(0, L / 2, 0);
+          f.rotateZ(((j / (n - 1)) - 0.5) * 2.0 + entre(-0.1, 0.1));
+          f.rotateY(entre(-0.6, 0.6));
+          f.translate(x, 0, z);
+          plantes.push(f);
+        }
+      }
+    }
+    scene.add(avecContours(fusion(plantes), new THREE.MeshLambertMaterial({ color: gris(0.75), side: THREE.DoubleSide })));
+  }
+
+  // Fond : les arbres d'origine (densité, houppiers fournis, luminance variée), étendus à toute la longueur du sentier
+  {
+    const arbres = [], NB = Math.round(LARGEUR / 4);
+    for (let i = 0; i < NB; i++) {
+      const x = X_MIN + (LARGEUR * (i + entre(0.1, 0.9))) / NB, z = entre(-28, -10), r = entre(0.2, 0.5), h = entre(3.5, 6);
+      const tronc = new THREE.CylinderGeometry(r * 0.8, r, h, 7); tronc.translate(x, h / 2, z);
+      arbres.push(teinte(tronc, 1));
+      // houppier : grappe de petits icosaèdres à luminance variée (pas de « champignon »)
+      const n = 6 + Math.floor(alea() * 5), R = entre(1.6, 2.6);
+      for (let j = 0; j < n; j++) {
+        const c = new THREE.IcosahedronGeometry(entre(0.5, 1.0), 0);
+        c.rotateY(entre(0, 3)); c.rotateX(entre(0, 3));
+        c.translate(x + entre(-R, R), h - 0.4 + entre(0, R * 1.3), z + entre(-0.8, 0.8));
+        arbres.push(teinte(c, entre(0.7, 1)));
+      }
+    }
+    scene.add(avecContours(fusion(arbres), new THREE.MeshLambertMaterial({ vertexColors: true })));
+  }
+
+  /* ---------- Planches ---------- */
+  const vertexPlanche = `
+    uniform float uTemps, uPhase, uAmp, uH;
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      vec3 p = position;
+      p.x += sin(uTemps * 6.2831853 / 6.0 + uPhase) * uAmp * clamp(p.y / uH, 0.0, 1.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }`;
+  const fragmentPlanche = `
+    uniform sampler2D uTex;
+    uniform vec3 uB, uP;
+    uniform vec2 decalage, uTaille;
+    uniform float uOpacite;
+    varying vec2 vUv;
+    const vec3 B0 = vec3(19.0, 79.0, 194.0) / 255.0;
+    const vec3 P0 = vec3(248.0, 105.0, 185.0) / 255.0;
+    vec2 encres(vec3 c) {
+      vec3 d = 1.0 - c, a = 1.0 - B0, b = 1.0 - P0;
+      float aa = dot(a, a), ab = dot(a, b), bb = dot(b, b), da = dot(d, a), db = dot(d, b);
+      return clamp(vec2(bb * da - ab * db, aa * db - ab * da) / (aa * bb - ab * ab), 0.0, 1.0);
+    }
+    void main() {
+      vec4 t = texture2D(uTex, vUv);
+    #ifdef ECRAN
+      if (t.a < 0.02) discard;
+    #else
+      if (t.a < 0.5) discard;
+    #endif
+      vec3 c = t.rgb / t.a;
+      vec2 k = encres(c);
+      float kp2 = k.y;
+      if (decalage != vec2(0.0)) {
+        vec4 t2 = texture2D(uTex, vUv + decalage / uTaille);
+        kp2 = t2.a < 0.5 ? 0.0 : encres(t2.rgb / t2.a).y;
+      }
+      // planche intacte par défaut : on ne remplace que la part de chaque encre
+      vec3 o = c + k.x * (uB - B0) + k.y * (1.0 - P0) - kp2 * (1.0 - uP);
+    #ifdef ECRAN
+      gl_FragColor = vec4(clamp(o, 0.0, 1.0), t.a * uOpacite); // passe écran, pleine résolution, bords lissés
+    #else
+      gl_FragColor = vec4(clamp(o, 0.0, 1.0), 0.0); // masque dans la cible basse résolution
+    #endif
+    }`;
+  const v3 = (rgb) => new THREE.Vector3(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+
+  // Les planches ne passent jamais par la cible basse résolution : elles y laissent un masque (réserve blanche)
+  // et sont redessinées par-dessus le rendu tramé, à la résolution de l'écran.
+  const scenePlanches = new THREE.Scene();
+  async function charger(s) {
+    const [img, ancres] = await Promise.all([
+      // version web légère d'abord, PNG d'origine sinon
+      new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { if (i.src.endsWith('.webp')) i.src = `../images/riso/${s.slug}.png`; else ko(new Error('image')); }; i.src = `../images/riso/web/${s.slug}.webp`; }),
+      fetch(`../data/ancres/${s.slug}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => j?.ancres ?? null).catch(() => null),
+    ]);
+    const bmp = await createImageBitmap(img, { premultiplyAlpha: 'premultiply', imageOrientation: 'flipY' });
+    // carte d'alpha réduite pour le clic sur la planche
+    const ah = 160, aw = Math.max(1, Math.round(ah * img.naturalWidth / img.naturalHeight));
+    const ctx = Object.assign(document.createElement('canvas'), { width: aw, height: ah }).getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, aw, ah);
+    s.alpha = { d: ctx.getImageData(0, 0, aw, ah).data, aw, ah };
+    s.src = img.src;
+    const tex = new THREE.Texture(bmp);
+    tex.flipY = false;
+    tex.premultiplyAlpha = false;
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    s.h0 = s.h;
+    const total = s.h / s.c, w = total * (bmp.width / bmp.height);
+    const geo = new THREE.PlaneGeometry(w, total, 1, 16);
+    geo.translate(0, s.h - total / 2, 0);
+    s.uniforms = {
+      uTex: { value: tex }, uB: { value: v3(RGB.fabriquer) }, uP: { value: v3(ROSE) },
+      decalage: { value: new THREE.Vector2() }, uTaille: { value: new THREE.Vector2(bmp.width, bmp.height) },
+      uOpacite: { value: 1 }, uTemps: { value: 0 }, uPhase: { value: s.x * 1.7 }, uAmp: { value: REDUIT ? 0 : 0.015 * s.h }, uH: { value: s.h },
+    };
+    const masque = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: s.uniforms, vertexShader: vertexPlanche, fragmentShader: fragmentPlanche, blending: THREE.NoBlending, transparent: false }));
+    const nette = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: s.uniforms, vertexShader: vertexPlanche, fragmentShader: fragmentPlanche, defines: { ECRAN: '' }, transparent: true, depthTest: false, depthWrite: false }));
+    s.meshes = [masque, nette];
+    for (const m of s.meshes) m.position.set(s.x, 0, 0.05);
+    scene.add(masque);
+    scenePlanches.add(nette);
+    majBoite(); // une plante déjà cueillie (?cueillir=, retour arrière) n'est pas sur le chemin
+    s.w0 = w; s.total0 = total; s.ancres = ancres;
+    ajuster(s);
+    s.cibleP = v3(ROSE);
+    s.decalageCible = 0;
+    lierEtiquette(s);
+  }
+
+  function lierEtiquette(s) {
+    let survol = null;
+    const presse = () => s.etiquette.querySelector('.pastille[aria-pressed="true"]')?.dataset.u ?? null;
+    const maj = () => { const u = survol ?? presse(); s.cibleP = v3(u ? RGB[u] : ROSE); };
+    s.etiquette.querySelectorAll('.pastille').forEach((b) => {
+      const u = b.dataset.u;
+      b.addEventListener('mouseenter', () => { survol = u; maj(); });
+      b.addEventListener('focus', () => { survol = u; maj(); });
+      b.addEventListener('mouseleave', () => { survol = null; maj(); });
+      b.addEventListener('blur', () => { survol = null; maj(); });
+      b.addEventListener('click', () => {
+        const avant = b.getAttribute('aria-pressed') === 'true';
+        s.etiquette.querySelectorAll('.pastille').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', String(!avant));
+        maj();
+      });
+    });
+    const nom = s.etiquette.querySelector('.nom');
+    const ouvrir = s.etiquette.querySelector('.ouvrir');
+    for (const [el, on, off] of [[nom, 'mouseenter', 'mouseleave'], [ouvrir, 'focus', 'blur'], [ouvrir, 'mouseenter', 'mouseleave']]) {
+      el.addEventListener(on, () => (s.decalageCible = 3));
+      el.addEventListener(off, () => (s.decalageCible = 0));
+    }
+  }
+
+
+  /* ---------- Caméra et rendu 1-bit ---------- */
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 120);
+  const cadre = { cy: 1.3, cz: 7.5, g: 0.68, decal: 0.55 };
+  let echelle = 2; // cible de rendu à 1/2
+  const rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uRT: { value: rt.texture }, uTailleRT: { value: new THREE.Vector2() }, uReserve: { value: 4 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `
+      uniform sampler2D uRT; uniform vec2 uTailleRT; uniform float uReserve; varying vec2 vUv;
+      void main() {
+        vec4 c = texture2D(uRT, vUv);
+        if (c.a < 0.5) { gl_FragColor = vec4(1.0); return; } // la planche nette est dessinée ensuite
+        // réserve blanche : un pixel de décor à moins de ~4 px (cible) d'une planche sort blanc
+        vec2 e = 1.0 / uTailleRT;
+        for (int i = 0; i < 12; i++) {
+          float a = float(i) * 0.5235988;
+          vec2 d = vec2(cos(a), sin(a));
+          if (texture2D(uRT, vUv + d * 2.0 * e).a < 0.5 || texture2D(uRT, vUv + d * uReserve * e).a < 0.5) { gl_FragColor = vec4(1.0); return; }
+        }
+        float L = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+        L = L > 0.86 ? 1.0 : L; // palier : les gris très clairs (lointains, brume) sortent blancs, pas en poussière de points
+        vec2 px = floor(vUv * uTailleRT);
+        float n = fract(52.9829189 * fract(dot(px, vec2(0.06711056, 0.00583715))));
+        gl_FragColor = L > n ? vec4(1.0) : vec4(19.0 / 255.0, 79.0 / 255.0, 194.0 / 255.0, 1.0);
+      }`,
+    depthTest: false, depthWrite: false,
+  }));
+  const scenePost = new THREE.Scene(); scenePost.add(post);
+  const camPost = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  let W = 0, H = 0, baseTitre = null, hMax = Infinity;
+  const rayon = new THREE.Raycaster(), planPlanches = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.05);
+  function redimensionner() {
+    W = innerWidth; H = innerHeight;
+    renderer.setSize(W, H, false);
+    const portrait = W < 700 || H > W;
+    Object.assign(cadre, portrait ? { cy: 1.3, cz: 10, g: 0.40, decal: 0, fov: 50 } : { cy: 1.3, cz: 7.5, g: 0.68, decal: 0.55, fov: 35 });
+    camera.fov = cadre.fov; camera.aspect = W / H;
+    // Inclinaison telle que la ligne de sol tombe à g de la hauteur de l'écran
+    const alpha = Math.atan(cadre.cy / cadre.cz);
+    const theta = alpha - Math.atan((2 * cadre.g - 1) * Math.tan(THREE.MathUtils.degToRad(cadre.fov / 2)));
+    camera.rotation.set(-theta, 0, 0);
+    camera.updateProjectionMatrix();
+    const rw = Math.max(1, Math.round(W / echelle)), rh = Math.max(1, Math.round(H / echelle));
+    rt.setSize(rw, rh);
+    post.material.uniforms.uTailleRT.value.set(rw, rh);
+    post.material.uniforms.uReserve.value = 8 / echelle; // ≈ 8 px d'écran
+    baseTitre = null;
+    // hauteur visible au plan des planches, du sol au bas de la navigation + 16 px
+    camera.position.set(0, cadre.cy, cadre.cz); camera.updateMatrixWorld();
+    const ny = 1 - 2 * ($('nav.haut').getBoundingClientRect().bottom + 16) / H;
+    rayon.setFromCamera(new THREE.Vector2(0, ny), camera);
+    hMax = rayon.ray.intersectPlane(planPlanches, new THREE.Vector3())?.y ?? Infinity;
+    stations.forEach((s) => s.meshes && ajuster(s));
+  }
+  // plantes entières : une plante plus haute que hMax est réduite (dimensions dérivées de h0)
+  function ajuster(s) {
+    const f = Math.min(1, hMax / s.h0);
+    s.h = s.h0 * f; s.total = s.total0 * f; s.w = s.w0 * f;
+    s.meshes.forEach((m) => m.scale.setScalar(f));
+  }
+  addEventListener('resize', redimensionner);
+  redimensionner();
+
+  /* ---------- Progression ---------- */
+  const xCam = (k) => ST[k].x + (k > 0 && k < ST.length - 1 ? cadre.decal : 0);
+  function progression() {
+    if (STATION !== null) return Math.min(STATION, ST.length - 1);
+    if (T !== null) return T * (ST.length - 1);
+    const fin = ST[ST.length - 1].section.offsetTop;
+    return Math.min(1, Math.max(0, scrollY / Math.max(1, fin))) * (ST.length - 1);
+  }
+  function xDe(s) {
+    const i = Math.min(ST.length - 2, Math.floor(s));
+    return THREE.MathUtils.lerp(xCam(i), xCam(i + 1), s - i);
+  }
+  function sDe(x) {
+    for (let i = 0; i < ST.length - 1; i++) {
+      const a = xCam(i), b = xCam(i + 1);
+      if (x <= b || i === ST.length - 2) return i + Math.min(1, Math.max(0, (x - a) / (b - a)));
+    }
+    return 0;
+  }
+
+  const FIGE = T !== null || STATION !== null;
+  let survolee = null;
+  let camX = xDe(progression());
+  let fondu = null, stationAffichee = Math.round(progression());
+
+  /* ---------- Placement des étiquettes HTML ---------- */
+  const v = new THREE.Vector3();
+  const proj = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+  const place = (el, x, y) => (el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`);
+  const montre = (el, oui) => (el.style.visibility = oui ? 'visible' : 'hidden');
+  const titre = $('#titre'), finHaut = $('#fin-haut'), finBas = $('#fin-bas');
+  const filet = $('#filet'), point = $('#point');
+  // mobile : la ligne de bilan suit le panneau de fin dans le flux (posée seule sous le sol, elle laissait un aplat fantôme)
+  if (MOBILE) { finHaut.append(finBas); Object.assign(finBas.style, { position: 'static', margin: '0 auto' }); }
+
+  function placerHTML(sc) {
+    // Titre posé sur la ligne de sol
+    if (baseTitre === null) {
+      titre.style.transform = 'none';
+      baseTitre = titre.querySelector('.base').getBoundingClientRect().top - titre.getBoundingClientRect().top;
+    }
+    const [tx, ty] = proj(X_DEPART, 0, 0);
+    place(titre, tx - titre.offsetWidth / 2, ty - baseTitre);
+    montre(titre, sc < 0.75);
+
+    // Fin du sentier
+    const [fx, fy] = proj(X_FIN, 0, 0);
+    place(finHaut, fx - finHaut.offsetWidth / 2, fy - finHaut.offsetHeight);
+    if (!MOBILE) place(finBas, fx - finBas.offsetWidth / 2, fy + 18);
+    const fin = sc > ST.length - 1.75;
+    montre(finHaut, fin); montre(finBas, fin);
+
+    // Petite flèche : au même endroit à toutes les stations, centrée là où était celle du titre.
+    // Les étiquettes se rangent au-dessus d'elle ; si l'écran est trop bas pour ça, elle se tient au bord droit, qu'elles laissent libre.
+    const grande = $('#avancer'), petite = $('#suivante'), cote = petite.offsetWidth;
+    const px0 = W / 2 - titre.offsetWidth / 2 + grande.offsetLeft + (grande.offsetWidth - cote) / 2;
+    const py = ty - baseTitre + grande.offsetTop + (grande.offsetHeight - cote) / 2;
+    const tient = MOBILE || Math.max(0, ...stations.map((s) => s.etiquette?.offsetHeight ?? 0)) <= py - 8 - 66;
+    const px = tient ? px0 : W - cote - 18;
+    petite.classList.toggle('vue', sc > 0.6 && sc < ST.length - 1.6);
+    let repereVu = false;
+
+    // Étiquettes de terrain
+    let filetVu = false;
+    ST.forEach((st, k) => {
+      if (!st.etiquette) return;
+      const s = stations.find((q) => q.slug === st.slug);
+      const vu = !!s?.uniforms && Math.abs(sc - k) < 0.15;
+      montre(s.etiquette, vu);
+      if (vu && focusApres === s.slug) { focusApres = null; s.etiquette.querySelector('.cueillir').focus({ preventScroll: true }); }
+      if (s.coupe) {
+        // cartouche sur la coupe, sous la plante (sous les racines quand il y en a)
+        const [cx, cy] = proj(s.x, Math.max(-(s.total - s.h) - 0.25, -2.6), 0.05);
+        const cw = s.coupe.offsetWidth;
+        place(s.coupe, Math.max(8, Math.min(W - cw - 8, cx - cw / 2)), Math.min(cy, H - s.coupe.offsetHeight - 60));
+        montre(s.coupe, !!s.uniforms && Math.abs(sc - k) < 0.6 && !MOBILE);
+      }
+      if (vu && !cueillies.includes(s.slug) && s.ancres) {
+        // le repère vise de préférence une fleur ou un fruit
+        const i = Math.max(0, s.p.notes.findIndex((n) => n.partie === 'fleur' || n.partie === 'fruit')), a = s.ancres[i];
+        if (a) { place($('#repere'), ...proj(s.x - s.w / 2 + s.w * a[0] / 100, s.h - s.total * a[1] / 100, 0.05)); $('#repere').dataset.slug = s.slug; repereVu = true; }
+      }
+      if (!vu || MOBILE) return;
+      const el = s.etiquette;
+      const [ax, ay] = proj(s.x + s.w / 2, s.h, 0.05);
+      const lw = el.offsetWidth, lh = el.offsetHeight;
+      const lx = Math.min(W - lw - 36 - cote, ax + 16), ly = Math.max(66, Math.min(H - lh - $('#boite').offsetHeight - 28, ay, tient ? py - 8 - lh : Infinity));
+      place(el, lx, ly);
+      const i = s.poison.i;
+      // filet coudé : de l'ancre, horizontal jusqu'au couloir entre planche et étiquette, puis vertical.
+      // Pas de filet si l'ancre est sur la moitié gauche (côté opposé à l'étiquette).
+      if (s.ancres && i >= 0 && s.ancres[i] && s.ancres[i][0] >= 50 && !cueillies.includes(s.slug)) {
+        const [px, py] = s.ancres[i];
+        const [qx, qy] = proj(s.x - s.w / 2 + s.w * px / 100, s.h - s.total * py / 100, 0.05);
+        const gx = (ax + lx) / 2, by = Math.min(Math.max(qy, ly + 12), ly + lh - 12);
+        filet.setAttribute('points', `${qx},${qy} ${gx},${qy} ${gx},${by} ${lx},${by}`);
+        point.setAttribute('cx', qx); point.setAttribute('cy', qy);
+        filetVu = true;
+      }
+    });
+    petite.style.translate = `${Math.round(px)}px ${Math.round(py)}px`;
+    montre($('#repere'), repereVu);
+    filet.setAttribute('visibility', filetVu ? 'visible' : 'hidden');
+    point.setAttribute('visibility', filetVu ? 'visible' : 'hidden');
+  }
+
+  /* ---------- Cueillir en touchant la planche ---------- */
+  rectPlanche = (s) => {
+    if (!s.w) return null;
+    const [l, h] = proj(s.x - s.w / 2, s.h, 0.05), [r, b] = proj(s.x + s.w / 2, s.h - s.total, 0.05);
+    return { x: l, y: h, w: r - l, h: b - h };
+  };
+  // plante non cueillie dont un pixel opaque est sous le pointeur
+  // rayon de tolérance : 4 px à la souris, 12 px au doigt ; au doigt, la planche de la station courante compte en entier
+  function touche(mx, my, doigt) {
+    for (const s of stations) {
+      if (!s.alpha || cueillies.includes(s.slug)) continue;
+      const r = rectPlanche(s), u = (mx - r.x) / r.w, w = (my - r.y) / r.h;
+      if (u < 0 || u >= 1 || w < 0 || w >= 1) continue;
+      if (doigt && ST[courant]?.slug === s.slug) return s;
+      const { d, aw, ah } = s.alpha, cx = Math.floor(u * aw), cy = Math.floor(w * ah);
+      const R = Math.ceil((doigt ? 12 : 4) * ah / r.h);
+      for (let y = Math.max(0, cy - R); y <= Math.min(ah - 1, cy + R); y++)
+        for (let x = Math.max(0, cx - R); x <= Math.min(aw - 1, cx + R); x++)
+          if ((x - cx) ** 2 + (y - cy) ** 2 <= R * R && d[(y * aw + x) * 4 + 3] > 30) return s;
+    }
+    return null;
+  }
+  const horsScene = (e) => e.target.closest('a, button, .etiquette, .boite, nav, #liste, footer, .ruban') || document.body.classList.contains('hors');
+  document.addEventListener('click', (e) => {
+    if (horsScene(e)) return;
+    const s = touche(e.clientX, e.clientY, e.pointerType && e.pointerType !== 'mouse');
+    if (s) couper(s.slug, e);
+  });
+  const secateur = creerSecateur();
+  function survoler(s, e) {
+    survolee = s;
+    document.body.style.cursor = s ? 'none' : ''; // le survol décale les deux encres (défaut de calage) et fait frémir la plante
+    if (s) secateur.montrer(e.clientX, e.clientY); else secateur.cacher();
+  }
+  addEventListener('scroll', () => survolee && survoler(null), { passive: true });
+  // clac : le sécateur se ferme, puis la plante part dans la boîte
+  function couper(slug, e) {
+    const r = $('#repere').getBoundingClientRect(), clavier = e.detail === 0;   // au clavier, pas de souris : on coupe sur le repère
+    secateur.couper(clavier ? r.x + r.width / 2 : e.clientX, clavier ? r.y + r.height / 2 : e.clientY); survolee = null; document.body.style.cursor = ''; setTimeout(() => cueillir(slug), REDUIT ? 0 : 130);
+  }
+  $('#repere').addEventListener('click', (e) => couper($('#repere').dataset.slug, e));
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.target.id === 'repere') survoler(stations.find((q) => q.slug === e.target.dataset.slug), e);
+    else survoler(horsScene(e) ? null : touche(e.clientX, e.clientY, false), e);
+  });
+
+  /* ---------- Paliers de performance (mesure unique) ---------- */
+  // Mesure unique, 2 s après le chargement des planches (pas pendant le décodage), sur la médiane des durées d'image
+  let mesure = null; // ?t et ?station figent l'état : pas de palier
+  let tPrec = 0;
+  function palier(t) {
+    const dtm = t - tPrec; tPrec = t;
+    if (!mesure || mesure.fait || t < mesure.debut) return;
+    if (t < mesure.debut + 1000) { mesure.durees.push(dtm); return; }
+    mesure.fait = true;
+    const d = mesure.durees.sort((a, b) => a - b);
+    const ips = PARAMS.has('ips') ? +PARAMS.get('ips') : d.length ? 1000 / d[d.length >> 1] : 60; // ?ips=20 simule une machine lente
+    // machine lente (ou encore occupée à charger) : trame plus grosse, moitié moins d'herbe, mais jamais d'abandon de la 3D
+    if (ips < 45) { echelle = 3; herbe.count = Math.floor(NB_HERBE / 2); renderer.setPixelRatio(1); redimensionner(); }
+  }
+
+  /* ---------- Boucle ---------- */
+  let dernier = performance.now(), boucle = true;
+  function arreter() { boucle = false; renderer.dispose(); }
+  function image(t) {
+  if (parti) { relancer = () => requestAnimationFrame(image); return; }   // on quitte la balade : la 3D laisse toute la place au bouquet
+    if (!boucle) return;
+    requestAnimationFrame(image);
+    const dt = Math.min(0.1, (t - dernier) / 1000); dernier = t;
+    palier(t);
+    const s = progression();
+    const kProche = Math.round(s);
+    if (FIGE) camX = xDe(s);
+    else if (REDUIT) {
+      if (kProche !== stationAffichee && fondu === null) {   // === null : la station 0 (Départ) compte aussi
+        fondu = kProche; canvas.style.opacity = '0';
+        setTimeout(() => { stationAffichee = fondu; camX = xCam(fondu); fondu = null; canvas.style.opacity = '1'; }, 75);
+      } else if (fondu === null) camX = xCam(stationAffichee);
+    } else camX += (xDe(s) - camX) * 0.08;
+    camera.position.set(camX, cadre.cy, cadre.cz);
+    camera.updateMatrixWorld();
+    const sc = sDe(camX);
+    majRuban(kProche);
+    document.body.classList.toggle('hors', !FIGE && scrollY > ST[ST.length - 1].section.offsetTop + innerHeight * 0.5);
+
+    const temps = t / 1000, lissage = 1 - Math.exp(-dt / 0.05);
+    for (const st of stations) {
+      if (!st.uniforms) continue;
+      st.uniforms.uTemps.value = temps;
+      st.uniforms.uP.value.lerp(st.cibleP, lissage);
+      const amp = st.uniforms.uAmp;
+      if (!REDUIT) amp.value += ((st === survolee ? 0.04 : 0.015) * st.h0 - amp.value) * 0.08;
+      const d = st.uniforms.decalage.value;
+      d.x += ((st === survolee ? 3 : st.decalageCible) - d.x) * lissage; d.y = d.x;
+      if (Math.abs(d.x) < 0.01) d.set(0, 0);
+    }
+    placerHTML(sc);
+    renderer.setRenderTarget(rt);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(scenePost, camPost);
+    renderer.autoClear = false;
+    renderer.render(scenePlanches, camera);
+    renderer.autoClear = true;
+  }
+  await document.fonts.ready;
+  requestAnimationFrame(image);
+
+  // Les planches proches de la caméra d'abord, puis les autres
+  const tente = (s) => charger(s).catch((e) => { console.warn('Planche absente, station retirée :', s.slug, e.message); retirer(s); });
+  const premiers = stations.filter((s) => Math.abs(s.x - camX) < 12);
+  await Promise.all(premiers.map(tente));
+  await Promise.all(stations.filter((s) => !premiers.includes(s)).map(tente));
+  if (!FIGE) mesure = { debut: performance.now() + 2000, durees: [], fait: false };
+}
+</script>
+</body>
+</html>

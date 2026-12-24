@@ -1,0 +1,35 @@
+{
+ "slug": "gloriosa",
+ "ancres": [
+  [
+   65,
+   33
+  ],
+  [
+   91,
+   74
+  ],
+  [
+   46,
+   90
+  ],
+  [
+   20,
+   82
+  ],
+  [
+   45,
+   80
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.9,
+  "force": 1.2,
+  "seuil": 0.15,
+  "teinte": 0.15,
+  "pretraitement": "ombre de reliure gommée au bord gauche, balance des blancs, séparation partielle (0.6) des rouges/jaunes vers l'encre rose"
+ },
+ "remarques": "Racine/tubercule absents de la planche : les deux ancres « racine » sont posées en bas de la tige coupée."
+}

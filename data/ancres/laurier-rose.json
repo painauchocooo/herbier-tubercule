@@ -1,0 +1,32 @@
+{
+ "slug": "laurier-rose",
+ "ancres": [
+  [
+   15,
+   62
+  ],
+  [
+   66,
+   17
+  ],
+  [
+   28,
+   40
+  ],
+  [
+   35,
+   85
+  ],
+  [
+   82,
+   50
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 0.9,
+  "force": 1.2,
+  "pretraitement": "recadrage sur la planche, figures de détail (feuilles, fleur coupée) effacées, papier ramené au blanc"
+ }
+}

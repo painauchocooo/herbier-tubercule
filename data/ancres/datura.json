@@ -1,0 +1,32 @@
+{
+ "slug": "datura",
+ "ancres": [
+  [
+   58,
+   30
+  ],
+  [
+   78,
+   77
+  ],
+  [
+   25,
+   20
+  ],
+  [
+   73,
+   88
+  ],
+  [
+   60,
+   55
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.1,
+  "force": 1.0,
+  "pretraitement": "coupe de fleur (figure de détail) effacée"
+ }
+}

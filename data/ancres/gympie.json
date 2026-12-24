@@ -1,0 +1,35 @@
+{
+ "slug": "gympie",
+ "ancres": [
+  [
+   78,
+   18
+  ],
+  [
+   13,
+   43
+  ],
+  [
+   57,
+   40
+  ],
+  [
+   47,
+   8
+  ],
+  [
+   51,
+   58
+  ]
+ ],
+ "riso": {
+  "encre1": "#134FC2",
+  "encre2": "#F869B9",
+  "gamma": 1.4,
+  "force": 1.5,
+  "seuil": 0.12,
+  "teinte": 0.15,
+  "pretraitement": "planche d'herbier : recadrage (retire étiquettes, nuancier, tampon), code-barres masqué, niveaux de gris"
+ },
+ "remarques": "Aucune illustration ni herbier sur Commons : planche Naturalis (CC0) trouvée via GBIF. 1091 px de large seulement (1920 px de haut avant recadrage, résolution max servie). Rendu monochrome bleu ; fruits = petites grappes sur la tige."
+}

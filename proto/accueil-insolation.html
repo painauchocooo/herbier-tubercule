@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+const va = u => parent.TUB.va(u), QS = parent.TUB.qs;
+addEventListener("DOMContentLoaded", () => parent.TUB.pret(window));
+addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.button) return;
+  const h = a.getAttribute("href");
+  if (/^(https?|mailto):/.test(h)) { a.target = "_blank"; a.rel = "noopener"; return; }
+  e.preventDefault();
+  if (h[0] === "#") parent.TUB.ancre(h.slice(1)); else va(h);
+});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tubercule — L'Insolation</title>
+<link rel="stylesheet" href="vendor/polices.css">
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="pre.css">
+<style>
+  /* Transition depuis la Lisière (qui s'efface en bleu) : fondu entre documents */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; }
+
+  :root {
+    --blanc: #FFFFFF; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; --papier: #E7DBC8; --encre: #111;
+    --empoisonner: var(--rose); --soigner: var(--acide); --fabriquer: var(--cobalt); --celebrer: #FF8A3D;
+    --titre: var(--f-texte); --mono: var(--f-label);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--blanc); }
+  body { color: var(--cobalt); font: 400 16px/1.45 var(--titre); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .evitement { position: fixed; left: 16px; top: -60px; z-index: 50; background: var(--blanc); color: var(--cobalt); font: 500 14px var(--mono); padding: 8px 12px; border: 2px solid var(--cobalt); }
+  .evitement:focus { top: 56px; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+
+  /* Navigation : posée à même le papier, sans bandeau. Cobalt sur le blanc, blanche dès que le papier a bleui (body.nuit) ;
+     un double cobalt (.loupe-nav) n'apparaît que dans le cercle blanc de la loupe. Fond blanc seulement une fois l'index rangé. */
+  nav.site { background: none; transition: color .4s; }
+  body.nuit nav.site { color: var(--blanc); text-shadow: 0 0 2px var(--cobalt), 0 0 3px var(--cobalt), 0 0 4px var(--cobalt); }   /* le grain du papier s'efface derrière les mots */
+  body.range nav.site { background: var(--blanc); }
+  body.range.herbe nav.site:not(.loupe-nav) { background: none; color: var(--blanc); text-shadow: 0 0 2px var(--cobalt), 0 0 3px var(--cobalt); transition: none; }   /* l'écran est plein d'herbe */
+  nav.site.loupe-nav, body.nuit nav.site.loupe-nav { display: none; z-index: 51; color: var(--cobalt); text-shadow: none; background: none; pointer-events: none; clip-path: circle(0); }
+  .suite { position: relative; z-index: 6; background: var(--cobalt); color: var(--blanc); padding: 20px 24px 32px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: baseline; font: 400 15px var(--mono); }
+  .suite p { width: 100%; font: 400 34px/1.05 var(--f-titre); }
+  .suite a { color: inherit; }
+  .court { display: none; }
+
+  canvas#plaque { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; background: var(--cobalt); }   /* bleu tout de suite, avant même le premier dessin */
+  .loupe-souris, .loupe-souris * { cursor: none; }
+  .loupe-souris a, .loupe-souris button, .loupe-souris nav * { cursor: pointer; }
+
+  /* Accueil, bouquet et message forment un ensemble centré : pas de logo (TUBERCULE est déjà dans la navigation), le message à droite du bouquet, les deux gestes de
+     navigation (loupe, défilement) en bas à gauche, la suite (refaire la promenade) en bas à droite.
+     Cobalt sur le papier blanc, blanc une fois le papier exposé. Mêmes coordonnées que le canvas. */
+  .accueil { position: fixed; inset: 0; z-index: 2; pointer-events: none; color: var(--cobalt); }
+  body.expose .accueil:not(.calque) { color: var(--blanc); }
+  /* le message se pose à droite du bouquet, centré en hauteur ; le script place l'ensemble bouquet + message au centre (--mx) */
+  .accueil .message { position: absolute; left: var(--mx, 62vw); top: 50%; transform: translateY(-50%); width: max-content; max-width: 30vw; }
+  .accueil .tete { font: 400 clamp(30px, 3vw, 54px)/1 var(--f-titre); }
+  .accueil .tete .lie { white-space: nowrap; }
+  .accueil .cueillette { font: 400 13px var(--mono); margin-top: 18px; letter-spacing: .04em; }
+  .accueil .aides { position: absolute; left: 40px; bottom: 26px; font: 500 14px/1.7 var(--mono); letter-spacing: .03em; }
+  .accueil .aides span::before, .accueil .defiler::before { display: inline-block; width: 1.6em; }
+  .accueil .consigne span::before { content: "○"; }
+  .accueil .defiler::before { content: "↓"; }
+  .accueil .tactile { display: none; }
+  @media (pointer: coarse) { .accueil .souris { display: none; } .accueil .tactile { display: inline; } }
+  .accueil .promenade { position: absolute; right: 40px; bottom: 22px; pointer-events: auto; padding: 12px 18px;
+    font: 500 14px var(--mono); letter-spacing: .03em; text-decoration: none; transition: background .2s; }
+  /* fond plein, couleur du papier (blanc avant l'exposition, cobalt après) : ne se confond pas avec le bouquet */
+  .accueil .promenade { background: var(--cobalt); color: var(--blanc); }
+  body.expose .accueil:not(.calque) .promenade { background: var(--blanc); color: var(--cobalt); }
+  .accueil .promenade:hover, .accueil .promenade:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
+  .accueil.calque { display: none; }
+
+  /* Le passage de la cueillette au pré : l'herbe en pixels monte devant l'index, remplit l'écran,
+     puis elle redescend aussitôt jusqu'au sol du pré. Piloté par le défilement (passage() dans le script). */
+  #rideau { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 48; pointer-events: none; image-rendering: pixelated; visibility: hidden; }
+  .vers-pre { margin-left: auto; align-self: center; padding: 12px 18px; border: 0; background: var(--cobalt); color: var(--blanc); font: 500 14px var(--mono); letter-spacing: .03em; cursor: pointer; }
+  .vers-pre:hover, .vers-pre:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
+  body:not(.range) .vers-pre { visibility: hidden; }
+
+  /* L'index : les plantes viennent s'y ranger. Image au-dessus, légende dessous : jamais de texte sur une silhouette. */
+  .piste { position: relative; z-index: 1; }
+  .salle { position: sticky; top: 0; min-height: 100vh; padding: 76px 24px 24px; pointer-events: none; }
+  .salle.active { pointer-events: auto; }
+  .salle header { opacity: var(--idx, 0); display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; margin-bottom: 22px; }
+  .salle h2 { font: 400 52px/1 var(--f-titre); }
+  .salle header p { font: 400 13px var(--mono); }
+  ol.grille { list-style: none; display: grid; grid-template-columns: repeat(var(--cd, 5), minmax(0, 230px)); justify-content: center; gap: 28px 32px; }
+  ol.grille[data-n="1"], ol.grille[data-n="2"] { grid-template-columns: repeat(var(--cd), minmax(0, 340px)); }
+  ol.grille a { display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
+  .cadre { position: relative; display: block; height: min(27vh, 250px); }
+  .cadre .repere { position: absolute; margin: -15px 0 0 -15px; opacity: var(--idx, 0); }
+  ol.grille:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"], [data-n="5"]) .cadre { height: min(56vh, 520px); }
+  .cadre img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 0 100%; }   /* calée à gauche, comme la légende */
+  body:not(.range) ol.grille img { visibility: hidden; }   /* le canvas les dessine pendant le vol */
+  .legende { font: 400 12px/1.35 var(--mono); opacity: var(--idx, 0); }
+  .legende .nom { font-weight: 500; }
+  ol.grille a:hover .nom, ol.grille a:focus-visible .nom { text-decoration: underline; }
+
+  /* Repères posés sur le bouquet : un par plante, il ouvre sa fiche (souris, doigt, clavier) */
+  .pose { position: fixed; left: 0; top: 0; z-index: 3; margin: -15px 0 0 -15px; }
+  .pose:focus-visible { outline: 2px solid var(--acide); }
+
+  /* Étiquette de la loupe */
+  .etiquette { position: fixed; left: 0; top: 0; z-index: 5; width: 280px; background: var(--blanc); color: var(--cobalt); padding: 14px 16px; pointer-events: none; }
+  .etiquette[hidden] { display: none; }
+  .etiquette .num { font: 400 12px var(--mono); color: var(--cobalt); letter-spacing: .03em; }
+  .etiquette h3 { font: 400 25px/1.05 var(--f-titre); margin: 8px 0 8px; }
+  .etiquette p { font-size: 15px; line-height: 1.38; }
+  .pastille { display: flex; align-items: center; gap: 6px; font: 400 12px var(--mono); margin-top: 8px; }
+  .pastille::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--u); box-shadow: 0 0 0 1px var(--cobalt); }
+
+  footer { position: relative; z-index: 6; background: var(--blanc); }
+  .avertissement { background: var(--rose); color: var(--encre); font: 400 clamp(22px, 2.6vw, 36px)/1.15 var(--f-titre); padding: 22px 24px; }
+  .pied { font: 400 13px var(--mono); padding: 16px 24px 28px; display: flex; gap: 24px; }
+
+  /* Repli sans canvas : bouquet en <img> sur fond blanc */
+
+  @media (max-width: 699px) {
+    nav { gap: 8px; padding: 12px 16px; font-size: 12px; white-space: nowrap; }
+    .long { display: none; } .court { display: inline; }
+    /* mobile : message et gestes en haut, « Refaire la promenade » en bas, fixes ; le bouquet entre les deux.
+       Le papier bleu remonte d'abord derrière le texte pour montrer le bas du bouquet (LEVE dans le script). */
+    .accueil { padding: 0; }
+    /* bandeau du texte, fixe : le script y repeint le papier nu, le bouquet passe dessous en remontant */
+    .accueil .haut { padding: 112px 24px 22px; }
+    .accueil .message { position: static; transform: none; width: auto; max-width: none; margin-top: 8px; text-align: left; }
+    .accueil .tete { font-size: min(31px, 8.4vw); }   /* rétrécit plutôt que de couper « Rien dans ce bouquet » */
+    .accueil .cueillette { margin-top: 14px; font-size: min(12px, 3.15vw); white-space: nowrap; }
+    .accueil .aides { position: static; margin-top: 32px; font-size: min(12px, 3.15vw); line-height: 1.9; white-space: nowrap; }
+    .accueil .promenade { right: auto; bottom: 20px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; }
+    /* index : centré dans l'écran (titre et planches), planches grandes, dernière rangée centrée */
+    .salle { display: flex; flex-direction: column; justify-content: center; padding: 64px 14px 18px; }
+    .salle header { flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px; gap: 6px; }
+    .salle h2 { font-size: 36px; }
+    ol.grille, ol.grille[data-n="1"], ol.grille[data-n="2"] { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 10px; }
+    ol.grille > li { flex: 0 0 calc((100% - (var(--cm, 3) - 1) * 10px) / var(--cm, 3)); }
+    .cadre, ol.grille:is([data-n="1"], [data-n="2"], [data-n="3"], [data-n="4"], [data-n="5"]) .cadre { height: 18vh; }
+    ol.grille:is([data-n="8"], [data-n="9"], [data-n="10"]) .cadre { height: 13vh; }
+    ol.grille:is([data-n="1"]) .cadre { height: 52vh; }
+    ol.grille:is([data-n="2"], [data-n="3"], [data-n="4"]) .cadre { height: 28vh; }
+    ol.grille .cadre img { object-position: 50% 100%; }
+    ol.grille .legende { text-align: center; }
+    .legende { font-size: 11px; }
+    .legende .n { display: block; }
+    .vers-pre { margin: 6px 0 0; align-self: auto; }
+    /* encadré compact, posé contre la loupe et qui la suit au défilement */
+    .etiquette { width: 210px; padding: 8px 10px; }
+    .etiquette .num { font-size: 11px; }
+    .etiquette h3 { font-size: 15px; margin: 3px 0 2px; }
+    .etiquette p { font-size: 13px; line-height: 1.3; }
+    .etiquette .pastille { margin-top: 4px; font-size: 11px; }
+    .avertissement, .pied { padding-left: 16px; padding-right: 16px; }
+  }
+  /* Mobile : barre de défilement à droite, pour défaire le bouquet sans réveiller la loupe */
+  .defile { display: none; }
+  @media (max-width: 699px) {
+    .defile { display: block; position: fixed; right: 0; top: 76px; bottom: 92px; width: 40px; z-index: 4; touch-action: none; color: var(--cobalt); transition: opacity .3s; }
+    body.expose .defile { color: var(--blanc); }
+    .defile::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 2px; background: currentColor; opacity: .35; }
+    .defile span { position: absolute; left: 15px; top: 0; width: 10px; height: 56px; border-radius: 5px; background: currentColor; }
+    .defile.cache { opacity: 0; pointer-events: none; }
+  }
+  @media (max-width: 379px) { nav { font-size: 11px; gap: 6px; } }
+</style>
+</head>
+<body class="expose nuit">
+<a class="evitement" href="#liste">Aller à la liste des plantes</a>
+<nav class="site flottante" aria-label="Navigation principale">
+  <a class="marque" href="accueil-lisiere.html">TUBERCULE</a>
+  <a href="collection.html"><span class="long">La </span>Collection</a>
+  <a href="cabinet-regards.html"><span class="long">Le </span>Cabinet</a>
+  <a href="carte.html"><span class="long">Les </span>Territoires</a>
+  <a href="recits.html"><span class="long">Les </span>Récits</a>
+</nav>
+
+<canvas id="plaque" aria-hidden="true"></canvas>
+
+<header class="accueil">
+  <h1 class="sr">Tubercule, l'Insolation</h1>
+  <div class="haut">
+  <div class="message">
+    <p class="tete" data-a-valider><span class="lie">Rien dans ce bouquet</span> <span class="lie">ne se mange.</span></p>
+    <p class="cueillette" id="cueillette"></p>
+  </div>
+  <div class="aides">
+    <p class="consigne"><span class="souris">Passez la loupe sur une plante</span><span class="tactile">Touchez une plante</span></p>
+    <p class="defiler">Faites défiler pour défaire le bouquet</p>
+  </div>
+  </div>
+  <a class="promenade" href="accueil-lisiere.html">↺ Refaire la promenade</a>
+  <p class="sr" id="decrit"></p>
+</header>
+
+<div id="poses"></div>
+<div class="defile" aria-hidden="true"><span></span></div>
+
+<main class="piste">
+  <section class="salle" aria-labelledby="titre-index">
+    <header>
+      <h2 id="titre-index">Votre cueillette</h2>
+      <p id="compte-index"></p>
+      <button type="button" class="vers-pre" id="vers-pre">Les autres plantes du Cabinet ↓</button>
+    </header>
+    <ol class="grille" id="liste" tabindex="-1"></ol>
+  </section>
+  <div class="espace" style="height:270vh"></div>
+</main>
+
+<canvas id="rideau" aria-hidden="true"></canvas>
+<div class="prairie">
+<section class="autres" aria-labelledby="titre-autres">
+  <h2 id="titre-autres">Les autres plantes du Cabinet</h2>
+  <button type="button" class="arrosoir" id="arrosoir" aria-pressed="false"><svg viewBox="0 0 124 92" aria-hidden="true"><path d="M58,32 C60,6 92,6 94,32" class="anse"/><path d="M97,38 C126,32 124,76 104,72" class="anse"/><path d="M52,70 L24,30 L31,24 L55,50 Z"/><path d="M52,32 L98,32 L105,82 L46,82 Z"/><path class="bande" d="M50.7,44 L99.7,44 L101.5,57 L49.2,57 Z"/><path d="M10,33 L32,13 L36,19 L17,38 Z"/></svg><span>Arroser</span></button>
+  <ol class="petite" id="autres-liste"></ol>
+  <canvas id="herbe" aria-hidden="true"></canvas>
+</section>
+</div>
+
+<nav class="suite" aria-label="La suite">
+  <p>La suite</p>
+  <a href="cabinet-regards.html#index">Étudier au Cabinet · les 16 planches →</a>
+  <a href="carte.html">Situer sur la carte →</a>
+  <a href="recits.html">Lire les récits →</a>
+</nav>
+
+<div class="etiquette" id="etiquette" hidden></div>
+<div class="arrosoir en-main" id="en-main" aria-hidden="true"><svg viewBox="0 0 124 92" aria-hidden="true"><path d="M58,32 C60,6 92,6 94,32" class="anse"/><path d="M97,38 C126,32 124,76 104,72" class="anse"/><path d="M52,70 L24,30 L31,24 L55,50 Z"/><path d="M52,32 L98,32 L105,82 L46,82 Z"/><path class="bande" d="M50.7,44 L99.7,44 L101.5,57 L49.2,57 Z"/><path d="M10,33 L32,13 L36,19 L17,38 Z"/></svg></div>
+
+<footer>
+  <p class="avertissement">Ne rien cueillir. Ne rien goûter. En cas d'ingestion, appelez le 15 ou un centre antipoison.</p>
+  <p class="pied"><a href="sources.html">Sources et crédits</a></p>
+</footer>
+
+<script src="mot.js"></script>
+<script src="pre.js"></script>
+<script src="accueil-insolation.js"></script>
+</body>
+</html>
