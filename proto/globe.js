@@ -96,7 +96,7 @@ async function planter() {
   }
 
   // ---- orientation : lacet et tangage, avec de l'élan ; cible = plante choisie
-  let lacet = -70 * rad, tangage = 16 * rad, vl = 0, vt = 0, but = { l: 14 * rad, t: 30 * rad }, zoom = .82, butZoom = 1, W = 0, H = 0, dec = 0, butDec = 0, prise = null, vu = null, choisi = null, clavier = null, dernierGeste = performance.now() + 2500, sx = 0, sy = 0;
+  let lacet = -70 * rad, tangage = 16 * rad, vl = 0, vt = 0, but = { l: 14 * rad, t: 30 * rad }, zoom = .82, butZoom = 1, W = 0, H = 0, dec = 0, butDec = 0, decY = 0, butDecY = 0, prise = null, vu = null, choisi = null, clavier = null, dernierGeste = performance.now() + 2500, sx = 0, sy = 0;
   const court = a => Math.atan2(Math.sin(a), Math.cos(a));
   function tourner(n) { but = { l: Math.atan2(n.x, n.z), t: clamp(Math.asin(n.y) - 4 * rad, -.75, .95) }; vl = vt = 0; }
   function taille() { const r = zone.getBoundingClientRect(); W = r.width; H = r.height; moteur.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); moteur.setSize(W, H, false); mer.material.uniforms.uP.value = Math.max(1, Math.round(1.6 * moteur.getPixelRatio())); }
@@ -105,14 +105,14 @@ async function planter() {
   const inv = new THREE.Matrix4(), v = new THREE.Vector3(), base = new THREE.Vector3(), haut = new THREE.Vector3(), Zc = new THREE.Vector3(), droite = new THREE.Vector3(), R3 = new THREE.Matrix4();
   const ecran = q => { v.copy(q).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   // la plante sous le pointeur, de l'avant vers l'arrière
-  function sous(x, y) {
+  function sous(x, y, tol = 15) {
     let m = null, mz = -9;
     for (const p of P) {
       if (!p.pret || p.k < .4 || !p.A) continue; const [ax, ay] = p.A, [bx, by] = p.B, L = Math.hypot(bx - ax, by - ay); if (L < 4) continue;
       if (p.d.cabinet) {
         const ux = (bx - ax) / L, uy = (by - ay) / L, e = ((x - ax) * ux + (y - ay) * uy) / L, f = ((x - ax) * -uy + (y - ay) * ux) / (L * p.ar) + .5; if (e < 0 || e > 1 || f < 0 || f > 1) continue;
         if (p.face < -.05) continue; const { d, aw, ah } = p.alpha; if (d[(Math.min(ah - 1, (1 - e) * ah | 0) * aw + Math.min(aw - 1, f * aw | 0)) * 4 + 3] < 40) continue;
-      } else if (p.face < 0 || Math.hypot(x - bx, y - by) > 15) continue;
+      } else if (p.face < 0 || Math.hypot(x - bx, y - by) > tol) continue;
       const z = p.z + (p.d.cabinet ? 0 : .12); if (z > mz) { mz = z; m = p; }
     }
     return m;
@@ -128,9 +128,9 @@ async function planter() {
     else { lacet += vl * dt; tangage += vt * dt; const f = Math.exp(-dt * 2.4); vl *= f; vt *= f; if (!choisi && !vu && !clavier && t - dernierGeste > 2200) vl += (-.11 - vl) * Math.min(1, dt * 1.2); }
     tangage = clamp(tangage, -1.05, 1.15);
     const wx = (lacet - l0) / dt, wy = (tangage - t0) / dt, k = 1 - Math.exp(-dt * 7); vent.value.x += (clamp(wx * .32, -1, 1) - vent.value.x) * k; vent.value.y += (clamp(wy * .32, -1, 1) - vent.value.y) * k;   // l'élan
-    zoom += (butZoom - zoom) * (1 - Math.exp(-dt * 5)); dec += (butDec - dec) * (1 - Math.exp(-dt * 5));
+    zoom += (butZoom - zoom) * (1 - Math.exp(-dt * 5)); dec += (butDec - dec) * (1 - Math.exp(-dt * 5)); decY += (butDecY - decY) * (1 - Math.exp(-dt * 5));
 
-    const rayon = Math.min(H * .315, W * .31) * zoom; camera.fov = 2 * Math.atan(H / 2 / rayon / Math.sqrt(D * D - 1)) / rad; camera.aspect = W / H; camera.setViewOffset(W, H, dec, -H * .012 / Math.max(1, zoom * .8), W, H); camera.updateProjectionMatrix();
+    const rayon = Math.min(H * .315, W * .31) * zoom; camera.fov = 2 * Math.atan(H / 2 / rayon / Math.sqrt(D * D - 1)) / rad; camera.aspect = W / H; camera.setViewOffset(W, H, dec, -H * .012 / Math.max(1, zoom * .8) + decY, W, H); camera.updateProjectionMatrix();
     monde.rotation.set(tangage, -lacet, 0, "XYZ"); monde.updateMatrixWorld();
     for (const p of P) {
       if (!p.pret) continue;
@@ -158,12 +158,12 @@ async function planter() {
     if (!doigts.has(e.pointerId)) { if (e.pointerType === "mouse") viser(sous(x, y)); return; }
     doigts.set(e.pointerId, [x, y]);
     if (doigts.size === 2) { const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ecart) butZoom = clamp(butZoom * d / ecart, .8, 2.6); ecart = d; return; }
-    if (!prise) return; if (Math.hypot(x - prise.x0, y - prise.y0) > 5) prise.bouge = true; if (!prise.bouge) return;
+    if (!prise) return; if (Math.hypot(x - prise.x0, y - prise.y0) > (e.pointerType === "mouse" ? 5 : 9)) prise.bouge = true; if (!prise.bouge) return;
     but = null; const n = performance.now(), dt = Math.max(8, n - prise.t) / 1000, k = 1 / (Math.min(H * .315, W * .31) * zoom), a = -(x - prise.x) * k, b = (y - prise.y) * k; lacet += a; tangage += b; vl += (clamp(a / dt, -7, 7) - vl) * .5; vt += (clamp(b / dt, -5, 5) - vt) * .5; prise.x = x; prise.y = y; prise.t = n; dernierGeste = n;
   });
   const lever = e => {
     doigts.delete(e.pointerId); ecart = 0; if (!prise || doigts.size) return; const p = prise; prise = null; cv.classList.remove("prise"); dernierGeste = performance.now(); if (performance.now() - p.t > 90) vl = vt = 0;
-    if (p.bouge || e.type === "pointercancel") return; const q = sous(p.x0, p.y0); if (q) ouvrir(q.d); else if (choisi) document.querySelector("aside .fermer").click();
+    if (p.bouge || e.type === "pointercancel") return; const doigt = e.pointerType !== "mouse", q = sous(p.x0, p.y0, doigt ? 26 : 15) || (doigt && [[11, 0], [-11, 0], [0, -11], [0, 11]].map(([a, b]) => sous(p.x0 + a, p.y0 + b)).find(Boolean)); if (q) ouvrir(q.d); else if (choisi) document.querySelector("aside .fermer").click();
   };
   cv.addEventListener("pointerup", lever); cv.addEventListener("pointercancel", lever); cv.addEventListener("pointerleave", () => viser(null));
   zone.addEventListener("wheel", e => { if (e.ctrlKey || innerWidth < 700) return; e.preventDefault(); butZoom = clamp(butZoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .03 : .0011)), .8, 2.6); dernierGeste = performance.now(); }, { passive: false });
@@ -171,8 +171,10 @@ async function planter() {
 
   // ---- ce que la page demande
   window.planete = {
-    viser(d) { choisi = P.find(p => p.d === d); tourner(choisi.n); butZoom = Math.max(butZoom, d.cabinet ? 1.45 : 1.6); butDec = innerWidth >= 700 ? 205 : 0; },
-    lacher() { choisi = null; butDec = 0; butZoom = 1; dernierGeste = performance.now(); },
+    viser(d) { choisi = P.find(p => p.d === d); tourner(choisi.n); butZoom = Math.max(butZoom, d.cabinet ? 1.45 : 1.6); butDec = innerWidth >= 700 ? 205 : 0; butDecY = 0;
+      if (innerHeight < 500) butDec = 150;                       // téléphone couché : fiche à droite
+      else if (innerWidth < 700) { butZoom = 1.1; butDecY = H / 2 - (innerHeight * .42 - zone.getBoundingClientRect().top) / 2; } },   // debout : la planète remonte au-dessus de la fiche
+    lacher() { choisi = null; butDec = butDecY = 0; butZoom = 1; dernierGeste = performance.now(); },
     filtrer(m) {                                                 // les plantes d'ailleurs rentrent sous terre ; la planète montre celles qui restent
       const l = P.filter(p => { const oui = !m || p.d.milieu === m; p.but = oui ? 1 : 0; p.b.tabIndex = oui ? 0 : -1; return oui; });
       if (m && !choisi) {                                        // le côté où il y en a le plus, celles du Cabinet comptant triple

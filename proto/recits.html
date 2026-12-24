@@ -16,11 +16,11 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — Les Récits</title>
-<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
-<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
-<link rel="stylesheet" href="commun.css?v=1bb7686e">
+<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
+<link rel="stylesheet" href="vendor/polices.css?v=2308600f">
+<link rel="stylesheet" href="commun.css?v=2308600f">
 <style>
   @view-transition { navigation: auto; }
   :root {
@@ -84,7 +84,10 @@ addEventListener("click", e => {
     .filtres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .filtres button { flex: none; }
     .page { width: 100%; min-height: 0; padding-bottom: 46vh; justify-content: flex-start; gap: 1rem; }
     .planche { height: 48vh; right: 50%; translate: 50% 0; bottom: -2vh; } .on .planche { transform: scale(1.05); }
+    .filtres { padding-top: .2rem; padding-bottom: .2rem; gap: .2rem; overscroll-behavior-x: contain; }
   }
+  @media (max-height: 499px) { header { padding-top: 1.2rem; gap: .4rem; } .titre-page { font-size: 2.8rem; } .filtres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: .2rem; padding-bottom: .2rem; } .filtres button { flex: none; } .page { min-height: 0; padding: 22px var(--bord); gap: .9rem; } .page h2 { font-size: 38px; } .page p { font-size: 18px; } }
+  @media (pointer: coarse) { .mur { row-gap: .55rem; } .recit button { position: relative; } .recit button::after { content: ""; position: absolute; inset: -8px -4px; } .suites a { padding: .8rem 0; } }
 </style>
 </head>
 <body>
@@ -103,7 +106,7 @@ addEventListener("click", e => {
 <main><ul class="mur" id="recits"></ul></main>
 <div class="apercu" aria-hidden="true"><img alt=""></div>
 
-<script src="donnees.js?v=1bb7686e"></script>
+<script src="donnees.js?v=2308600f"></script>
 <script>
 // Les récits sont les notes d'usage de data/cabinet.json (via donnees.js) : rien n'est écrit à la main ici.
 const USAGES = { empoisonner: "Empoisonner", soigner: "Soigner", fabriquer: "Fabriquer", celebrer: "Célébrer", parfumer: "Parfumer", nourrir: "Nourrir" };
@@ -230,6 +233,6 @@ for (const u of [null, ...presents]) {
 function trier(c) { const tu = !!actif && c.r.usage !== actif; c.li.classList.toggle("tu", tu); c.b.tabIndex = tu ? -1 : 0; }
 poserFiltres(); garder(); ajouter(); allonger();
 </script>
-<script src="menu.js?v=1bb7686e"></script>
+<script src="menu.js?v=2308600f"></script>
 </body>
 </html>

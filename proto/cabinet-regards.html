@@ -16,11 +16,11 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — Le Cabinet, regards</title>
-<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
-<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
-<link rel="stylesheet" href="commun.css?v=1bb7686e">
+<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
+<link rel="stylesheet" href="vendor/polices.css?v=2308600f">
+<link rel="stylesheet" href="commun.css?v=2308600f">
 <style>
   @view-transition { navigation: auto; }   /* l'Insolation et la Lisière en ont une : sans elle, la navigation lève une erreur */
   :root {
@@ -114,7 +114,7 @@ addEventListener("click", e => {
   .mode button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
   /* La loupe : un cercle qui suit la souris quand la caméra est posée */
-  .vue { -webkit-touch-callout: none; user-select: none; }
+  .vue { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .loupe { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); pointer-events: none; z-index: 6; opacity: 0; transition: opacity .15s; }
   .loupe.on, .loupe-note.on, .legende.on { opacity: 1; }
   .loupe canvas { position: relative; width: 100%; height: 100%; display: block; }
@@ -133,12 +133,32 @@ addEventListener("click", e => {
   .mode button:disabled { opacity: .35; cursor: default; }
   .loupe-note h4 { font: 400 1.25rem/1 var(--f-titre); margin-bottom: .35rem; }
 
-  @media (max-width: 820px) {
+  .plus { display: none; }
+  @media (max-width: 820px) and (min-height: 500px) {
     .scene { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-    .cartel { order: -1; margin: 0; border: 0; box-shadow: 0 3px 0 var(--cobalt); padding: 5.4rem 1.2rem .8rem; gap: .3rem; }
+    .cartel { order: -1; margin: 0; border: 0; box-shadow: 0 3px 0 var(--cobalt); padding: 64px 1.2rem 0; gap: .3rem; position: relative; max-height: 100vh; } .cartel > div:first-child { padding-right: 56px; }
     .cartel h2 { font-size: 2rem; } .fiche, .chapeau, .usages, .sommaire, .depli, .ou, .mode, svg.trait, .loupe-note { display: none; } .cartel h2 { margin: .2rem 0 .3rem; }
     .note { left: 1.2rem !important; right: 1.2rem; top: auto !important; bottom: 1.2rem; width: auto; }
-    .astuce { display: block; }
+    .astuce { display: block; font-size: 13px; }
+    .voisins { font-size: .92rem; padding-top: 0; } .voisins a { padding: .75rem 0; }
+    /* la fiche complète (famille, toxine, sommaire, planche d'origine) se déplie sous le nom */
+    .plus { all: unset; box-sizing: border-box; cursor: pointer; display: block; position: absolute; right: 1.2rem; top: 72px; width: 46px; height: 46px; background: var(--cobalt); }
+    .plus::before, .plus::after { content: ""; position: absolute; left: 13px; top: 22px; width: 20px; height: 2px; background: #fff; transition: transform .25s; } .plus::after { transform: rotate(90deg); }
+    .cartel.deplie .plus::after { transform: none; } .plus:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+    .cartel.deplie { overflow-y: auto; overscroll-behavior: contain; gap: .9rem; } .cartel.deplie > * { flex: none; } .cartel.deplie .astuce { display: none; }
+    .cartel.deplie :is(.ou, .sommaire, .depli) { display: block; } .cartel.deplie .fiche { display: grid; font-size: 1rem; } .cartel.deplie .ou { font-size: 1rem; }
+    .cartel.deplie .sommaire { margin-top: 0; overflow: visible; } .cartel.deplie .sommaire button { font-size: 1rem; padding: .55rem 0; } .cartel.deplie .depli summary { padding: .6rem 0; font-size: 1rem; }
+    .cartel.deplie .voisins { position: sticky; bottom: 0; background: #fff; }
+    .point { top: calc(50% - 64px); }   /* la caméra laisse la place de la note, en bas (reserve() dans le script) */
+  }
+  /* Téléphone couché : la planche à gauche, la fiche entière dans une colonne qui défile à droite */
+  @media (max-height: 499px) {
+    .scene { grid-template-columns: minmax(0, 1fr) minmax(240px, 36vw); } .vue { margin-top: 54px; }
+    .cartel { margin: 60px 0 0; padding: 0 14px 14px 10px; overflow-y: auto; overscroll-behavior: contain; gap: .7rem; } .cartel > * { flex: none; }
+    .cartel > div:first-child { order: -2; } .voisins { order: -1; padding-top: 0; } .voisins a { padding: .7rem 0; } .cartel h2 { font-size: 1.7rem; margin: .2rem 0; }
+    .sommaire { margin-top: 0; overflow: visible; } .sommaire button { padding: .5rem 0; font-size: .92rem; } .depli summary { padding: .5rem 0; } .astuce { display: block; font-size: 13px; }
+    .mode, svg.trait, .loupe-note { display: none; } .point { left: calc(50% + 100px); }
+    .note { left: 14px !important; top: auto !important; bottom: 12px; } .note, .note.ensemble { width: 186px; } .note h3 { font-size: 1.3rem; } .note.nu, .note.bloc { padding: .6rem .7rem; } .note p { font-size: .88rem; }
   }
 </style>
 </head>
@@ -153,7 +173,7 @@ addEventListener("click", e => {
 <h1 class="sr">Le Cabinet</h1>
 <main id="cabinet"></main>
 
-<script src="donnees.js?v=1bb7686e"></script>
+<script src="donnees.js?v=2308600f"></script>
 <script>
 const USAGES = { empoisonner: "Empoisonner", soigner: "Soigner", fabriquer: "Fabriquer", celebrer: "Célébrer", parfumer: "Parfumer", nourrir: "Nourrir" };
 const PAR_REGARD = 100;   // vh de scroll par regard
@@ -163,6 +183,8 @@ const CALME = Q.has("calme");   // les animations jouent même si Windows a coup
 // Windows sans animations : le navigateur défile par à-coups, la caméra lisse elle-même
 const SACCADE = !CALME && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let rafLisse = 0;
+const PETIT = matchMedia("(max-width: 820px), (max-height: 499px)"), COUCHE = matchMedia("(max-height: 499px)");
+const reserve = () => COUCHE.matches ? [200, 0] : PETIT.matches ? [0, 128] : [0, 0];   // place gardée pour la note : à gauche (couché), en bas (debout)
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 // test : ?r=2 force la première plante sur son 3e regard (pour les captures)
 // test : ?p=<slug> n'affiche que cette plante ; ?loupe=x,y pose la loupe (en % de la vue) [&doigt=1] ; ?mode=poison|origine
@@ -185,7 +207,7 @@ const plantes = LISTE.map((p, i) => {
   const sec = el("section", "plante"); sec.id = p.slug; sec.style.height = `${R.length * PAR_REGARD}vh`;
   const scene = el("div", "scene"), vue = el("div", "vue");
   const source = "../images/cabinet/" + p.slug + ".jpg";
-  const calques = Object.fromEntries([...new Set([...R.map(r => r.img), source])].map(src => {
+  const calques = Object.fromEntries([...new Set([...R.map(r => r.img), ...(PETIT.matches ? [] : [source])])].map(src => {
     const c = el("div", "calque"), img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.src = src; img.alt = src === p.image ? `${p.nom} (${p.latin}), planche passée en riso` : ""; c.append(img); vue.append(c);
     img.addEventListener("load", () => { maj(); const P = plantes.find(q => q.p === p); if (P?.souris) dessinerLoupe(P); });
     return [src, { c, img }];
@@ -199,6 +221,7 @@ const plantes = LISTE.map((p, i) => {
   vue.append(svg, point, mode, note);
   const usages = [...new Set(p.notes.map(n => n.usage).filter(Boolean))];
   const cartel = el("aside", "cartel", `<div><p class="num">N° ${String(i + 1).padStart(4, "0")} · ${i + 1}/${LISTE.length}</p><h2>${p.nom}</h2><p class="latin">${p.latin}</p></div>
+    <button type="button" class="plus" aria-expanded="false" aria-label="Fiche : ${p.nom}"></button>
     <dl class="fiche"><dt>Famille</dt><dd>${p.famille}</dd><dt>Origine</dt><dd>${p.origine}</dd><dt>Toxine</dt><dd>${p.toxine}</dd></dl>
     <p class="chapeau">${p.chapeau}</p>
     ${p.poison ? `<p class="ou"><b>Où est le poison</b>${p.poison.resume}</p>` : ""}
@@ -215,6 +238,9 @@ const plantes = LISTE.map((p, i) => {
     const top = sec.offsetTop + (+b.dataset.k / (R.length - 1)) * (sec.offsetHeight - innerHeight);
     scrollTo({ top, behavior: CALME ? "auto" : "smooth" });
   });
+  const plus = cartel.querySelector(".plus"), deplier = on => { cartel.classList.toggle("deplie", on); plus.setAttribute("aria-expanded", String(on)); cartel.scrollTop = 0; const P = plantes.find(q => q.p === p); P.pose = undefined; maj(); };
+  plus.onclick = () => deplier(!cartel.classList.contains("deplie"));
+  cartel.addEventListener("click", e => { if (cartel.classList.contains("deplie") && e.target.closest(".sommaire button, .voisins a")) deplier(false); });
   const loupe = el("div", "loupe", `<canvas></canvas>`), lnote = el("div", "loupe-note"), leg = el("div", "legende");
   for (const e of [loupe, lnote, leg]) e.setAttribute("aria-hidden", "true");
   vue.append(loupe, lnote, leg);
@@ -226,15 +252,15 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const mix = (a, b, t) => a + (b - a) * t;
 
 function camera(P, a, b, t) {
-  const W = P.vue.clientWidth, H = P.vue.clientHeight;
+  const [rx, ry] = reserve(), W = P.vue.clientWidth - rx, H = P.vue.clientHeight - ry, cx = rx + W / 2;
   const z = Math.exp(mix(Math.log(a.z), Math.log(b.z), t));       // zoom en log : mouvement régulier
   const x = mix(a.x, b.x, t) / 100, y = mix(a.y, b.y, t) / 100;
   for (const [src, { c, img }] of Object.entries(P.calques)) {
     const r = img.naturalWidth / img.naturalHeight || P.ratio || 1;
     const w = Math.min(W * 0.82, H * 0.84 * r), h = w / r;
     c.style.width = w + "px"; c.style.height = h + "px";
-    c.style.transform = `translate(${W / 2 - x * w * z}px, ${H / 2 - y * h * z}px) scale(${z})`;
-    P.geo[src] = { tx: W / 2 - x * w * z, ty: H / 2 - y * h * z, k: w * z / (img.naturalWidth || 1) };   // pour la loupe
+    c.style.transform = `translate(${cx - x * w * z}px, ${H / 2 - y * h * z}px) scale(${z})`;
+    P.geo[src] = { tx: cx - x * w * z, ty: H / 2 - y * h * z, k: w * z / (img.naturalWidth || 1) };   // pour la loupe
     c.style.opacity = a.img === b.img ? +(src === a.img) : src === a.img ? 1 - t : src === b.img ? t : 0;   // changement de photo
   }
 }
@@ -263,7 +289,7 @@ function annoter(P, k) {
   P.note.style.setProperty("--c", r.usage ? `var(--${r.usage})` : "");
   P.point.style.setProperty("--c", r.usage ? `var(--${r.usage})` : "#fff");   // cœur blanc : visible sur une plante bleue
   P.note.innerHTML = (r.usage ? `<span class="usage">${USAGES[r.usage]}</span>` : "") + `<h3>${r.titre}</h3><p>${r.texte}</p>`;
-  if (matchMedia("(max-width: 820px)").matches) { requestAnimationFrame(() => P.note.classList.add("on")); return; }
+  if (PETIT.matches) { requestAnimationFrame(() => P.note.classList.add("on")); return; }
   const [dx, dy] = ECARTS[k % ECARTS.length], droite = k % 2 === 0;
   const w = P.note.offsetWidth, h = P.note.offsetHeight;
   // positions arrondies au pixel : le trait SVG (1 px) tombe pile sur le filet de la note, sans bavure grise à l'angle
@@ -311,7 +337,7 @@ function maj() {
 // sont lus une fois par plante, au repos ; ils ne servent qu'à l'étiquette sous la loupe. Mode origine : la planche d'origine recalée.
 const GROS = 1.6, MAXC = 1400;
 const NOMS = { 2: "très concentré", 1: "toxique", 0: "non toxique", 3: "non documenté" };
-const diam = () => matchMedia("(max-width: 820px)").matches ? 200 : 280;   // comme sur le bouquet
+const diam = () => COUCHE.matches ? 160 : PETIT.matches ? 200 : 280;   // comme sur le bouquet
 const toile = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
 function preparer(P) {                     // une seule fois : alpha grossier (« sur la plante ? ») + niveau par pixel + 3 masques
@@ -407,7 +433,7 @@ function dessinerLoupe(P) {
     g.save(); g.beginPath(); g.arc(0, 0, rayon, 0, Math.PI * 2); g.clip();
     g.globalAlpha = Math.min(1, l.n * 1.6); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     g.fillStyle = "#fff"; g.fillRect(-R, -R, D, D);                                                      // le blanc de la page
-    if (!poison && rc) g.drawImage(P.calques["../images/cabinet/" + P.p.slug + ".jpg"].img, rc.s * x0 + rc.dx, rc.s * y0 + rc.dy, rc.s * cote, rc.s * cote, -R, -R, D, D);
+    if (!poison && rc && P.calques["../images/cabinet/" + P.p.slug + ".jpg"]) g.drawImage(P.calques["../images/cabinet/" + P.p.slug + ".jpg"].img, rc.s * x0 + rc.dx, rc.s * y0 + rc.dy, rc.s * cote, rc.s * cote, -R, -R, D, D);
     else if (riso.complete) g.drawImage(riso, x0, y0, cote, cote, -R, -R, D, D);
     else { const f = P.web.naturalWidth / riso.naturalWidth; g.drawImage(P.web, x0 * f, y0 * f, cote * f, cote * f, -R, -R, D, D); }
     g.restore();
@@ -474,7 +500,7 @@ function prechauffer(P) {
 }
 
 for (const P of plantes) {
-  let rafId = 0, appui = null;
+  let rafId = 0, appui = null, depart = null;
   const viser = (x, y, doigt) => {
     const b = P.vue.getBoundingClientRect(); P.souris = { x: x - b.left, y: y - b.top, doigt };
     cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => dessinerLoupe(P));
@@ -485,7 +511,8 @@ for (const P of plantes) {
   // mobile : appui long = loupe sous le doigt, qui suit le doigt sans faire défiler
   P.vue.addEventListener("touchstart", e => {
     const t = e.touches[0]; clearTimeout(appui && appui.id);
-    appui = { x: t.clientX, y: t.clientY, actif: false, id: setTimeout(() => { appui.actif = true; viser(appui.x, appui.y, true); }, 450) };
+    appui = { x: t.clientX, y: t.clientY, actif: false, id: setTimeout(() => { appui.actif = true; viser(appui.x, appui.y, true); }, 350) };
+    depart = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 ? { x: t.clientX, y: t.clientY } : null;
   }, { passive: true });
   P.vue.addEventListener("touchmove", e => {
     if (!appui) return;
@@ -494,6 +521,11 @@ for (const P of plantes) {
     else if (Math.hypot(t.clientX - appui.x, t.clientY - appui.y) > 10) { clearTimeout(appui.id); appui = null; }
   }, { passive: false });
   const fin = () => { if (appui) clearTimeout(appui.id); appui = null; P.souris = null; cacherLoupe(P); };
+  // un glissé de côté mène à la plante voisine
+  P.vue.addEventListener("touchend", e => {
+    const d = depart, t = e.changedTouches[0]; depart = null; if (!d || (appui && appui.actif)) return;
+    const dx = t.clientX - d.x; if (Math.abs(dx) > 60 && Math.abs(dx) > 1.8 * Math.abs(t.clientY - d.y)) P.scene.querySelector(`.voisins a:${dx < 0 ? "last" : "first"}-child`).click();
+  });
   P.vue.addEventListener("touchend", fin); P.vue.addEventListener("touchcancel", fin);
   P.vue.addEventListener("contextmenu", e => { if (appui && appui.actif) e.preventDefault(); });
 }
@@ -538,6 +570,6 @@ if (forcage == null && LISTE.length > 1) {
   maj();
 }
 </script>
-<script src="menu.js?v=1bb7686e"></script>
+<script src="menu.js?v=2308600f"></script>
 </body>
 </html>

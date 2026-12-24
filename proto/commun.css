@@ -59,7 +59,18 @@ nav.site .court { display: none; }
 @keyframes lame-b { 0%, 50%, 100% { transform: rotate(17deg); } 12%, 34% { transform: rotate(6deg); } 23% { transform: rotate(16deg); } }
 
 @media (max-width: 699px) {
-  nav.site { grid-template-columns: 1.18fr 1fr .9fr 1.08fr .8fr; height: 54px; padding: 0 4px; font-size: 12px; } nav.site a { height: 54px; padding-bottom: 14px; }
-  nav.site a[aria-current="page"]:not(.marque) { font-size: 15px; } nav.site .marque { letter-spacing: .03em; }
+  nav.site { grid-template-columns: 1.18fr 1fr .9fr 1.08fr .8fr; height: 54px; padding: 0 4px; font-size: clamp(12px, 3.35vw, 15px); } nav.site a { height: 54px; padding-bottom: 14px; }
+  nav.site a[aria-current="page"]:not(.marque) { font-size: clamp(14px, 3.9vw, 18px); } nav.site .marque { letter-spacing: .02em; }
   nav.site .long { display: none; } nav.site .court { display: inline; }
+}
+/* Téléphone couché : menu plus bas */
+@media (max-height: 499px) { nav.site, nav.site a { height: 54px; } nav.site { font-size: 14px; } nav.site a[aria-current="page"]:not(.marque) { font-size: 17px; } }
+/* Au doigt : cibles larges, pas de voile gris au toucher, pas de zoom au double toucher */
+@media (pointer: coarse) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  a, button { touch-action: manipulation; }
+  body { cursor: pointer; }   /* sans ça, Safari sur iPhone n'envoie pas le toucher quand il tombe sur un dessin */
+  button.repere { width: 46px; height: 46px; margin: -23px 0 0 -23px !important; }
+  button.repere::before { inset: 16px; } button.repere::after { inset: 10px; } button.repere:hover::before { inset: 16px; background: #fff; } button.repere:active::before { inset: 13px; background: #F869B9; }
+  .filtres button { padding: .6rem .6rem; }
 }

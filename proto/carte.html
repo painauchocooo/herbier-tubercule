@@ -15,12 +15,12 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
+<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
 <title>Tubercule — Les territoires</title>
-<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
-<link rel="stylesheet" href="commun.css?v=1bb7686e">
+<link rel="stylesheet" href="vendor/polices.css?v=2308600f">
+<link rel="stylesheet" href="commun.css?v=2308600f">
 <style>
   @view-transition { navigation: auto; }   /* la Lisière et l'Insolation en ont une : sans elle, la navigation lève une erreur */
   :root { --typo: var(--f-texte); --cobalt: #134FC2; --encre: var(--cobalt); --rose: #F869B9; --acide: #C8F03C; }
@@ -79,11 +79,32 @@ addEventListener("click", e => {
   body.monde .zone { padding: 0; margin-right: 0 !important; min-height: 70vh; }
   body.monde #planete { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; outline: 0; }
   body.monde #planete.prise { cursor: grabbing; } body.monde #planete.vise { cursor: pointer; }
+  .tiroir { display: none; }
   body.monde .legende { position: relative; z-index: 5; pointer-events: none; } body.monde .legende span { background: #fff; padding: 1px 4px; }
   .noms { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .noms button { position: absolute; left: 0; top: 0; padding: 3px 9px 2px; border: 0; background: #fff; color: var(--cobalt); font: 400 21px/1.15 var(--f-titre); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
   .noms button.autre { font: 500 15px/1.2 var(--f-label); } .noms button.vu { opacity: 1; } .noms button:focus-visible { outline: 2px solid var(--cobalt); }
   @media (min-width: 700px) { body.monde .zone { margin-top: -46px; min-height: 0; } body.monde .legende { position: absolute; left: 0; bottom: 14px; padding: 0 24px; } }
+  /* Téléphone : tout tient dans l'écran, la planète tourne dans tous les sens ; les filtres sur une ligne qui glisse */
+  @media (max-width: 699px), (max-height: 499px) {
+    body.monde { height: 100vh; display: flex; flex-direction: column; overflow: hidden; } body.monde .zone { flex: 1; min-height: 0; } body.monde #planete { touch-action: none; }
+    body.monde header { flex: none; padding: 2px 0 0; } body.monde .filtres { flex-wrap: nowrap; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 12px; gap: .2rem; pointer-events: auto; } .filtres button { flex: none; }
+    body.monde .legende { flex: none; position: relative; padding: 6px 12px 12px; margin: 0; gap: .8rem; font-size: 14px; }
+    aside .fermer { top: .3rem; right: .3rem; width: 48px; height: 48px; font-size: 1.8rem; line-height: 1; color: var(--cobalt); z-index: 2; } aside .milieu { font-size: 13px; padding-right: 40px; } aside .extrait { font-size: 1rem; }
+    aside .liens { font-size: 1rem; gap: .2rem; } aside .liens a { padding: .7rem 0; } aside .vers-cabinet { padding: .8rem .9rem !important; }
+  }
+  /* debout : la fiche monte du bas, la planète reste visible au-dessus et montre la plante */
+  @media (max-width: 699px) and (min-height: 500px) {
+    aside { top: auto; bottom: 0; left: 0; width: 100%; height: 58vh; padding: 1.5rem 1.2rem 1.2rem; transform: translateY(102%); box-shadow: 0 -3px 0 var(--cobalt); overscroll-behavior: contain; visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
+    aside.ouvert { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s; } aside h2 { font-size: 2.1rem; margin: .3rem 0 .1rem; } aside .latin { margin-bottom: .7rem; } aside img { max-height: 150px; }
+    .tiroir { display: block; position: absolute; left: 50%; top: 9px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--cobalt); }
+  }
+  /* couché : la fiche dans une colonne à droite */
+  @media (max-height: 499px) {
+    body.monde .zone { margin-top: -36px; } body.monde .legende { position: absolute; left: 0; bottom: 6px; padding: 0 12px; font-size: 13px; }
+    aside { top: 54px; right: 0; bottom: 0; height: auto; width: 300px; padding: .8rem 1rem; overscroll-behavior: contain; } aside h2 { font-size: 1.8rem; } aside img { max-height: 130px; } aside .latin { margin-bottom: .6rem; }
+    body.fiche-ouverte :is(header, .legende) { margin-right: 300px; }
+  }
 </style>
 </head>
 <body>
@@ -110,11 +131,11 @@ addEventListener("click", e => {
 </header>
 <div class="zone"><svg id="carte" viewBox="0 0 960 500" role="img" aria-label="Carte du monde des plantes toxiques"></svg><canvas id="planete" aria-hidden="true"></canvas><div class="noms"></div></div>
 <p class="legende"><span><i style="background:var(--acide)"></i>Plante du Cabinet</span><span><i style="background:var(--rose)"></i>Autre plante toxique</span></p>
-<aside aria-live="polite"><button class="fermer" aria-label="Fermer">×</button><div class="contenu"></div></aside>
+<aside aria-live="polite"><span class="tiroir" aria-hidden="true"></span><button class="fermer" aria-label="Fermer">×</button><div class="contenu"></div></aside>
 
-<script src="vendor/d3.min.js?v=1bb7686e"></script>
-<script src="vendor/topojson-client.min.js?v=1bb7686e"></script>
-<script src="donnees.js?v=1bb7686e"></script>
+<script src="vendor/d3.min.js?v=2308600f"></script>
+<script src="vendor/topojson-client.min.js?v=2308600f"></script>
+<script src="donnees.js?v=2308600f"></script>
 <script>
 const { milieux, plantes } = CARTE;
 const svg = d3.select("#carte");
@@ -168,7 +189,8 @@ placer(); addEventListener("resize", placer);
 const boutons = d3.select(".filtres").selectAll("button").data([[null, "Tous"], ...Object.entries(milieux)]).join("button")
   .text(d => d[1]).attr("aria-pressed", d => String(d[0] === filtre))
   .on("click", (e, d) => { filtre = d[0]; boutons.attr("aria-pressed", b => String(b[0] === filtre));
-    g.classed("masquee", p => filtre && p.milieu !== filtre); window.planete?.filtrer(filtre); });
+    g.classed("masquee", p => filtre && p.milieu !== filtre); window.planete?.filtrer(filtre);
+    const f = e.currentTarget.parentNode, r = e.currentTarget.getBoundingClientRect(); if (f.scrollWidth > f.clientWidth + 2) f.scrollBy({ left: r.left + r.width / 2 - innerWidth / 2, behavior: "smooth" }); });
 
 function ouvrir(d) {
   window.planete?.viser(d);
@@ -183,14 +205,18 @@ function ouvrir(d) {
       ${d.cabinet ? `<a class="vers-cabinet" href="cabinet-regards.html#${d.slug}">Voir dans le Cabinet →</a>` : ""}
       ${w.lien ? `<a href="${w.lien}" target="_blank" rel="noopener">Source : Wikipédia, « ${w.titre} »</a>` : ""}
     </div>`;
-  aside.classList.add("ouvert"); document.body.classList.add("fiche-ouverte");
+  aside.scrollTop = 0; aside.classList.add("ouvert"); document.body.classList.add("fiche-ouverte");
 }
 aside.querySelector(".fermer").onclick = () => { aside.classList.remove("ouvert"); document.body.classList.remove("fiche-ouverte"); g.classed("active", false); window.planete?.lacher(); };
+// au doigt : on tire la fiche vers le bas pour la refermer
+let tire = null;
+aside.addEventListener("touchstart", e => { tire = e.touches.length === 1 && aside.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+aside.addEventListener("touchend", e => { if (tire !== null && innerWidth < 700 && innerHeight >= 500 && e.changedTouches[0].clientY - tire > 70 && aside.scrollTop <= 0) aside.querySelector(".fermer").click(); tire = null; }, { passive: true });
 document.querySelector(".zone").addEventListener("transitionend", placer);
 addEventListener("keydown", e => { if (e.key === "Escape") aside.querySelector(".fermer").click(); });
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="globe.js?v=1bb7686e"></script>
-<script src="menu.js?v=1bb7686e"></script>
+<script type="module" src="globe.js?v=2308600f"></script>
+<script src="menu.js?v=2308600f"></script>
 </body>
 </html>

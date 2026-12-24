@@ -43,3 +43,7 @@
     button.arrosoir { right: 18px; top: 104px; width: 78px; }
     ol.petite { overflow-x: auto; overflow-y: hidden; } ol.petite li { flex: 0 0 124px; }
   }
+  @media (max-height: 499px) {   /* téléphone couché */
+    .autres { --sol: 62px; --pre: calc(100vh - var(--sol) - 60px); min-height: 0; } ol.petite { padding-top: 60px; } ol.petite .legende { padding-top: 11px; }
+    button.arrosoir { right: 16px; top: 62px; width: 66px; } button.arrosoir span { background: var(--blanc); }
+  }

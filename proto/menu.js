@@ -12,7 +12,7 @@
   // ---- mesures : le centre et la demi-largeur de chaque mot, la hauteur de la racine
   let W = 0, H = 0, P = false, mots = [], cheveux = [];
   function mesurer() {
-    const n = nav.getBoundingClientRect(); W = n.width; H = n.height; P = innerWidth < 700;
+    const n = nav.getBoundingClientRect(); W = n.width; H = n.height; P = innerWidth < 700 || innerHeight < 500;
     mots = liens.map(a => { const r = document.createRange(); r.selectNodeContents(a); const b = r.getBoundingClientRect(); return { x: b.left + b.width / 2 - n.left, l: b.width / 2 }; });
     let g = 7; const h = () => (g = g * 16807 % 2147483647) / 2147483647;                        // toujours les mêmes radicelles
     cheveux = []; for (let x = 10; x < W; x += (P ? 9 : 13) + h() * (P ? 20 : 34)) cheveux.push({ x, l: 3 + h() * 5, d: (h() - .5) * 9 });
@@ -30,11 +30,11 @@
     }
     return bouge;
   }
-  const bosse = (d, l) => Math.exp(-Math.pow(Math.abs(d) / l, 3.4));
+  const bosse = (d, l) => Math.exp(-Math.pow(Math.abs(d) / l, P ? 4.6 : 3.4));
   function dessiner() {
     const y0 = P ? 35 : 42, haut = P ? 26 : 34, bas = P ? 9 : 12, N = P ? 3 : 5, dessus = [], dessous = [], fin = W * pousse;
     const axe = x => y0 + 1.5 * Math.sin(x / 83 + 1) + .9 * Math.sin(x / 31), gros = x => (P ? 1.7 : 2.1) + .7 * Math.sin(x / 57) + .5 * Math.sin(x / 19 + 2);
-    const large = i => (mots[i].l + (P ? 1 : 9)) / (P ? .74 : .68), enfle = (x, i) => a[i] <= 0 ? 0 : a[i] * bosse(x - mots[i].x, large(i));
+    const large = i => P ? (mots[i].l + 1) / .86 : (mots[i].l + 9) / .68, enfle = (x, i) => a[i] <= 0 ? 0 : a[i] * bosse(x - mots[i].x, large(i));
     const plus = x => (sa > .01 ? sa * 3.4 * Math.exp(-Math.pow((x - sx) / (P ? 26 : 46), 2)) : 0) + (onde ? 5 * onde.f * Math.exp(-Math.pow((x - onde.x) / 38, 2)) : 0);
     for (let x = -4; x <= fin + 4; x += N) {
       const e = (gros(x) + plus(x)) * Math.min(1, (fin + 4 - x) / 60 + (pousse >= 1 ? 1 : 0)), y = axe(x); dessus.push(`${x},${(y - e).toFixed(1)}`); dessous.push(`${x},${(y + e).toFixed(1)}`);
@@ -77,6 +77,7 @@
     const x = e.clientX - nav.getBoundingClientRect().left; if (mx < 0 && sa < .05) sx = x; mx = x;
     vise = liens.indexOf(e.target.closest("a")); reveiller();
   });
+  nav.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || part >= 0) return; vise = liens.indexOf(e.target.closest("a")); reveiller(); });   // au doigt : il gonfle dès qu'on touche
   nav.addEventListener("pointerleave", () => { mx = -1; if (part < 0) vise = -1; reveiller(); });
   nav.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) { vise = liens.indexOf(e.target); reveiller(); } });
   nav.addEventListener("focusout", () => { if (part < 0) { vise = -1; reveiller(); } });

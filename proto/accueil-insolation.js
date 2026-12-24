@@ -42,7 +42,7 @@ let plantes = [], parSlug = {}, bouquet = [], cueilli = false, tous = false, fin
 // Mobile : la scène (canvas, texte d'accueil) est plus haute que l'écran de LEVE px ; le premier défilement la fait
 // remonter (OY de 0 à LEVE) pour montrer le bas du bouquet et « Refaire la promenade », puis le bouquet se défait.
 // Coordonnées de scène = coordonnées écran + OY. Sur ordinateur, LEVE = OY = 0.
-let LEVE = 0, OY = 0;
+let LEVE = 0, OY = 0, ETROIT = false;                       // ETROIT : téléphone debout ; couché, on garde la mise en page de l'ordinateur
 let W = 0, H = 0, K = .5, w2 = 0, h2 = 0, PH = 400, R = 140;
 const cy = document.createElement("canvas"), cyx = cy.getContext("2d", { willReadFrequently: true });
 const base = document.createElement("canvas"), basex = base.getContext("2d");
@@ -264,13 +264,13 @@ function construirePoses() {
 
 // ---------- Géométrie ----------
 function dimensionner() {
-  W = innerWidth; H = innerHeight + LEVE;
+  W = innerWidth; H = innerHeight + LEVE; ETROIT = W < 700 && innerHeight >= 500;
   cv.width = W; cv.height = H; cv.style.height = H + "px";
   document.querySelector(".espace").style.height = `calc(${RM || document.querySelector(".prairie").hidden ? 150 : 270}vh + ${LEVE}px)`;                             // devicePixelRatio plafonné à 1
   K = W > 1600 ? .5 : 1;                                    // empreinte en pleine résolution (demi au-delà de 1600 px)
   w2 = Math.ceil(W * K); h2 = Math.ceil(H * K);
   cy.width = base.width = w2; cy.height = base.height = h2;
-  R = W < 700 ? 100 : 140;
+  R = W < 700 || innerHeight < 500 ? 100 : 140;
   PH = clamp(Math.round(.9 * H * noeud().s * K), 200, 520);
   cyOk = false; bouquet.forEach(p => p.cs = null);
   // Le grain du papier : quelques fibres claires et de rares points blancs. Gardé tant que la taille ne change pas.
@@ -288,7 +288,7 @@ function dimensionner() {
 function noeud() {
   if (CADRE) return CADRE;
   const n = bouquet.length;
-  if (W < 700) return n >= 7 ? { x: W * .5, y: H * .86, s: .5, r: .95 } : { x: W * .5, y: H * .86, s: .6, r: 1.1 };
+  if (ETROIT) return n >= 7 ? { x: W * .5, y: H * .86, s: .5, r: .95 } : { x: W * .5, y: H * .86, s: .6, r: 1.1 };
   if (W < 1100) return { x: W * .5, y: H * .82, s: .62, r: n >= 7 ? 1.05 : 1.2 };   // centré : un peu plus petit pour laisser la colonne de texte
   return { x: W * .5, y: H * .81, s: .76, r: n >= 7 ? 1.1 : 1.3 };
 }
@@ -299,16 +299,16 @@ function zoneLibre() {
   const nav = document.querySelector("nav.site")?.getBoundingClientRect().bottom || 56;
   const fin = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   const acc = document.querySelector(".accueil:not(.calque)");
-  if (W < 700) {                                            // mobile : texte au-dessus, bouquet dessous (coordonnées de scène)
+  if (ETROIT) {                                             // mobile : texte au-dessus, bouquet dessous (coordonnées de scène)
     const b = fin(acc.querySelector(".aides")).bottom - accY;
     return { g: 16, d: W - 16, h: Math.max(nav, b) + 44, b: Infinity };
   }
   // ordinateur : le bouquet évite le texte (message au centre droit, gestes en bas à gauche, bouton en bas à droite),
   // silhouette contre rectangles, avec une marge
   const M = 24, bloc = e => { const r = e.classList.contains("promenade") ? e.getBoundingClientRect() : fin(e); return { l: r.left - M, r: r.right + M, t: r.top - accY - M, b: r.bottom - accY - M * -1 }; };
-  const obst = [".aides", ".promenade"].map(q => bloc(acc.querySelector(q)));
+  const couche = innerHeight < 500, obst = (couche ? [] : [".aides", ".promenade"]).map(q => bloc(acc.querySelector(q)));
   // largeur réelle du texte du message (les lignes, pas la boîte)
-  const lignes = [...acc.querySelectorAll(".message > *")].map(fin), m = acc.querySelector(".message").getBoundingClientRect();
+  const lignes = [...acc.querySelectorAll(couche ? ".message > *, .aides p" : ".message > *")].map(fin), m = acc.querySelector(".message").getBoundingClientRect();
   const mw = Math.max(...lignes.map(r => r.right)) - Math.min(...lignes.map(r => r.left));
   return { g: 24, d: W - 40, h: nav + 24, b: H - 16, obst, mw, mh: m.height };
 }
@@ -329,7 +329,7 @@ function cadrer() {
   if (!b) return null;
   const { N0, x0, x1, y0, y1, pts } = b, z = zoneLibre(), bw = x1 - x0, bh = y1 - y0;
   let s, cx, cy;
-  if (W < 700) {                                            // mobile : toute la largeur, calé sous le texte
+  if (ETROIT) {                                             // mobile : toute la largeur, calé sous le texte
     s = Math.min((z.d - z.g) / bw, 1.3 * innerHeight / bh); cx = W / 2; cy = z.h + bh * s / 2;
   } else {
     // le bouquet et le message (posé à sa droite, centré en hauteur) forment un ensemble centré sur la page ;
@@ -373,7 +373,7 @@ function recadrer() {
   const avant = PH;
   let bas = cadrer();
   if (bas === null) return;
-  if (W < 700) {                                            // la scène s'allonge juste assez pour le bouton sous le bouquet
+  if (ETROIT) {                                             // la scène s'allonge juste assez pour le bouton sous le bouquet
     // remontée juste assez pour que le bas du bouquet passe au-dessus du bouton fixe ; ensuite le bouquet se défait
     const leve = Math.max(Math.round(innerHeight * .08), Math.ceil(bas + 16 + 46 + 20 - innerHeight));
     if (leve !== LEVE) { LEVE = leve; dimensionner(); bas = cadrer(); }
@@ -416,7 +416,7 @@ function viser() {
 function poserReperes() {
   bouquet.forEach(p => {
     const r = p.li.querySelector(".cadre").getBoundingClientRect(), h = Math.min(r.height, r.width / p.ar), [u, v] = ancreFleur(p) || [.5, .4], e = p.li.querySelector(".repere");
-    e.style.left = (W < 700 ? (r.width - h * p.ar) / 2 : 0) + u * p.ar * h + "px"; e.style.top = r.height - h + v * h + "px";
+    e.style.left = (ETROIT ? (r.width - h * p.ar) / 2 : 0) + u * p.ar * h + "px"; e.style.top = r.height - h + v * h + "px";
   });
 }
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -433,7 +433,7 @@ function poseCase(p) {                                      // même calcul que 
   if (p.cs) return p.cs;                                    // la salle est sticky : la case ne bouge pas au scroll, lue une fois
   const r = p.li.querySelector(".cadre").getBoundingClientRect();   // image calée en bas à gauche (object-position: 0 100%)
   const h = Math.min(r.height, r.width / p.ar), y0 = r.top + r.height - h;
-  const x0 = r.left + (W < 700 ? (r.width - h * p.ar) / 2 : 0);   // mobile : image centrée dans sa case
+  const x0 = r.left + (ETROIT ? (r.width - h * p.ar) / 2 : 0);   // mobile : image centrée dans sa case
   return p.cs = { x: x0 + p.ax * p.ar * h, y: y0 + p.ay * h, rot: 0, h };
 }
 function versEcran(p, o, u, v) {
@@ -474,7 +474,7 @@ function rendre(now) {
   if (RELAIS && bleu >= 1 && fini) arriver();
 
   OY = remontee();
-  if (W < 700) {                                            // curseur de la barre de défilement
+  if (ETROIT) {                                             // curseur de la barre de défilement
     const barre = document.querySelector(".defile"), c = barre.firstElementChild, fin = LEVE + innerHeight * 1.5;
     c.style.transform = `translateY(${clamp(scrollY / fin) * (barre.clientHeight - c.offsetHeight)}px)`;
     barre.classList.toggle("cache", T === null ? scrollY >= fin - 2 : P >= 1);
@@ -515,7 +515,7 @@ function rendre(now) {
     ctx.globalAlpha = 1 - fond; ctx.imageSmoothingEnabled = false; ctx.drawImage(fini && cyOk ? cy : base, 0, 0, W, H);
     // mobile : en remontant, le haut du bouquet s'efface progressivement sous le texte fixe
     // (on repeint par-dessus le papier nu, grain et points compris, de plus en plus transparent vers le bas)
-    if (W < 700 && OY > 0 && fini) {
+    if (ETROIT && OY > 0 && fini) {
       const hb = document.querySelector(".accueil:not(.calque) .haut").getBoundingClientRect().bottom - 20, F = Math.min(OY, 110), B = 3;
       const peindre = (y, h, al) => { ctx.globalAlpha = al * (1 - fond); ctx.drawImage(base, 0, (OY + y) * K, w2, h * K, 0, OY + y, W, h); };
       if (hb > 0) peindre(0, hb, 1);
@@ -618,7 +618,7 @@ function dessinerLoupe(vis) {
   else if (!loupe.libre) { const [a, b] = Q.get("loupe").split(",").map(Number); [tx, ty] = [a / 100 * W, b / 100 * H]; }
   else {
     const m = vis.find(v => v.p.slug === "muguet") || vis.find(v => v.p.ancres) || vis[0];
-    if (!m || W < 700) { et.hidden = true; return; }      // mobile : la loupe n'apparaît qu'au premier toucher
+    if (!m || ETROIT || matchMedia("(pointer: coarse)").matches) { et.hidden = true; return; }      // au doigt : la loupe n'apparaît qu'au premier toucher
     const an = m.p.ancres?.[0];
     [tx, ty] = an ? versEcran(m.p, m.o, an[0] / 100, an[1] / 100) : versEcran(m.p, m.o, ...m.p.centre);
   }
@@ -648,7 +648,7 @@ function dessinerLoupe(vis) {
     vx.globalAlpha = .15; calque(p.hd || p.bmp, 3);                                          // défaut de calage
   }
   // mobile, papier remonté : sous le texte fixe, la loupe reste bleue, avec le même fondu que le bouquet
-  if (W < 700 && OY > 0) {
+  if (ETROIT && OY > 0) {
     const hb = document.querySelector(".accueil:not(.calque) .haut").getBoundingClientRect().bottom - 20, F = Math.min(OY, 110);
     vx.setTransform(m0); vx.globalAlpha = 1;
     const g = vx.createLinearGradient(0, OY + hb, 0, OY + hb + F);
@@ -662,7 +662,8 @@ function dessinerLoupe(vis) {
   ctx.lineWidth = 1; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(lx, ly, r + .5, 0, Math.PI * 2); ctx.stroke();
 
   // plante sous le centre, puis la note dont l'ancre est la plus proche
-  const hit = clav || trouver(vis, lx, ly);
+  // au doigt, on vise moins juste : la plante la plus proche sous la loupe répond aussi
+  const hit = clav || trouver(vis, lx, ly) || (document.body.classList.contains("tactile-mode") ? [.25, .45, .65].flatMap(q => [[0, -q], [q, 0], [-q, 0], [0, q]]).map(([a, b]) => trouver(vis, lx + a * R, ly + b * R)).find(Boolean) : null);
   touche = hit;
   if (!hit) { et.hidden = true; etiquetteCle = ""; return; }
   const p = hit.p;
@@ -687,11 +688,11 @@ function dessinerLoupe(vis) {
   if (clav || document.body.classList.contains("tactile-mode")) et.setAttribute("aria-live", "polite"); else et.removeAttribute("aria-live");
   et.hidden = false;
   const w = et.offsetWidth, h = et.offsetHeight, nav = document.querySelector("nav.site").getBoundingClientRect().bottom, sy = ly - OY;
-  if (W >= 700) {
+  if (!ETROIT) {
     // à droite de la loupe, sinon à gauche (bord de l'écran, ou message « Rien dans ce bouquet » dessous)
     const m = document.querySelector(".accueil:not(.calque) .message").getBoundingClientRect();
     const y0 = clamp(sy - R * .6, 60, innerHeight - h - 12), gene = x => x < m.right + 12 && x + w > m.left - 12 && y0 < m.bottom + 12 && y0 + h > m.top - 12;
-    let x = lx + R + 18; if (x + w > W - 12 || gene(x)) x = lx - R - 18 - w;
+    let x = lx + R + 18; if (x + w > W - 12 || (innerHeight >= 500 && gene(x))) x = lx - R - 18 - w;
     const y = clamp(sy - R * .6, 60, innerHeight - h - 12);
     et.style.transform = `translate(${Math.max(12, x)}px,${y}px)`;
   } else {                                                  // mobile : sous la loupe, sinon au-dessus, toujours dans l'écran
@@ -712,22 +713,28 @@ function ecouterPointeur() {
   document.documentElement.addEventListener("pointerleave", () => document.body.classList.remove("loupe-souris"));
   // Tactile : un doigt posé sur le bouquet (ou dans la loupe) la fait glisser, sans faire défiler la page ;
   // posé ailleurs, le doigt fait défiler normalement.
+  let geste = null, tenue = 0;
+  const poserLoupe = (x, y) => { document.body.classList.add("tactile-mode"); loupe.souris = true; loupe.cx = loupe.x = x; loupe.cy = loupe.y = y + OY; demander(); };
   addEventListener("touchstart", e => {
-    loupe.drag = false;
+    loupe.drag = loupe.tenu = false; geste = null; clearTimeout(tenue);
     if (e.touches.length !== 1 || progres() >= .25 || e.target.closest("a,button,nav,footer,.etiquette,.salle.active,.autres,.defile")) return;
     const t = e.touches[0], x = t.clientX, y = t.clientY + OY;
-    loupe.drag = !!trouver(derniers, x, y) || (loupe.init && document.body.classList.contains("tactile-mode") && Math.hypot(x - loupe.x, y - loupe.y) < R);
+    const dedans = !!loupe.init && document.body.classList.contains("tactile-mode") && Math.hypot(x - loupe.x, y - loupe.y) < R;
+    if (!dedans && !trouver(derniers, x, y)) return;
+    geste = { x: t.clientX, y: t.clientY, dedans };
+    tenue = setTimeout(() => { if (geste) { loupe.drag = loupe.tenu = true; loupe.tap = null; poserLoupe(geste.x, geste.y); } }, 200);
   }, { passive: true });
   addEventListener("touchmove", e => {
-    if (!loupe.drag || e.touches.length !== 1) return;
-    e.preventDefault();
+    if (e.touches.length !== 1) return;
     const t = e.touches[0];
-    document.body.classList.add("tactile-mode");
-    loupe.souris = true; loupe.tap = null;
-    loupe.cx = loupe.x = t.clientX; loupe.cy = loupe.y = t.clientY + OY;
-    demander();
+    if (geste && !loupe.drag) {
+      const dx = Math.abs(t.clientX - geste.x), dy = Math.abs(t.clientY - geste.y); if (dx + dy < 3) return;
+      clearTimeout(tenue); if (geste.dedans || dx > dy) loupe.drag = true; else geste = null;
+    }
+    if (!loupe.drag) return;
+    e.preventDefault(); loupe.tap = null; poserLoupe(t.clientX, t.clientY);
   }, { passive: false });
-  addEventListener("touchend", () => { loupe.drag = false; });
+  addEventListener("touchend", () => { loupe.drag = false; geste = null; clearTimeout(tenue); });
   // barre de défilement (mobile) : le doigt place le curseur, la page suit, du haut jusqu'à l'index rangé
   const barre = document.querySelector(".defile");
   const glisser = e => {
@@ -738,17 +745,16 @@ function ecouterPointeur() {
   };
   barre.addEventListener("touchstart", glisser, { passive: false });
   barre.addEventListener("touchmove", glisser, { passive: false });
-  addEventListener("touchcancel", () => { loupe.drag = false; });
+  addEventListener("touchcancel", () => { loupe.drag = false; geste = null; clearTimeout(tenue); });
   addEventListener("pointerdown", e => {
     if (e.pointerType !== "touch" || e.target.closest("a,button,nav,footer,.etiquette,.salle.active,.autres")) return;
-    document.body.classList.add("tactile-mode");
-    const avant = touche?.p;
-    loupe.souris = true; loupe.cx = loupe.x = e.clientX; loupe.cy = loupe.y = e.clientY + OY;
-    loupe.tap = { avant, x: e.clientX, y: e.clientY + OY };
-    demander();
+    loupe.tap = { avant: touche?.p, x: e.clientX, y: e.clientY + OY };
   });
+  addEventListener("pointerup", e => { if (e.pointerType === "touch" && loupe.tap) poserLoupe(e.clientX, e.clientY); });   // un toucher sans glisser : la loupe s'ouvre là
+  addEventListener("pointercancel", () => { loupe.tap = null; });
   addEventListener("click", e => {
     if (e.target.closest("a,button,nav,footer,.etiquette,.autres") || progres() >= .25) return;
+    if (loupe.tenu) { loupe.tenu = false; return; }
     if (loupe.tap) {                       // tactile : un second toucher sur la même plante ouvre la fiche
       const t = loupe.tap; loupe.tap = null;
       if (t.avant && trouver(derniers, t.x, t.y)?.p === t.avant) ouvrir(FICHE(t.avant.slug));

@@ -16,11 +16,11 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — La Lisière</title>
-<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
-<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
-<link rel="stylesheet" href="commun.css?v=1bb7686e">
+<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
+<link rel="stylesheet" href="vendor/polices.css?v=2308600f">
+<link rel="stylesheet" href="commun.css?v=2308600f">
 <style>
   :root {
     --blanc: #FFFFFF; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; --papier: #E7DBC8; --encre: #111;
@@ -111,6 +111,7 @@ addEventListener("click", e => {
   .pastille { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/1 var(--mono); padding: 5px 8px 5px 0; color: var(--cobalt); }
   .pastille .rond { width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1px solid var(--cobalt); }
   .pastille[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; }
+  .gestes { display: contents; }
   .etiquette .ouvrir { display: inline-block; margin-top: 12px; font: 500 14px var(--mono); }
   #filets { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
   #filets polyline { stroke: var(--cobalt); stroke-width: 1; fill: none; }
@@ -182,20 +183,40 @@ addEventListener("click", e => {
     .panneaux { flex-direction: column; align-items: stretch; gap: 10px; }
     .panneaux .piquet { display: none; }
     .panneau { white-space: normal; }
-    .etiquette.ancre { left: 8px; right: 8px; top: auto; bottom: calc(var(--bas, 150px) + 6px); width: auto; max-width: none; max-height: 38vh; overflow-y: auto; transform: none !important; box-shadow: 0 -2px 0 var(--cobalt); }
-    .etiquette .chapeau { font-size: 14px; }
+    .etiquette.ancre { left: 8px; right: 8px; top: auto; bottom: calc(var(--bas, 150px) + 6px); width: auto; max-width: none; max-height: 39vh; overflow-y: auto; overscroll-behavior-x: contain; transform: none !important; box-shadow: 0 -2px 0 var(--cobalt); }
     .boite { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 8px 10px 10px; box-shadow: none; }
     .boite h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     #compte { justify-self: start; }
-    .boite .exposer { grid-column: auto; font-size: 14px; padding: 8px 10px; }
-    .ruban { left: 8px; bottom: calc(var(--bas-boite, 104px) + 6px); padding: 4px 8px; }
-    .ruban button { width: 18px; }
-    .fin-haut .panneau { padding: 8px 10px; font-size: 13px; }
+    #compte { font-size: 14px; }
+    .cases { grid-row: 2; } .boite .exposer { grid-row: 1; grid-column: 2; padding: 12px 14px; }
+    .boite:has(.exposer[hidden]) .cases { grid-row: 2; }
+    .ruban { left: 8px; right: 8px; bottom: calc(var(--bas-boite, 104px) + 4px); padding: 0 4px 0 10px; gap: 6px; }
+    #ruban-lib { white-space: nowrap; min-width: 82px; }
+    .ruban .points { flex: 1; gap: 0; } .ruban button { flex: 1 1 0; width: auto; height: 38px; }
+    .etiquette .croisee, .etiquette h2 { font-size: 13px; } .etiquette h2 { margin-top: 5px; } .etiquette h2 .nom { font-size: 30px; margin: 3px 0 5px; } .etiquette :is(.chapeau, .poison) { margin-top: 5px; } .etiquette .chapeau, .etiquette .poison { font-size: 15px; }
+    .etiquette.ancre { padding-bottom: 0; } .gestes { display: flex; align-items: center; gap: 18px; position: sticky; bottom: 0; background: var(--blanc); padding: 6px 0 10px; } .gestes::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: linear-gradient(to top, #fff, #fff0); pointer-events: none; }   /* toujours à portée du pouce, même si le texte dépasse */
+    .etiquette .cueillir { padding: 13px 18px; margin: 0; } .etiquette .ouvrir { padding: 12px 0; margin: 0; font-size: 15px; } .pastille { font-size: 13px; padding: 9px 10px 9px 0; }
+    .fin-haut .panneau { padding: 12px 10px; font-size: 14px; }
+    /* le titre est là tout de suite, le temps que le paysage se dessine */
+    html:not(.prete) #titre { visibility: visible; left: 50%; top: 40vh; translate: -50% -88%; } html:not(.prete) .avancer { visibility: hidden; }
     .fin-haut .exposer { margin-bottom: 8px; }
     .r-bande { flex-direction: column; overflow: visible; }
     .r-plante { flex: none; }
     .r-dessus { height: auto; }
     .coupe-note { font-size: 12px; max-width: 220px; }
+  }
+  /* Téléphone couché : la boîte tient sur une ligne en bas, l'étiquette dans une colonne à droite, la plante à gauche */
+  @media (max-height: 499px) {
+    .titre h1 { font-size: 88px; }
+    .boite { left: 8px; right: 8px; bottom: 6px; width: auto; padding: 4px 6px 4px 10px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 14px; }
+    .boite h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .cases { grid-row: 1; grid-column: 2; } .cases li { aspect-ratio: auto; height: 38px; } .boite .exposer { grid-row: 1; grid-column: 3; padding: 12px 14px; }
+    .ruban { left: 8px; right: auto; bottom: calc(var(--bas-boite, 52px) + 4px); padding: 5px 10px; } .ruban .points { display: none; } #ruban-lib { min-width: 0; }
+    .etiquette.ancre { left: auto; right: 8px; top: 62px; bottom: calc(var(--bas-boite, 52px) + 4px); width: min(300px, 42vw); max-width: none; max-height: none; overflow-y: auto; transform: none !important; box-shadow: none; }
+    .etiquette h2 .nom { font-size: 28px; } .etiquette.ancre { padding-bottom: 0; } .gestes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; position: sticky; bottom: 0; background: var(--blanc); padding: 6px 0 8px; }
+    .etiquette .cueillir { margin: 0; padding: 12px 16px; } .etiquette .ouvrir { padding: 12px 0; margin: 0; }
+    .panneaux { flex-direction: row; gap: 10px; } .panneaux .piquet { display: none; } .panneau { white-space: normal; font-size: 13px; padding: 10px; }
+    .fin-haut .fin-titre { font-size: 28px; padding: 0 12px; } .fin-haut .fin-boite { font-size: 15px; margin: 2px auto 6px; padding: 2px 10px; } .fin-haut .exposer { font-size: 15px; padding: 11px 16px; margin-bottom: 8px; } .fin-bas { font-size: 12px; padding: 4px 10px; }
   }
 </style>
 </head>
@@ -270,7 +291,7 @@ addEventListener("click", e => {
 </footer>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/three-addons/"}}</script>
-<script src="mot.js?v=1bb7686e"></script>
+<script src="mot.js?v=2308600f"></script>
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -279,7 +300,7 @@ const $ = (s) => document.querySelector(s);
 const PARAMS = new URLSearchParams(QS);
 const T = PARAMS.has('t') ? Math.min(1, Math.max(0, parseFloat(PARAMS.get('t')) || 0)) : null;
 const STATION = PARAMS.has('station') ? Math.max(0, parseInt(PARAMS.get('station'), 10) || 0) : null; // ?station=k, fiable pour les captures
-const MOBILE = innerWidth < 700;
+let COUCHE = innerHeight < 500 && innerWidth > innerHeight, MOBILE = innerWidth < 700 || COUCHE;   // téléphone couché ; petit écran (relus quand on tourne le téléphone)
 const REDUIT = PARAMS.has('calme'); // les animations jouent même si Windows a coupé les siennes ; ?calme donne la version sans mouvement
 const USAGES_AFFICHES = ['empoisonner', 'soigner', 'celebrer', 'fabriquer'];
 const LIBELLES = { empoisonner: 'empoisonner', soigner: 'soigner', celebrer: 'célébrer', fabriquer: 'fabriquer' };
@@ -365,8 +386,8 @@ for (const s of stations) {
       <p class="chapeau">${p.chapeau}</p>
       ${s.poison.texte ? `<p class="poison"><strong>Le poison :</strong> ${s.poison.texte}</p>` : ''}
       <div class="usages">${usages.map((u) => `<button type="button" class="pastille" data-u="${u}" aria-pressed="false" style="--c:var(--${u})"><span class="rond"></span>${LIBELLES[u]}</button>`).join('')}</div>
-      <button type="button" class="cueillir" data-slug="${p.slug}">Cueillir</button>
-      <a class="ouvrir" href="cabinet-regards.html#${p.slug}">Ouvrir la fiche →</a>
+      <div class="gestes"><button type="button" class="cueillir" data-slug="${p.slug}">Cueillir</button>
+      <a class="ouvrir" href="cabinet-regards.html#${p.slug}">Ouvrir la fiche →</a></div>
     </article>`;
   const note = ouEstLePoison(p);
   if (note) sec.insertAdjacentHTML('beforeend', `<p class="coupe-note ancre">${note}</p>`);
@@ -613,7 +634,7 @@ function repli() {
   if (enRepli) return;
   enRepli = true;
   document.querySelectorAll('.ancre').forEach((e) => e.style.removeProperty('visibility'));
-  document.documentElement.classList.add('repli');
+  document.documentElement.classList.add('repli', 'prete');
   const r = $('#repli');
   const bande = document.createElement('div');
   bande.className = 'r-bande';
@@ -975,8 +996,9 @@ async function demarrer3D() {
   function redimensionner() {
     W = innerWidth; H = innerHeight;
     renderer.setSize(W, H, false);
-    const portrait = W < 700 || H > W;
-    Object.assign(cadre, portrait ? { cy: 1.3, cz: 10, g: 0.40, decal: 0, fov: 50 } : { cy: 1.3, cz: 7.5, g: 0.68, decal: 0.55, fov: 35 });
+    COUCHE = H < 500 && W > H; MOBILE = W < 700 || COUCHE;
+    const portrait = !COUCHE && (W < 700 || H > W);
+    Object.assign(cadre, portrait ? { cy: 1.3, cz: 10, g: 0.40, decal: 0, fov: 50 } : { cy: 1.3, cz: 7.5, g: 0.68, decal: COUCHE ? 1.5 : 0.55, fov: 35 });
     camera.fov = cadre.fov; camera.aspect = W / H;
     // Inclinaison telle que la ligne de sol tombe à g de la hauteur de l'écran
     const alpha = Math.atan(cadre.cy / cadre.cz);
@@ -1037,11 +1059,13 @@ async function demarrer3D() {
   const titre = $('#titre'), finHaut = $('#fin-haut'), finBas = $('#fin-bas');
   const filet = $('#filet'), point = $('#point');
   // mobile : la ligne de bilan suit le panneau de fin dans le flux (posée seule sous le sol, elle laissait un aplat fantôme)
-  if (MOBILE) { finHaut.append(finBas); Object.assign(finBas.style, { position: 'static', margin: '0 auto' }); }
+  const rangerFin = () => { if (MOBILE) finHaut.append(finBas); else if (finBas.parentNode === finHaut) $('#s-fin').append(finBas); Object.assign(finBas.style, MOBILE ? { position: 'static', margin: '0 auto', transform: '' } : { position: '', margin: '' }); };
+  rangerFin(); addEventListener('resize', rangerFin);
 
   function placerHTML(sc) {
     // Titre posé sur la ligne de sol
     if (baseTitre === null) {
+      document.documentElement.classList.add('prete');
       titre.style.transform = 'none';
       baseTitre = titre.querySelector('.base').getBoundingClientRect().top - titre.getBoundingClientRect().top;
     }
@@ -1051,7 +1075,7 @@ async function demarrer3D() {
 
     // Fin du sentier
     const [fx, fy] = proj(X_FIN, 0, 0);
-    place(finHaut, fx - finHaut.offsetWidth / 2, fy - finHaut.offsetHeight);
+    place(finHaut, fx - finHaut.offsetWidth / 2, MOBILE ? Math.max(62, fy - finHaut.offsetHeight) : fy - finHaut.offsetHeight);
     if (!MOBILE) place(finBas, fx - finBas.offsetWidth / 2, fy + 18);
     const fin = sc > ST.length - 1.75;
     montre(finHaut, fin); montre(finBas, fin);
@@ -1062,7 +1086,7 @@ async function demarrer3D() {
     const px0 = W / 2 - titre.offsetWidth / 2 + grande.offsetLeft + (grande.offsetWidth - cote) / 2;
     const py = ty - baseTitre + grande.offsetTop + (grande.offsetHeight - cote) / 2;
     const tient = MOBILE || Math.max(0, ...stations.map((s) => s.etiquette?.offsetHeight ?? 0)) <= py - 8 - 66;
-    const px = tient ? px0 : W - cote - 18;
+    const px = COUCHE ? W - Math.min(300, W * .42) - cote - 22 : tient ? px0 : W - cote - 18;
     petite.classList.toggle('vue', sc > 0.6 && sc < ST.length - 1.6);
     let repereVu = false;
 
@@ -1150,6 +1174,13 @@ async function demarrer3D() {
     const r = $('#repere').getBoundingClientRect(), clavier = e.detail === 0;   // au clavier, pas de souris : on coupe sur le repère
     secateur.couper(clavier ? r.x + r.width / 2 : e.clientX, clavier ? r.y + r.height / 2 : e.clientY); survolee = null; document.body.style.cursor = ''; setTimeout(() => cueillir(slug), REDUIT ? 0 : 130);
   }
+  // au doigt, le sentier va de gauche à droite : un glissé de côté avance ou recule d'une plante (de haut en bas aussi, par le défilement)
+  let glisse = null;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; glisse = e.touches.length === 1 && !document.body.classList.contains('hors') && !e.target.closest('.boite') && t.clientX > 24 && t.clientX < W - 24 ? { x: t.clientX, y: t.clientY, k: Math.round(position()) } : null; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!glisse) return; const t = e.changedTouches[0], dx = t.clientX - glisse.x, dy = t.clientY - glisse.y, k = glisse.k - Math.sign(dx); glisse = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy) && k >= 0 && k < ST.length) allerA(k);
+  }, { passive: true });
   $('#repere').addEventListener('click', (e) => couper($('#repere').dataset.slug, e));
   document.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -1227,6 +1258,6 @@ async function demarrer3D() {
   if (!FIGE) mesure = { debut: performance.now() + 2000, durees: [], fait: false };
 }
 </script>
-<script src="menu.js?v=1bb7686e"></script>
+<script src="menu.js?v=2308600f"></script>
 </body>
 </html>

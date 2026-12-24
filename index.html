@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>Tubercule</title>
-<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
+<link rel="icon" href="favicon.svg?v=2308600f" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=2308600f" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=2308600f">
 <meta name="claude:search" content="Tubercule, herbier numérique des plantes toxiques. Une promenade 3D tramée en bleu cobalt où l'on cueille des plantes, un bouquet en cyanotype avec une loupe, un cabinet de 16 planches botaniques en risographie bleu et rose qui montre où est le poison, une carte du monde et des récits d'usage. Site interactif en français.">
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; overscroll-behavior: none; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
   #attente { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; color: #134FC2; font: 500 15px/1.2 system-ui, sans-serif; }
 </style>
@@ -48,7 +49,7 @@ function preparer(u) {
   if (tiede && tiede.q === v.q) return;
   tiede?.f.remove();
   const f = document.createElement("iframe"); f.title = "Tubercule"; f.style.cssText = "opacity:0;pointer-events:none;background:none";
-  TUB.relais = cadre; TUB.qs = v.q; tiede = { q: v.q, f }; f.src = "proto/" + v.page + "?v=1bb7686e"; document.body.append(f);
+  TUB.relais = cadre; TUB.qs = v.q; tiede = { q: v.q, f }; f.src = "proto/" + v.page + "?v=2308600f"; document.body.append(f);
 }
 function charger(v, nom, y) {
   const garde = !y && tiede && v.page === VUES.bouquet && tiede.q === v.q && cadre?.contentWindow.depart ? tiede.f : null;
@@ -87,7 +88,7 @@ function charger(v, nom, y) {
   f.onload = montrer;
   cadre = f;
   if (garde) { if (f.contentDocument.readyState !== "loading") montrer(); return; }
-  f.src = "proto/" + v.page + "?v=1bb7686e";
+  f.src = "proto/" + v.page + "?v=2308600f";
   document.body.append(f);
 }
 const TUB = window.TUB = { va, ancre, preparer, qs: "" };
