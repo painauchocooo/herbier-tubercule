@@ -16,7 +16,9 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — La Collection</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="vendor/polices.css">
 <link rel="stylesheet" href="commun.css">
 <link rel="stylesheet" href="pre.css">
@@ -86,5 +88,6 @@ addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey) retur
 moins.onclick = () => aller(-innerWidth * .7); plus.onclick = () => aller(innerWidth * .7);
 ol.addEventListener("scroll", bornes, { passive: true }); addEventListener("resize", bornes); bornes();
 </script>
+<script src="menu.js"></script>
 </body>
 </html>

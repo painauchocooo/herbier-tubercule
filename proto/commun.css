@@ -2,20 +2,20 @@
    Une page à scène plein écran (Lisière, Insolation, Cabinet) ajoute .flottante à sa nav. */
 :root { --f-titre: "Basteleur", serif; --f-texte: "Ronzino", system-ui, sans-serif; --f-label: "Ronzino", "IBM Plex Mono", sans-serif; }
 /* Encadrés : aucun contour. Un aplat blanc opaque pour lire, un aplat plein pour les boutons. */
-nav.site { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 14px 24px;
-  background: #fff; color: #134FC2; font: 400 15px/1.2 var(--f-label); }
+nav.site { position: sticky; top: 0; z-index: 50; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 64px; padding: 0 1.2vw;
+  background: #fff; color: #134FC2; font: 400 16px/1.2 var(--f-label); }
 nav.site.flottante { position: fixed; left: 0; right: 0; }
-/* Chaque page a sa couleur. Au survol, elle monte sous le mot ; sur la page où l'on est, le mot devient le titre : typo de titre, sur un aplat. */
-nav.site a { --n: #FFE14D; color: inherit; text-decoration: none; padding: 5px 8px; margin: 0 -8px; background: linear-gradient(var(--n) 0 0) 0 100% / 100% 0 no-repeat; transition: background-size .28s cubic-bezier(.2,.9,.3,1), color .15s; }
-nav.site a[href^="collection"] { --n: #C8F03C; } nav.site a[href^="cabinet"] { --n: #F869B9; } nav.site a[href^="carte"] { --n: #FF8A3D; } nav.site a[href^="recits"] { --n: #B79CFF; }
-nav.site a:hover { background-size: 100% 100%; color: #111; text-shadow: none; }
-nav.site a[aria-current="page"] { color: #111; text-shadow: none; background-size: 100% 100%; animation: ici .6s .12s cubic-bezier(.2,.9,.25,1) backwards; }
-nav.site a[aria-current="page"]:not(.marque) { font: 400 21px/18px var(--f-titre); padding: 6px 10px 4px; margin: 0 -2px; }
-@keyframes ici { from { background-size: 0 100%; color: #134FC2; transform: translateY(5px); } 60% { transform: translateY(-3px); } }
-nav.site a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Le menu est une racine : elle traverse la page sous les cinq noms et gonfle en tubercule autour de celui qu'on vise. Celui de la page où
+   l'on est reste gonflé. Chaque page a sa couleur. La racine est dessinée dans menu.js ; sans lui, il reste cinq liens. */
+nav.site .racine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+nav.site .racine .corps { fill: currentColor; } nav.site .racine .poils { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+nav.site a { position: relative; display: flex; justify-content: center; align-items: center; gap: .3em; height: 64px; padding-bottom: 14px; color: inherit; text-decoration: none; white-space: nowrap; transition: color .12s, padding .3s cubic-bezier(.3,1.5,.5,1); }
+nav.site a.gonfle { color: #111; text-shadow: none; padding-bottom: 5px; }   /* le mot descend au cœur du tubercule */
+nav.site a[aria-current="page"]:not(.marque) { font: 400 21px/1.1 var(--f-titre); }
+nav.site a:focus-visible { outline: 0; }
 nav.site .marque { font-weight: 500; letter-spacing: .06em; }
-nav.site .droite { margin-left: auto; }
 nav.site .court { display: none; }
+:root { --herbe: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyNDAnIGhlaWdodD0nMzYnIHNoYXBlLXJlbmRlcmluZz0nY3Jpc3BFZGdlcyc+PHBhdGggZD0nTTAgMjdoM3Y5aC0zek0zIDMwaDN2NmgtM3pNNiAyNGgzdjEyaC0zek05IDNoM3YzM2gtM3pNMTIgMzNoM3YzaC0zek0xNSAzM2gzdjNoLTN6TTE4IDE4aDN2MThoLTN6TTIxIDMzaDN2M2gtM3pNMjQgMjdoM3Y5aC0zek0yNyAxMmgzdjI0aC0zek0zMCAzM2gzdjNoLTN6TTMzIDE4aDN2MThoLTN6TTM2IDMwaDN2NmgtM3pNMzkgMzNoM3YzaC0zek00MiAzM2gzdjNoLTN6TTQ1IDI0aDN2MTJoLTN6TTQ4IDI0aDN2MTJoLTN6TTUxIDMzaDN2M2gtM3pNNTQgMzBoM3Y2aC0zek01NyAzM2gzdjNoLTN6TTYwIDE4aDN2MThoLTN6TTYzIDI0aDN2MTJoLTN6TTY2IDMzaDN2M2gtM3pNNjkgMTJoM3YyNGgtM3pNNzIgMzNoM3YzaC0zek03NSAzMGgzdjZoLTN6TTc4IDNoM3YzM2gtM3pNODEgM2gzdjMzaC0zek04NCAxMmgzdjI0aC0zek04NyAzM2gzdjNoLTN6TTkwIDEyaDN2MjRoLTN6TTkzIDEyaDN2MjRoLTN6TTk2IDI0aDN2MTJoLTN6TTk5IDMzaDN2M2gtM3pNMTAyIDMwaDN2NmgtM3pNMTA1IDMzaDN2M2gtM3pNMTA4IDE4aDN2MThoLTN6TTExMSAzMGgzdjZoLTN6TTExNCAyN2gzdjloLTN6TTExNyAyNGgzdjEyaC0zek0xMjAgMzBoM3Y2aC0zek0xMjMgMThoM3YxOGgtM3pNMTI2IDMzaDN2M2gtM3pNMTI5IDEyaDN2MjRoLTN6TTEzMiAyN2gzdjloLTN6TTEzNSAxOGgzdjE4aC0zek0xMzggM2gzdjMzaC0zek0xNDEgMzBoM3Y2aC0zek0xNDQgMzNoM3YzaC0zek0xNDcgMTJoM3YyNGgtM3pNMTUwIDEyaDN2MjRoLTN6TTE1MyAzaDN2MzNoLTN6TTE1NiAzMGgzdjZoLTN6TTE1OSAyN2gzdjloLTN6TTE2MiAzM2gzdjNoLTN6TTE2NSAxOGgzdjE4aC0zek0xNjggMzNoM3YzaC0zek0xNzEgMTJoM3YyNGgtM3pNMTc0IDMzaDN2M2gtM3pNMTc3IDEyaDN2MjRoLTN6TTE4MCAzMGgzdjZoLTN6TTE4MyAyMWgzdjE1aC0zek0xODYgM2gzdjMzaC0zek0xODkgMThoM3YxOGgtM3pNMTkyIDI0aDN2MTJoLTN6TTE5NSAyN2gzdjloLTN6TTE5OCAyMWgzdjE1aC0zek0yMDEgMTJoM3YyNGgtM3pNMjA0IDIxaDN2MTVoLTN6TTIwNyAyN2gzdjloLTN6TTIxMCAyN2gzdjloLTN6TTIxMyAzMGgzdjZoLTN6TTIxNiAzMGgzdjZoLTN6TTIxOSAzMGgzdjZoLTN6TTIyMiAzM2gzdjNoLTN6TTIyNSAxMmgzdjI0aC0zek0yMjggMjdoM3Y5aC0zek0yMzEgMThoM3YxOGgtM3pNMjM0IDIxaDN2MTVoLTN6TTIzNyAyN2gzdjloLTN6Jy8+PC9zdmc+"); }
 
 /* Titre de page : la typo de titre (--f-titre) ; Bricolage condensée reste réservée à TUBERCULE, sur l'accueil */
 .titre-page { font: 400 clamp(3.2rem, 9vw, 8rem)/.95 var(--f-titre); padding-bottom: .08em; }
@@ -59,7 +59,7 @@ nav.site .court { display: none; }
 @keyframes lame-b { 0%, 50%, 100% { transform: rotate(17deg); } 12%, 34% { transform: rotate(6deg); } 23% { transform: rotate(16deg); } }
 
 @media (max-width: 699px) {
-  nav.site { gap: 4px 12px; padding: 10px 14px; font-size: 12px; } nav.site a { padding: 4px 5px; margin: 0 -5px; }
-  nav.site a[aria-current="page"]:not(.marque) { font-size: 16px; line-height: 14px; padding: 5px 6px 3px; margin: 0 -2px; }
+  nav.site { grid-template-columns: 1.18fr 1fr .9fr 1.08fr .8fr; height: 54px; padding: 0 4px; font-size: 12px; } nav.site a { height: 54px; padding-bottom: 14px; }
+  nav.site a[aria-current="page"]:not(.marque) { font-size: 15px; } nav.site .marque { letter-spacing: .03em; }
   nav.site .long { display: none; } nav.site .court { display: inline; }
 }

@@ -16,7 +16,9 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — Sources et crédits</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="vendor/polices.css">
 <link rel="stylesheet" href="commun.css">
 <style>
@@ -74,5 +76,6 @@ document.getElementById("toxicite").append(...CABINET.filter(p => p.poison).map(
 document.getElementById("wikipedia").append(...CARTE.plantes.filter(p => p.wikipedia && p.wikipedia.lien).map(p => li(
   `<b>${p.nom}</b> — <a href="${p.wikipedia.lien}">« ${p.wikipedia.titre} »</a>`)));
 </script>
+<script src="menu.js"></script>
 </body>
 </html>

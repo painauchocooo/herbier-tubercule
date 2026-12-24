@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png">
 <meta name="claude:search" content="Tubercule, herbier numérique des plantes toxiques. Une promenade 3D tramée en bleu cobalt où l'on cueille des plantes, un bouquet en cyanotype avec une loupe, un cabinet de 16 planches botaniques en risographie bleu et rose qui montre où est le poison, une carte du monde et des récits d'usage. Site interactif en français.">
 <style>
   html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
@@ -65,6 +68,7 @@ function charger(v, nom, y) {
     if (n !== ordre) return f.remove();
     const w = f.contentWindow, d = f.contentDocument;
     if (y) {                                                // retour : on attend que la page ait construit son contenu
+      w.allonger?.(y);                                      // le mur sans fin des récits
       const fin = performance.now() + 6000, reprendre = () => {
         if (n !== ordre) return;
         const pret = d.documentElement.scrollHeight - w.innerHeight >= y && (v.page !== ACCUEIL || d.querySelector("#ruban-points button"));

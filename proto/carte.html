@@ -15,6 +15,9 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png">
 <title>Tubercule — Les territoires</title>
 <link rel="stylesheet" href="vendor/polices.css">
 <link rel="stylesheet" href="commun.css">
@@ -169,5 +172,6 @@ aside.querySelector(".fermer").onclick = () => { aside.classList.remove("ouvert"
 document.querySelector(".zone").addEventListener("transitionend", placer);
 addEventListener("keydown", e => { if (e.key === "Escape") aside.querySelector(".fermer").click(); });
 </script>
+<script src="menu.js"></script>
 </body>
 </html>
