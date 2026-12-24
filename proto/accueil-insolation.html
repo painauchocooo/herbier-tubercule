@@ -20,7 +20,14 @@ addEventListener("click", e => {
 <link rel="stylesheet" href="vendor/polices.css">
 <link rel="stylesheet" href="commun.css">
 <link rel="stylesheet" href="pre.css">
+<script>
+  // venue du jardin : la page se pose, transparente, par-dessus lui (voir relais() dans accueil-insolation.js)
+  try { if (parent !== window && parent.TUB.relais) document.documentElement.className = "relais attend"; } catch { /* page ouverte seule */ }
+</script>
 <style>
+  html.relais, html.relais body, html.relais #plaque { background: none !important; }
+  .accueil > *, nav.site { transition: opacity .9s ease; }
+  html.attend .accueil > *, html.attend nav.site, html.attend .defile { opacity: 0 !important; }
   /* Transition depuis la Lisière (qui s'efface en bleu) : fondu entre documents */
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; }
@@ -41,7 +48,7 @@ addEventListener("click", e => {
 
   /* Navigation : posée à même le papier, sans bandeau. Cobalt sur le blanc, blanche dès que le papier a bleui (body.nuit) ;
      un double cobalt (.loupe-nav) n'apparaît que dans le cercle blanc de la loupe. Fond blanc seulement une fois l'index rangé. */
-  nav.site { background: none; transition: color .4s; }
+  nav.site { background: none; }
   body.nuit nav.site { color: var(--blanc); text-shadow: 0 0 2px var(--cobalt), 0 0 3px var(--cobalt), 0 0 4px var(--cobalt); }   /* le grain du papier s'efface derrière les mots */
   body.range nav.site { background: var(--blanc); }
   body.range.herbe nav.site:not(.loupe-nav) { background: none; color: var(--blanc); text-shadow: 0 0 2px var(--cobalt), 0 0 3px var(--cobalt); transition: none; }   /* l'écran est plein d'herbe */
@@ -188,6 +195,7 @@ addEventListener("click", e => {
   <h1 class="sr">Tubercule, l'Insolation</h1>
   <div class="haut">
   <div class="message">
+    
     <p class="tete" data-a-valider><span class="lie">Rien dans ce bouquet</span> <span class="lie">ne se mange.</span></p>
     <p class="cueillette" id="cueillette"></p>
   </div>
@@ -227,7 +235,7 @@ addEventListener("click", e => {
 
 <nav class="suite" aria-label="La suite">
   <p>La suite</p>
-  <a href="cabinet-regards.html#index">Étudier au Cabinet · les 16 planches →</a>
+  <a href="cabinet-regards.html">Étudier au Cabinet · les 16 planches →</a>
   <a href="carte.html">Situer sur la carte →</a>
   <a href="recits.html">Lire les récits →</a>
 </nav>

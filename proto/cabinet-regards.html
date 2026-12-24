@@ -32,32 +32,10 @@ addEventListener("click", e => {
 
   .plante { position: relative; }
 
-  /* L'ouverture : une seule plante, en très grand, dans un lavis granuleux aux couleurs de ses usages. La liste des seize noms change la plante. */
-  @property --c1 { syntax: "<color>"; inherits: true; initial-value: #F869B9; }
-  @property --c2 { syntax: "<color>"; inherits: true; initial-value: #FFC4E4; }
-  .ouverture { position: relative; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate; transition: --c1 .9s, --c2 .9s;
-    background: radial-gradient(ellipse 40% 60% at 60% 50%, #fff 12%, #fff0 100%),
-      linear-gradient(to bottom, var(--c1) 0, color-mix(in srgb, var(--c1) 45%, #fff) 42%, var(--c2) 76%, #fff 100%); }
-  .ouverture[hidden] { display: none; }
-  nav.site { transition: background .3s; } body.ouverte nav.site { background: none; }   /* la navigation est posée sur le lavis */
-  .ouverture::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grain); mix-blend-mode: soft-light; mask: linear-gradient(#000 80%, #0000); }
-  .entree { position: absolute; left: 24px; top: 76px; width: min(23rem, 34vw); z-index: 3; }
-  .entree h1 { font: 400 clamp(28px, 2.6vw, 44px)/1 var(--f-titre); }
-  .entree p { margin-top: .8rem; font-size: 1rem; }
-  .grande { position: absolute; left: 37vw; width: 45vw; top: 70px; bottom: -1.5vh; z-index: 1; }
-  .grande:focus-visible { outline: none; } .grande:focus-visible img { outline: 2px solid var(--cobalt); }
-  .grande img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transform-origin: 50% 100%; }
-  .nommee { position: absolute; left: 24px; bottom: 6.5vh; width: 38vw; z-index: 2; pointer-events: none; }
-  .nommee .num { font: 500 1rem var(--mono); }
-  .nommee .nom { font: 400 6vw/.92 var(--f-titre); margin: .5rem 0 .7rem -.04em; }
-  .nommee .nom .mot { display: inline-block; white-space: nowrap; } .nommee .nom i { display: inline-block; font-style: normal; }
-  .nommee .latin { font-size: clamp(18px, 1.6vw, 27px); }
-  .noms { list-style: none; position: absolute; right: 24px; top: 50%; transform: translateY(-48%); padding: 0; z-index: 3; }
-  .noms a { display: block; width: max-content; margin-left: auto; font: 400 clamp(15px, 2.5vh, 25px)/1.18 var(--f-titre); color: var(--cobalt); text-decoration: none; padding: .2em .45em .16em;
-    background: linear-gradient(var(--cobalt) 0 0) 100% 0 / 0 100% no-repeat; transition: background-size .25s cubic-bezier(.2,.9,.3,1), color .15s; }
-  .noms a[aria-current="true"] { background-size: 100% 100%; color: #fff; }
-  .noms a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-  #cabinet { display: flex; flex-direction: column; } .plante { flex: none; }   /* la plante choisie à l'ouverture passe en premier : on défile droit dans son histoire */
+  /* On entre directement sur une plante, tirée au hasard ; les quinze autres suivent (order, posé par le script). */
+  #cabinet { display: flex; flex-direction: column; } .plante { flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .calque .mini { position: absolute; inset: 0; transform-origin: 50% 100%; }
   .voisins { display: flex; justify-content: space-between; gap: .6rem; font: 500 .82rem var(--mono); border-top: 1px solid var(--encre); padding-top: .6rem; }
   .voisins a { color: inherit; } .voisins a:not([href]) { visibility: hidden; }
   .astuce { display: none; font: .72rem var(--mono); color: var(--encre); }
@@ -82,6 +60,7 @@ addEventListener("click", e => {
 
   /* Sommaire des regards */
   .sommaire { list-style: none; padding: .5rem 0 0; margin-top: auto; border-top: 1px solid var(--encre); overflow-y: auto; min-height: 0; }
+  .sommaire[hidden] + .depli { margin-top: auto; }
   .sommaire button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: .6rem; width: 100%; padding: .16rem 0; font-size: .8rem; color: var(--encre); }
   .sommaire button span { font: .72rem/1.75 var(--mono); }
   .sommaire button[aria-current="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
@@ -109,7 +88,7 @@ addEventListener("click", e => {
   .point::before { inset: 0; border: 1px solid var(--encre); box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; transform: scale(2.4); opacity: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s; }
   .point::after { inset: 6px; background: var(--c, var(--encre)); box-shadow: 0 0 0 1px var(--encre); transform: scale(0); transition: transform .35s .1s cubic-bezier(.3,1.6,.5,1); }
   .point.on::before { transform: scale(1); opacity: 1; } .point.on::after { transform: scale(1); }
-  .note { position: absolute; width: 280px; z-index: 3; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s; }
+  .note { position: absolute; width: 280px; z-index: 7; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s; }
   .note.on { opacity: 1; transform: none; transition: opacity .5s .4s, transform .6s .4s cubic-bezier(.2,.8,.2,1); }
   .note h3 { font: 400 1.6rem/1 var(--f-titre); margin-bottom: .55rem; }
   .note p { font-size: .95rem; line-height: 1.4; }
@@ -135,11 +114,8 @@ addEventListener("click", e => {
   /* La loupe : un cercle qui suit la souris quand la caméra est posée */
   .vue { -webkit-touch-callout: none; user-select: none; }
   .loupe { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); pointer-events: none; z-index: 6; opacity: 0; transition: opacity .15s; }
-  .loupe::before { content: ""; position: absolute; inset: -14px;   /* quatre repères, comme sur le bouquet */
-    background: linear-gradient(var(--cobalt) 0 0) 50% 0 / 1px 10px, linear-gradient(var(--cobalt) 0 0) 50% 100% / 1px 10px,
-      linear-gradient(var(--cobalt) 0 0) 0 50% / 10px 1px, linear-gradient(var(--cobalt) 0 0) 100% 50% / 10px 1px; background-repeat: no-repeat; }
   .loupe.on, .loupe-note.on, .legende.on { opacity: 1; }
-  .loupe canvas { position: relative; width: 100%; height: 100%; display: block; border-radius: 50%; box-shadow: 0 0 0 2px var(--cobalt); }
+  .loupe canvas { position: relative; width: 100%; height: 100%; display: block; }
   /* légende : pastille hors du cercle, ne liste que ce qui est sous le cercle */
   .legende { position: absolute; left: 0; top: 0; width: var(--d); z-index: 6; pointer-events: none; opacity: 0; transition: opacity .15s;
     display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; font: 500 .82rem var(--mono); }
@@ -161,10 +137,6 @@ addEventListener("click", e => {
     .cartel h2 { font-size: 2rem; } .fiche, .chapeau, .usages, .sommaire, .depli, .ou, .mode, svg.trait, .loupe-note { display: none; } .cartel h2 { margin: .2rem 0 .3rem; }
     .note { left: 1.2rem !important; right: 1.2rem; top: auto !important; bottom: 1.2rem; width: auto; }
     .astuce { display: block; }
-    .entree { left: 16px; right: 16px; top: 56px; width: auto; } .entree p { font-size: .92rem; margin-top: .4rem; }
-    .grande { left: 8vw; width: 84vw; top: 180px; bottom: 232px; }
-    .nommee { left: 16px; right: 16px; width: auto; bottom: 66px; } .nommee .nom { margin: .2rem 0 .3rem; }
-    .noms { left: 0; right: 0; top: auto; bottom: 12px; transform: none; display: flex; overflow-x: auto; padding: 0 12px; scrollbar-width: none; } .noms a { font-size: 17px; white-space: nowrap; }
   }
 </style>
 </head>
@@ -176,19 +148,10 @@ addEventListener("click", e => {
   <a href="carte.html"><span class="long">Les </span>Territoires</a>
   <a href="recits.html"><span class="long">Les </span>Récits</a>
 </nav>
-<header class="ouverture" id="index">
-  <div class="entree">
-  <h1>Le Cabinet</h1>
-  <p data-a-valider>Seize plantes toxiques. Faites défiler pour vous approcher de chaque organe ; passez la loupe sur la planche pour voir où est le poison.</p>
-  </div>
-  <a class="grande" id="grande"></a>
-  <div class="nommee" aria-live="polite"><p class="num"></p><p class="nom"></p><p class="latin"></p></div>
-  <ol class="noms" id="planches"></ol>
-</header>
+<h1 class="sr">Le Cabinet</h1>
 <main id="cabinet"></main>
 
 <script src="donnees.js"></script>
-<script src="mot.js"></script>
 <script>
 const USAGES = { empoisonner: "Empoisonner", soigner: "Soigner", fabriquer: "Fabriquer", celebrer: "Célébrer", parfumer: "Parfumer", nourrir: "Nourrir" };
 const PAR_REGARD = 100;   // vh de scroll par regard
@@ -214,9 +177,7 @@ function regardsDe(p) {
   ];
 }
 
-if (forcage != null) document.getElementById("index").hidden = true;   // captures ?r= : la première plante en haut de page
-document.getElementById("planches").append(...LISTE.map(p => el("li", "", `<a href="#${p.slug}">${p.nom}</a>`)));
-
+const voisin = (i, d) => LISTE[(i + d + LISTE.length) % LISTE.length];   // la dernière mène à la première
 const plantes = LISTE.map((p, i) => {
   const R = regardsDe(p);
   const sec = el("section", "plante"); sec.id = p.slug; sec.style.height = `${R.length * PAR_REGARD}vh`;
@@ -245,7 +206,7 @@ const plantes = LISTE.map((p, i) => {
     <details class="depli"><summary>Planche d'origine</summary>
       <figure class="origine"><button type="button" aria-label="Agrandir la planche d'origine"><img src="${source}" alt="Planche d'origine : ${p.nom}" loading="lazy"></button>
       <figcaption>${p.credit ? `${p.credit.auteur || ""}<br><a href="${p.credit.source}">source</a> — ${p.credit.licence}` : ""}</figcaption></figure></details>
-    <p class="voisins"><a ${i ? `href="#${LISTE[i - 1].slug}"` : ""}>← ${i ? LISTE[i - 1].nom : ""}</a><a href="#index">Index</a><a ${i < LISTE.length - 1 ? `href="#${LISTE[i + 1].slug}"` : ""}>${i < LISTE.length - 1 ? LISTE[i + 1].nom : ""} →</a></p>`);
+    <p class="voisins"><a href="#${voisin(i, -1).slug}">← ${voisin(i, -1).nom}</a><a href="collection.html">Index</a><a href="#${voisin(i, 1).slug}">${voisin(i, 1).nom} →</a></p>`);
   scene.append(vue, cartel);
   sec.append(scene); document.getElementById("cabinet").append(sec);
   scene.querySelectorAll(".sommaire button").forEach(b => b.onclick = () => {
@@ -267,7 +228,7 @@ function camera(P, a, b, t) {
   const z = Math.exp(mix(Math.log(a.z), Math.log(b.z), t));       // zoom en log : mouvement régulier
   const x = mix(a.x, b.x, t) / 100, y = mix(a.y, b.y, t) / 100;
   for (const [src, { c, img }] of Object.entries(P.calques)) {
-    const r = img.naturalWidth / img.naturalHeight || 1;
+    const r = img.naturalWidth / img.naturalHeight || P.ratio || 1;
     const w = Math.min(W * 0.82, H * 0.84 * r), h = w / r;
     c.style.width = w + "px"; c.style.height = h + "px";
     c.style.transform = `translate(${W / 2 - x * w * z}px, ${H / 2 - y * h * z}px) scale(${z})`;
@@ -320,7 +281,7 @@ function annoter(P, k) {
 function maj() {
   for (const P of plantes) {
     const rect = P.sec.getBoundingClientRect();
-    if (rect.bottom < -3 * innerHeight || rect.top > 4 * innerHeight) { P.cache = null; P.couches = null; continue; }   // loin : on libère la mémoire
+    if (rect.bottom < -3 * innerHeight || rect.top > 4 * innerHeight) { P.cache = null; continue; }   // loin : on libère la mémoire
     if (rect.bottom < -innerHeight || rect.top > 2 * innerHeight) continue;
     if (!P.cache && !P.enPrepa) prechauffer(P);
     const n = P.R.length;
@@ -344,16 +305,12 @@ function maj() {
   }
 }
 // ——— La loupe ———
-// Même loupe que sur le bouquet : les couleurs de la riso, fondues, sans trame ni motif.
-// Mode poison : un voile de couleur pleine par-dessous (rose pâle = toxique, rose franc = très concentré, acide = non toxique)
-// (masque images/poison : 0 = hors plante ou non documenté, 64 = dit non toxique, 128 = toxique, 255 = très concentré).
-// Mode origine : la planche d'origine recalée (data/recalage.json). Sur le regard « La planche », toujours le poison.
-// Les masques sont lus une fois par plante, au repos après le chargement de la riso ; chaque mousemove ne fait que quelques drawImage.
-const GROS = 1.6, MAXC = 1400, ROSE = "#F869B9", ACIDE = "#C8F03C";
+// Les masques du poison (images/poison : 0 = hors plante ou non documenté, 64 = dit non toxique, 128 = toxique, 255 = très concentré)
+// sont lus une fois par plante, au repos ; ils ne servent qu'à l'étiquette sous la loupe. Mode origine : la planche d'origine recalée.
+const GROS = 1.6, MAXC = 1400;
 const NOMS = { 2: "très concentré", 1: "toxique", 0: "non toxique", 3: "non documenté" };
-const diam = () => matchMedia("(max-width: 820px)").matches ? 170 : 260;
+const diam = () => matchMedia("(max-width: 820px)").matches ? 200 : 280;   // comme sur le bouquet
 const toile = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const VOILES = [[1, ROSE, .4], [2, ROSE, 1], [0, ACIDE, .8]];   // niveau du masque, couleur, force
 
 function preparer(P) {                     // une seule fois : alpha grossier (« sur la plante ? ») + niveau par pixel + 3 masques
   if (P.cache) return P.cache;
@@ -371,7 +328,7 @@ function preparer(P) {                     // une seule fois : alpha grossier (�
   const c2 = toile(Math.max(1, w >> 1), Math.max(1, h >> 1)), c4 = toile(Math.max(1, w >> 2), Math.max(1, h >> 2));
   c2.getContext("2d").drawImage(c, 0, 0, c2.width, c2.height); c4.getContext("2d").drawImage(c2, 0, 0, c4.width, c4.height);
   const B = c4.getContext("2d").getImageData(0, 0, c4.width, c4.height).data, w4 = c4.width;
-  P.cache = { q, w, h, grille, gw, CELL, niveaux: null, lv: null };
+  P.cache = { q, w, h, grille, gw, CELL, lv: null };
   const src = P.p.poison && P.p.poison.masque;
   if (src) {
     const m = new Image(); m.src = src;
@@ -379,14 +336,12 @@ function preparer(P) {                     // une seule fois : alpha grossier (�
       if (!P.cache) return;                                                   // plante libérée entre-temps (trop loin du viewport)
       g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false; g.drawImage(m, 0, 0, w, h);
       const M = g.getImageData(0, 0, w, h).data, lv = new Uint8Array(w * h).fill(255);
-      const niv = [0, 1, 2].map(() => new ImageData(w, h)), vus = new Set();
       for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
         if (B[(((y >> 2) * w4) + (x >> 2)) * 4 + 3] < 128) continue;            // hors du trait : ni poison ni « non documenté »
         const v = M[i * 4], n = v > 192 ? 2 : v > 96 ? 1 : v > 32 ? 0 : 3;     // 3 = sur la plante, non documenté
-        lv[i] = n; if (n < 3) { niv[n].data[i * 4 + 3] = 255; vus.add(n); }
+        lv[i] = n;
       }
       P.cache.lv = lv;
-      P.cache.niveaux = niv.map((d, n) => { if (!vus.has(n)) return null; const t = toile(w, h); t.getContext("2d").putImageData(d, 0, 0); return t; });
       if (P.souris) dessinerLoupe(P);
     };
   }
@@ -428,71 +383,54 @@ function surPlante(C, X, Y, rayon) {
 
 function cacherLoupe(P) { for (const e of [P.loupe, P.lnote, P.leg]) e.classList.remove("on"); P.vue.classList.remove("appui"); P.vue.style.cursor = ""; }
 
+// La loupe du bouquet, à l'identique : un rond qui suit la souris avec un léger retard, s'ouvre sur la plante (grossie ×1,6, dans sa
+// version HD) et se referme en petit cercle vide ailleurs. Aucun voile ni flou : le poison se lit dans l'étiquette dessous.
 function dessinerLoupe(P) {
-  const s = P.souris, C = s && preparer(P), r = s && versRiso(P, s.x, s.y);
-  if (!C || !r || !surPlante(C, r.X, r.Y, diam() / 2 * 0.85 / (r.k * GROS))) return cacherLoupe(P);
-  const W = P.vue.clientWidth, H = P.vue.clientHeight, regard = P.R[P.pose] || { img: P.p.image };   // en transition : pas de regard posé
-  const noteDroite = P.note.offsetLeft + P.note.offsetWidth / 2 > W / 2;   // lu avant toute écriture de style
-  // tout est dessiné à taille réelle sur une toile plus fine (plan), puis vu à travers une goutte de verre (mot.js) : pas de disque blanc
-  const D = diam(), dpr = devicePixelRatio || 1, cv = P.loupe.firstChild, taille = Math.round(D * dpr), N = Math.round(taille * GROS), fin = dpr * GROS;
-  const plan = P.plan || (P.plan = toile(N, N)), ctx = plan.getContext("2d"); if (plan.width !== N) plan.width = plan.height = N;
-  if (cv.width !== taille) { cv.width = cv.height = taille; P.loupe.style.setProperty("--d", D + "px"); P.leg.style.setProperty("--d", D + "px"); }
-  const demi = D / 2 / r.k, x0 = r.X - demi, y0 = r.Y - demi, cote = 2 * demi;
-  const riso = P.calques[P.p.image].img, rc = P.p.recalage;
-  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, N, N);
-  const poison = modeLoupe === "poison" || regard.img !== P.p.image;   // sur « La planche », l'origine serait un simple zoom
+  const s = P.souris, C = s && preparer(P);
+  if (!C) { P.l = null; cancelAnimationFrame(P.rafLoupe); return cacherLoupe(P); }
+  const W = P.vue.clientWidth, H = P.vue.clientHeight, D = diam(), R = D / 2, direct = CALME || s.doigt;
+  const l = P.l || (P.l = { x: s.x, y: s.y, n: direct ? 1 : 0 });
+  l.x += (s.x - l.x) * (direct ? 1 : .2); l.y += (s.y - l.y) * (direct ? 1 : .2);
+  const r = versRiso(P, l.x, l.y), dessus = r && surPlante(C, r.X, r.Y, R * .6 / r.k) ? 1 : 0;
+  l.n += (dessus - l.n) * (direct ? 1 : .17); if (Math.abs(dessus - l.n) < .004) l.n = dessus;
+  if (l.n !== dessus || Math.hypot(s.x - l.x, s.y - l.y) > .4) { cancelAnimationFrame(P.rafLoupe); P.rafLoupe = requestAnimationFrame(() => dessinerLoupe(P)); }
+  const regard = P.R[P.pose] || { img: P.p.image }, noteDroite = P.note.offsetLeft + P.note.offsetWidth / 2 > W / 2;   // lu avant toute écriture de style
+  const dpr = devicePixelRatio || 1, cv = P.loupe.firstChild, g = cv.getContext("2d"), T = D + 4, N = Math.round(T * dpr);
+  if (cv.width !== N) { cv.width = cv.height = N; P.loupe.style.setProperty("--d", T + "px"); P.leg.style.setProperty("--d", D + "px"); }
+  const riso = P.calques[P.p.image].img, rc = P.p.recalage, rayon = R * (.15 + .85 * l.n);
+  g.setTransform(dpr, 0, 0, dpr, T / 2 * dpr, T / 2 * dpr); g.clearRect(-T, -T, 2 * T, 2 * T);          // origine : le centre du rond
   let legende = [];
-  if (!poison && rc) {
-    ctx.drawImage(P.calques["../images/cabinet/" + P.p.slug + ".jpg"].img, rc.s * x0 + rc.dx, rc.s * y0 + rc.dy, rc.s * cote, rc.s * cote, 0, 0, N, N);
-    legende = ["planche d'origine"];
-  } else if (!poison) {
-    ctx.drawImage(riso, x0, y0, cote, cote, 0, 0, N, N);
-    legende = ["origine non recalée"];
-  } else {
-    const couche = n => { const c = (P.couches || (P.couches = []))[n] || (P.couches[n] = toile(N, N)); if (c.width !== N) c.width = c.height = N; return c; };
-    for (const [n, teinte, force] of C.niveaux ? VOILES : []) {
-      if (!C.niveaux[n]) continue;
-      const g = couche(n).getContext("2d");
-      g.globalCompositeOperation = "source-over"; g.fillStyle = teinte; g.fillRect(0, 0, N, N);
-      g.globalCompositeOperation = "destination-in"; g.filter = `blur(${2 * fin}px)`;   // bords fondus : pas de pixels du masque
-      g.drawImage(C.niveaux[n], x0 * C.q, y0 * C.q, cote * C.q, cote * C.q, 0, 0, N, N); g.filter = "none";
-      ctx.globalAlpha = force; ctx.drawImage(couche(n), 0, 0); ctx.globalAlpha = 1;
-    }
-    // la version 1200 px (celle du bouquet) : la trame d'impression y est fondue, il ne reste que les couleurs
-    const web = P.web && P.web.naturalWidth ? P.web : riso, f = web.naturalWidth / riso.naturalWidth;
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    const encre = couche(3), g = encre.getContext("2d");
-    g.globalCompositeOperation = "source-over"; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, N, N);
-    g.drawImage(web, x0 * f, y0 * f, cote * f, cote * f, 0, 0, N, N);
-    g.globalAlpha = .15; g.drawImage(web, x0 * f, y0 * f, cote * f, cote * f, 2 * fin, 0, N, N);   // défaut de calage
-    // très concentré et non toxique : l'encre s'éclaircit vers la couleur du voile, sinon rose × cobalt donne un violet presque noir
-    g.globalCompositeOperation = "screen";
-    if (C.niveaux) for (const [n, force] of [[2, .5], [0, .8]]) if (C.niveaux[n]) { g.globalAlpha = force; g.drawImage(couche(n), 0, 0); }
-    g.globalAlpha = 1;
-    ctx.globalCompositeOperation = "multiply"; ctx.drawImage(encre, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    const ici = presents(C, r.X, r.Y, demi);
-    legende = [2, 1, 0, 3].filter(n => ici.has(n)).map(n =>
+  if (r && l.n > .02) {
+    const k = r.k * GROS, demi = R / k, x0 = r.X - demi, y0 = r.Y - demi, cote = 2 * demi, poison = modeLoupe === "poison" || regard.img !== P.p.image;
+    g.save(); g.beginPath(); g.arc(0, 0, rayon, 0, Math.PI * 2); g.clip();
+    g.globalAlpha = Math.min(1, l.n * 1.6); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.fillStyle = "#fff"; g.fillRect(-R, -R, D, D);                                                      // le blanc de la page
+    if (!poison && rc) g.drawImage(P.calques["../images/cabinet/" + P.p.slug + ".jpg"].img, rc.s * x0 + rc.dx, rc.s * y0 + rc.dy, rc.s * cote, rc.s * cote, -R, -R, D, D);
+    else if (riso.complete) g.drawImage(riso, x0, y0, cote, cote, -R, -R, D, D);
+    else { const f = P.web.naturalWidth / riso.naturalWidth; g.drawImage(P.web, x0 * f, y0 * f, cote * f, cote * f, -R, -R, D, D); }
+    g.restore();
+    const ici = poison ? presents(C, r.X, r.Y, demi) : null;
+    legende = !poison ? [rc ? "planche d'origine" : "origine non recalée"] : [2, 1, 0, 3].filter(n => ici.has(n)).map(n =>
       `<i class="n${n}"></i>${NOMS[n]}${n === 0 && P.p.poison.sain.length ? " (" + P.p.poison.sain.join(", ") + ")" : ""}`);
   }
-  const vitre = cv.getContext("2d"); vitre.clearRect(0, 0, taille, taille); bulle(vitre, plan, taille / 2, taille / 2, taille / 2, GROS);
-  // position : au doigt, au-dessus (ou à côté si pas la place) ; toujours dans la vue
-  let ox = s.x - D / 2, oy = s.y - D / 2;
+  g.lineWidth = 2; g.strokeStyle = "#134FC2"; g.beginPath(); g.arc(0, 0, rayon - 1, 0, Math.PI * 2); g.stroke();
+  // position : centrée sur la souris ; au doigt, au-dessus (ou à côté si pas la place), toujours dans la vue
+  let ox = l.x - R, oy = l.y - R;
   if (s.doigt) {
     oy = s.y - D * 1.25;
-    if (oy < 0) { oy = s.y - D / 2; ox = s.x < W / 2 ? s.x + 40 : s.x - 40 - D; }
+    if (oy < 0) { oy = s.y - R; ox = s.x < W / 2 ? s.x + 40 : s.x - 40 - D; }
+    ox = Math.max(0, Math.min(W - D, ox)); oy = Math.max(0, Math.min(H - D, oy));
   }
-  ox = Math.max(0, Math.min(W - D, ox)); oy = Math.max(0, Math.min(H - D, oy));
-  P.loupe.style.transform = `translate(${ox}px, ${oy}px)`;
+  P.loupe.style.transform = `translate(${ox - 2}px, ${oy - 2}px)`;
   P.loupe.classList.add("on"); P.vue.classList.toggle("appui", !!s.doigt); P.vue.style.cursor = "none";
-  const html = legende.map(t => `<span>${t}</span>`).join("");
-  if (P.leg.innerHTML !== html) { P.leg.innerHTML = html; P.legH = null; }
-  const lh = P.legH ?? (P.legH = P.leg.offsetHeight), dessous = oy + D + 6 + lh <= H, dessus = oy - 6 - lh >= 0;
-  P.leg.style.transform = `translate(${ox}px, ${(s.doigt ? !dessus && dessous : dessous || !dessus) ? oy + D + 6 : oy - 6 - lh}px)`;
-  P.leg.classList.toggle("on", legende.length > 0);
+  const ouverte = dessus && l.n > .6, html = legende.map(x => `<span>${x}</span>`).join("");
+  if (ouverte && P.leg.innerHTML !== html) { P.leg.innerHTML = html; P.legH = null; }
+  const lh = P.legH ?? (P.legH = P.leg.offsetHeight), dessous = oy + D + 6 + lh <= H, haut = oy - 6 - lh >= 0;
+  P.leg.style.transform = `translate(${ox}px, ${(s.doigt ? !haut && dessous : dessous || !haut) ? oy + D + 6 : oy - 6 - lh}px)`;
+  P.leg.classList.toggle("on", !!ouverte && legende.length > 0);
   // la note de l'organe le plus proche (notes sans usage : les anecdotes ne sont pas des organes)
   const organes = P.p.notes.filter(n => !n.usage), d = n => Math.hypot(n.x / 100 * riso.naturalWidth - r.X, n.y / 100 * riso.naturalHeight - r.Y);
-  const proche = organes.length && organes.reduce((a, n) => d(n) < d(a) ? n : a);
+  const proche = ouverte && organes.length && organes.reduce((a, n) => d(n) < d(a) ? n : a);
   if (!proche || proche.titre === regard.titre) { P.lnote.classList.remove("on"); return; }   // aucune, ou déjà posée par le regard
   if (P.lnote.dataset.t !== proche.titre) { P.lnote.dataset.t = proche.titre; P.lnote.innerHTML = `<h4>${proche.titre}</h4><p>${proche.texte}</p>`; P.lnoteH = P.lnote.offsetHeight; }
   // du côté opposé à la note du regard ; de l'autre si elle ne tient pas
@@ -563,75 +501,39 @@ if (Q.get("loupe") && plantes[0]) {                                 // test : lo
   addEventListener("load", poser); setTimeout(poser, 1500);
 }
 
-const surLavis = () => document.body.classList.toggle("ouverte", forcage == null && scrollY < innerHeight - 90);
-addEventListener("scroll", () => { maj(); surLavis(); }, { passive: true }); surLavis();
+addEventListener("scroll", maj, { passive: true });
+// Sommaire : affiché seulement s'il y a la place d'au moins quatre lignes, sinon il était coupé en pleine ligne
+const placerSommaires = () => plantes.forEach(P => { const l = P.scene.querySelector(".sommaire"); l.hidden = false; l.hidden = l.clientHeight < Math.min(l.scrollHeight, 96); });
+addEventListener("resize", placerSommaires); document.fonts.ready.then(placerSommaires);
 addEventListener("resize", () => { plantes.forEach(P => P.pose = undefined); maj(); });
 document.fonts.ready.then(() => { plantes.forEach(P => P.pose = undefined); maj(); });
 maj();
 
-// ——— L'ouverture ———
-if (forcage == null) {
-  const ouv = document.getElementById("index"), grande = document.getElementById("grande"), liens = [...document.querySelectorAll("#planches a")];
-  const [num, nom, latin] = ouv.querySelectorAll(".nommee > p"), web = (s, n = "") => `../images/riso/web/${s}${n}.webp`;
-  const LAVIS = { empoisonner: "#F869B9", soigner: "#C8F03C", fabriquer: "#8FB0FF", celebrer: "#FF8A3D", parfumer: "#B79CFF", nourrir: "#FFE14D" };
-  // le grain du lavis, comme une encre de risographie : un petit carreau de bruit répété
-  const c = toile(220, 220), g = c.getContext("2d"), im = g.createImageData(220, 220);
-  for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.random() < .5 ? 0 : 255; im.data[i + 3] = Math.random() * 120; }
-  g.putImageData(im, 0, 0); ouv.style.setProperty("--grain", `url(${c.toDataURL()})`);
-  const metre = toile(1, 1).getContext("2d");
-  let ici = -1;
-  const ajuster = () => {                                                   // le nom prend toute la largeur libre, mot par mot
-    metre.font = `400 100px ${getComputedStyle(nom).fontFamily}`;
-    const l = Math.max(...LISTE[ici].nom.split(/(?<=-)| /).map(m => metre.measureText(m).width)) / 100, petit = innerWidth <= 820;
-    nom.style.fontSize = Math.min(petit ? 50 : innerWidth * .1, (petit ? innerWidth - 40 : innerWidth * .355) / l, innerHeight * .17) + "px";
-  };
-  function choisir(i) {
-    if (i === ici) return;
-    const p = LISTE[i], premiere = ici < 0; ici = i;
-    liens.forEach((a, k) => a.setAttribute("aria-current", String(k === i)));
-    if (innerWidth <= 820) { const a = liens[i], l = a.closest("ol"); l.scrollLeft = a.offsetLeft - (l.clientWidth - a.offsetWidth) / 2; }
-    grande.href = "#" + p.slug; grande.setAttribute("aria-label", p.nom);
-    num.textContent = `N° ${String(i + 1).padStart(4, "0")}`; latin.textContent = p.latin; nom.setAttribute("aria-label", p.nom);
-    let n = 0; nom.innerHTML = p.nom.split(/(?<=-)| /).map((m, k, l) => `<span class="mot" aria-hidden="true">${[...m].map(x => `<i style="--i:${n++}">${x}</i>`).join("")}</span>${/-$/.test(m) ? "<wbr>" : " "}`).join("");
-    ajuster();
-    const us = [...new Set(p.notes.map(q => q.usage).filter(Boolean))], u = ["soigner", "fabriquer", "parfumer", "nourrir", "celebrer"].find(q => us.includes(q));
-    ouv.style.setProperty("--c1", LAVIS[u || "empoisonner"]); ouv.style.setProperty("--c2", u ? "#F9A3D3" : "#FFC4E4");
-    // l'ancienne plante rentre en terre, la nouvelle pousse
-    const vieille = grande.lastElementChild, img = el("img"); img.alt = ""; img.src = web(p.slug, "-600");
-    const hd = new Image(); hd.onload = () => { img.src = hd.src; }; hd.src = web(p.slug);
-    grande.append(img);
-    if (!CALME) {
-      if (vieille) { vieille.getAnimations().forEach(a => a.cancel()); vieille.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(30%) rotate(-5deg) scale(.9)", opacity: 0 }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished.then(() => vieille.remove(), () => vieille.remove()); }
-      img.animate([{ transform: `translateY(${premiere ? 26 : 45}%) rotate(7deg) scale(.86)`, opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "translateY(-1.5%) rotate(-1.6deg)", offset: .7 }, { transform: "none" }], { duration: 850, easing: "cubic-bezier(.2,.8,.3,1)" });
-      img.animate([{ transform: "rotate(0) skewX(0)" }, { transform: "rotate(1.1deg) skewX(-.7deg)" }, { transform: "rotate(0) skewX(0)" }, { transform: "rotate(-1.1deg) skewX(.7deg)" }, { transform: "rotate(0) skewX(0)" }], { delay: 850, duration: 7000, iterations: Infinity, easing: "ease-in-out" });
-      nom.querySelectorAll("i").forEach((x, k) => x.animate([{ transform: "translateY(.7em) rotate(9deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, delay: 60 + k * 24, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "backwards" }));
-    } else if (vieille) vieille.remove();
-    plantes.forEach((P, k) => { P.sec.style.order = (k - i + LISTE.length) % LISTE.length; });
-    maj();
+// ——— L'entrée ———
+// Une plante au hasard, jamais deux fois de suite la même ; au retour arrière, on retrouve celle qu'on avait quittée.
+if (forcage == null && LISTE.length > 1) {
+  const CLE = "tubercule.cabinet", lue = (() => { try { return sessionStorage.getItem(CLE); } catch { return null; } })(), avant = LISTE.findIndex(p => p.slug === lue);
+  let retour = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  try { if (parent !== window && parent.TUB) retour = parent.TUB.retour; } catch { /* page ouverte seule */ }
+  const lien = LISTE.findIndex(p => "#" + p.slug === location.hash);
+  let i = lien >= 0 ? lien : avant;
+  if (lien < 0 && !(retour && avant >= 0)) { i = Math.floor(Math.random() * (LISTE.length - (avant >= 0 ? 1 : 0))); if (avant >= 0 && i >= avant) i++; }
+  try { sessionStorage.setItem(CLE, LISTE[i].slug); } catch { /* stockage bloqué */ }
+  plantes.forEach((P, k) => { P.sec.style.order = (k - i + LISTE.length) % LISTE.length; });
+  // elle pousse aussitôt dans sa version légère, le temps que la planche HD arrive
+  const P = plantes[i], hd = P.calques[P.p.image], mini = el("img", "mini"); hd.img.loading = "eager";
+  if (!retour && !(hd.img.complete && hd.img.naturalWidth && CALME)) {
+    hd.img.style.opacity = 0; mini.alt = "";
+    const montrer = () => { hd.img.style.opacity = ""; mini.remove(); };
+    mini.onerror = montrer;
+    mini.onload = () => {
+      P.ratio = mini.naturalWidth / mini.naturalHeight; hd.c.append(mini); maj();
+      const pousse = CALME ? Promise.resolve() : mini.animate([{ transform: "translateY(16%) rotate(5deg) scale(.88)", opacity: 0 }, { opacity: 1, offset: .35 }, { transform: "translateY(-1.2%) rotate(-1.2deg)", offset: .72 }, { transform: "none" }], { duration: 950, easing: "cubic-bezier(.2,.8,.3,1)" }).finished;
+      Promise.allSettled([pousse, hd.img.decode()]).then(montrer);
+    };
+    mini.src = `../images/riso/web/${P.p.slug}-600.webp`;
   }
-  // un clic fait glisser jusqu'à l'histoire de la plante
-  let trajet = 0;
-  const entrer = () => {
-    const y0 = scrollY, but = ouv.offsetHeight, t0 = performance.now(); cancelAnimationFrame(trajet);
-    const pas = t => { const q = CALME ? 1 : Math.min(1, (t - t0) / 850); scrollTo({ top: y0 + (but - y0) * ease(q), behavior: "instant" }); if (q < 1) trajet = requestAnimationFrame(pas); };
-    trajet = requestAnimationFrame(pas);
-  };
-  for (const n of ["wheel", "touchstart"]) addEventListener(n, () => cancelAnimationFrame(trajet), { passive: true });
-  let doigt = false;
-  liens.forEach((a, i) => {
-    a.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") choisir(i); });
-    a.addEventListener("focus", () => { if (a.matches(":focus-visible")) choisir(i); });
-    a.addEventListener("pointerdown", e => { doigt = e.pointerType !== "mouse"; });
-    a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const deja = i === ici; choisir(i); if (!doigt || deja) entrer(); doigt = false; });
-  });
-  grande.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); entrer(); });
-  addEventListener("keydown", e => {
-    if (scrollY > innerHeight * .4 || e.altKey || e.ctrlKey || e.metaKey) return;
-    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); choisir((ici + d + LISTE.length) % LISTE.length); }
-  });
-  addEventListener("resize", ajuster); document.fonts.ready.then(ajuster);
-  choisir(0);
-  (window.requestIdleCallback || setTimeout)(() => LISTE.forEach(p => { new Image().src = web(p.slug, "-600"); }));
+  maj();
 }
 </script>
 </body>

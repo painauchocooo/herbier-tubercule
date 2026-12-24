@@ -28,16 +28,15 @@ addEventListener("click", e => {
   .legende { font: 400 12px/1.35 var(--mono); }
   /* Les seize plantes côte à côte : le pré est plus large que l'écran, il se parcourt de gauche à droite */
   .autres { position: relative; }
-  .autres h1 { margin-bottom: -80px; }   /* la liste commence plus haut que les plantes : arrosées, elles ont la place de grandir */
-  ol.petite { overflow-x: auto; overflow-y: hidden; position: relative; padding-top: 80px; }
-  ol.petite li { flex: 0 0 clamp(150px, 12.4vw, 250px); }
+  ol.petite { flex: none; overflow-x: auto; overflow-y: hidden; position: relative; }
+  ol.petite li { flex: 0 0 clamp(180px, 16.6vw, 340px); }
   .pas { position: absolute; bottom: 0; z-index: 6; width: 110px; height: 104px; padding: 0 22px; border: 0; background: linear-gradient(to left, var(--cobalt) 62%, #134FC200); color: var(--blanc); cursor: pointer; transition: opacity .2s, transform .15s; }
   .pas svg { width: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; display: block; transition: transform .2s; }
   .pas:hover { color: var(--rose); } .pas[disabled] { opacity: 0; pointer-events: none; }
   .pas:focus-visible { outline: 2px solid var(--blanc); }
   #plus { right: 0; } #plus svg { margin-left: auto; } #plus:hover svg { transform: translateX(6px); }
   #moins { left: 0; background: linear-gradient(to right, var(--cobalt) 62%, #134FC200); } #moins svg { transform: scaleX(-1); } #moins:hover svg { transform: translateX(-6px) scaleX(-1); }
-  @media (max-width: 699px) { ol.petite li { flex-basis: 124px; } .pas { display: none; } nav.site { gap: 4px 11px; } }
+  @media (max-width: 699px) { ol.petite li { flex-basis: 176px; } .pas { display: none; } nav.site { gap: 4px 11px; } }
 </style>
 </head>
 <body>

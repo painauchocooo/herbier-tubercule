@@ -57,6 +57,9 @@ addEventListener("click", e => {
   .cases li { aspect-ratio: 3 / 4; min-width: 0; border-bottom: 3px dotted var(--cobalt); display: grid; overflow: hidden; }
   .cases li.plein { border-bottom-style: solid; }
   .cases li.attend img { visibility: hidden; }
+  /* au clic sur « Exposer », les plantes se soulèvent de leur case, prêtes à partir */
+  .cases.depart li { overflow: visible; min-height: 0; } .cases.depart img { animation: soulever .5s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes soulever { to { transform: translateY(-12px) scale(1.12); } }
   .cases button { width: 100%; height: 100%; display: block; padding: 2px; }
   .cases button:hover { background: #EEF2FB; }
   .cases img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -532,22 +535,32 @@ function bouquet() {
   });
 }
 let parti = false, relancer = null;
+const versBouquet = () => 'accueil-insolation.html' + (cueillies.length ? `?c=${cueillies.join(',')}` : '');
+const coquille = (() => { try { return parent !== window && !!parent.TUB; } catch { return false; } })();
 // Fin du parcours ou « passer » : écrire le contrat, l'Insolation se charge pendant que le bleu gagne l'écran
 function exposer(b) {
   sauver();
-  const url = 'accueil-insolation.html' + (cueillies.length ? `?c=${cueillies.join(',')}` : '');
-  const r = b.getBoundingClientRect(), v = $('#voile');
-  v.style.setProperty('--vx', `${r.left + r.width / 2}px`); v.style.setProperty('--vy', `${r.top + r.height / 2}px`); v.offsetWidth; v.classList.add('on');
-  if (!REDUIT) bouquet();
+  const url = versBouquet();
+  if (coquille && !REDUIT) {
+    // la page du bouquet se pose par-dessus le jardin, transparente : elle reprend les plantes là où elles sont dans la boîte (voir relais() là-bas)
+    const r = b.getBoundingClientRect(); window.depart = { x: r.left + r.width / 2, y: r.top };
+    $('#cases').classList.add('depart');
+  } else {
+    const r = b.getBoundingClientRect(), v = $('#voile');
+    v.style.setProperty('--vx', `${r.left + r.width / 2}px`); v.style.setProperty('--vy', `${r.top + r.height / 2}px`); v.offsetWidth; v.classList.add('on');
+    if (!REDUIT) bouquet();
+  }
   parti = true;
-  setTimeout(() => va(url), REDUIT ? 0 : 120);
+  setTimeout(() => va(url), REDUIT || coquille ? 0 : 120);
 }
 document.querySelectorAll('[data-exposer]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); exposer(a); }));
 // Pendant la balade, au repos, la page du bouquet et ses données sont déjà mises en cache ; au survol du bouton, ses planches aussi.
 const chauffer = (l) => l.forEach((x) => fetch(x).then((r) => r.blob()).catch(() => {}));
 setTimeout(() => chauffer(['accueil-insolation.html', 'accueil-insolation.js', 'pre.js', 'mot.js', 'pre.css', '../data/cabinet.json']), 4000);
 const planchesDuBouquet = () => { const l = cueillies.length ? cueillies : ['berce', 'digitale', 'cigue', 'belladone', 'aconit', 'colchique', 'muguet']; chauffer([...l.map((x) => webp(x, '-600')), ...l.map((x) => `../data/ancres/${x}.json`)]); };
-document.querySelectorAll('[data-exposer]').forEach((a) => a.addEventListener('pointerenter', planchesDuBouquet, { once: true }));
+// en ligne, la page entière du bouquet se prépare, invisible : au clic, elle n'a plus qu'à partir
+const preparer = () => { if (parti) return; if (coquille && !REDUIT) { sauver(); parent.TUB.preparer(versBouquet()); } else planchesDuBouquet(); };
+document.querySelectorAll('[data-exposer]').forEach((a) => ['pointerenter', 'focus'].forEach((n) => a.addEventListener(n, preparer)));
 addEventListener('pageshow', () => { $('#voile').classList.remove('on'); parti = false; relancer?.(); relancer = null; document.querySelectorAll('.envol').forEach((e) => e.remove()); }); // retour arrière (bfcache) : ni voile ni bouquet figé
 
 // Hauteur occupée en bas par la boîte (et le ruban sur mobile) : l'étiquette mobile se pose au-dessus

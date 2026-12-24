@@ -46,7 +46,7 @@ let LEVE = 0, OY = 0;
 let W = 0, H = 0, K = .5, w2 = 0, h2 = 0, PH = 400, R = 140;
 const cy = document.createElement("canvas"), cyx = cy.getContext("2d", { willReadFrequently: true });
 const base = document.createElement("canvas"), basex = base.getContext("2d");
-let GR = null, t0 = 0, raf = 0, pret = false, DUREE = Infinity;
+let depuis = 0, GR = null, t0 = 0, raf = 0, pret = false, DUREE = Infinity;
 const loupe = { x: 0, y: 0, cx: 0, cy: 0, libre: !Q.has("loupe"), souris: false, clavier: null };
 
 // ---------- Cueillette ----------
@@ -85,10 +85,13 @@ async function demarrer() {
   await Promise.all(bouquet.map(charger));
   await document.fonts?.ready;                              // le cadrage mesure le texte : polices chargées d'abord
   recadrer();
+  // préparée d'avance (survol du bouton) : on attend le clic dans le jardin
+  if (RELAIS) await new Promise(r => { const voir = () => RELAIS.contentWindow?.depart ? r() : setTimeout(voir, 25); voir(); });
   const ok = bouquet.filter(p => p.bmp), debut = fixe ? .2 : (performance.now() - t0) / 1000 + .1;
   ok.forEach((p, i) => { p.ta = debut + i * .085; });
   demander();
-  finPose = ok.length ? Math.max(...ok.map(p => p.ta)) + 1.1 : 0;
+  if (RELAIS) { relais(ok); depuis = debut; }
+  finPose = ok.length ? Math.max(...ok.map(p => p.ta)) + (RELAIS ? VOL : 1.1) : 0;
   DUREE = finPose + 1;
   tous = true;
   document.documentElement.dataset.pret = "1";
@@ -96,6 +99,21 @@ async function demarrer() {
   // la loupe grossit ×1,6 : planche 1200 px chargée ensuite, en tâche de fond
   for (const p of ok) try { p.hd = await createImageBitmap(await (await fetch(`../images/riso/web/${p.slug}.webp`)).blob()); } catch (e) { /* la 600 suffit */ }
 }
+
+// ---------- Le relais avec le jardin ----------
+// Le jardin reste affiché dessous, figé. Chaque plante part de sa case de la boîte (même place, même taille), monte jusqu'au bouquet en
+// passant de ses couleurs à son empreinte blanche, pendant que le bleu monte du sol, bord très doux. Rien ne clignote ni ne se remplace.
+let RELAIS = document.documentElement.classList.contains("relais") && !RM && EX === null && T === null ? parent.TUB.relais : null;
+const MONTEE = 1.7, VOL = 1.5;
+function relais(ok) {
+  const doc = RELAIS.contentDocument, d0 = RELAIS.contentWindow.depart, cases = new Map([...doc.querySelectorAll("#cases li")].map(li => [li.dataset.slug, li.querySelector("img")]));
+  ok.forEach((p, i) => {
+    const im = cases.get(p.slug), r = im && im.getBoundingClientRect();
+    if (r && r.width) { const h = Math.min(r.height, r.width / p.ar), w = h * p.ar; p.depart = { x: r.left + (r.width - w) / 2 + p.ax * w, y: r.top + (r.height - h) / 2 + p.ay * h, h, plein: true }; im.style.visibility = "hidden"; }
+    else p.depart = { x: d0.x + (i - (ok.length - 1) / 2) * 26, y: d0.y + 30, h: 40, plein: false };       // bouquet par défaut : elles sortent de la boîte
+  });
+}
+function arriver() { RELAIS = null; document.documentElement.classList.remove("relais", "attend"); parent.TUB.arriver?.(); bouquet.forEach(p => { p.depart = null; }); }
 
 async function charger(p) {
   const ancres = fetch(`../data/ancres/${p.slug}.json`).then(r => r.ok ? r.json() : null).then(a => { p.ancres = a?.ancres || null; }).catch(() => {});
@@ -449,9 +467,11 @@ function rendre(now) {
   // chronologie : le papier est bleu dès le départ ; les empreintes s'ouvrent en éventail, puis le tirage définitif prend leur place
   const t = !pret ? 0 : EX !== null ? (tous ? EX * DUREE : 0) : (T !== null || RM) ? 1e9 : (now - t0) / 1000;
   const leve = clamp((t - finPose) / .8);
-  if (pret && t < DUREE) demander();
+  if (pret && t < DUREE && (tous || !RELAIS)) demander();
   document.body.classList.toggle("expose", P < .45);
-  const fini = leve >= 1;
+  const fini = leve >= 1, bleu = RELAIS ? (tous ? clamp((t - depuis) / MONTEE) : 0) : 1;
+  if (RELAIS && bleu > .62) document.documentElement.classList.remove("attend");
+  if (RELAIS && bleu >= 1 && fini) arriver();
 
   OY = remontee();
   if (W < 700) {                                            // curseur de la barre de défilement
@@ -482,8 +502,16 @@ function rendre(now) {
 
   // 2. composition : papier blanc, le cyanotype par-dessus, qui s'efface au scroll (le reste du site est blanc)
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-  if (fond < 1) {
+  if (bleu < 1) {                                           // le bleu monte du sol, sur un bord fondu de presque un écran
+    ctx.clearRect(0, 0, W, H);
+    if (bleu > 0) {
+      const L = H * .8, y = H - ease(bleu) * (H + L), g = ctx.createLinearGradient(0, y, 0, y + L);
+      for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(0,0,0,${doux(i / 8)})`);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(base, 0, 0, W, H);
+      ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "source-over";
+    }
+  } else { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); }
+  if (fond < 1 && bleu >= 1) {
     ctx.globalAlpha = 1 - fond; ctx.imageSmoothingEnabled = false; ctx.drawImage(fini && cyOk ? cy : base, 0, 0, W, H);
     // mobile : en remontant, le haut du bouquet s'efface progressivement sous le texte fixe
     // (on repeint par-dessus le papier nu, grain et points compris, de plus en plus transparent vers le bas)
@@ -513,7 +541,14 @@ function rendre(now) {
       al = clamp(q * 5);
     } else {
       const l = clamp((t - p.ta) / 1.3);
-      if (l > 0 && leve < 1) {
+      if (p.depart && leve < 1) {
+        // le vol depuis la boîte : couleurs d'abord, puis l'empreinte
+        const d = p.depart, v = clamp((t - p.ta) / VOL), a = ease(v), c = doux(clamp((v - .4) / .45)), va = d.plein ? 1 : doux(clamp(v * 5));
+        o = { x: d.x + (ob.x - d.x) * a, y: d.y + (ob.y - d.y) * a - Math.sin(Math.PI * a) * H * .05, rot: ob.rot * doux(clamp(v * 1.15)) + Math.sin(v * Math.PI * 2) * .07 * (1 - v), h: d.h + (ob.h - d.h) * a };
+        ctx.imageSmoothingEnabled = true;
+        if (c < 1) { ctx.globalAlpha = va * (1 - c * c); poser(ctx, p, o, p.bmp, 1); }
+        if (c > 0 && p.photo) { ctx.globalAlpha = c; poser(ctx, p, o, p.decoupe, 1); poser(ctx, p, o, p.photo, 1); }
+      } else if (l > 0 && leve < 1) {
         // les empreintes blanches s'ouvrent en éventail depuis le lien
         const s = Math.pow(1 - l, 4);
         o = { x: ob.x, y: ob.y + s * H * .08, rot: ob.rot - p.slot[0] * N.r * Math.PI / 180 * .85 * s, h: ob.h * (1 - .2 * s) };
@@ -536,7 +571,7 @@ function rendre(now) {
     if (!p.bouton) return;
     let [x, y] = versEcran(p, o, ...(p.cible || p.centre)), cache = !loupeOk;
     const d = Math.hypot(x - loupe.x, y - loupe.y);
-    if (loupe.on && d < R && d > 0) { const f = bulleVers(d, R, GROS) / d; x = loupe.x + (x - loupe.x) * f; y = loupe.y + (y - loupe.y) * f; }   // sous la loupe : le repère suit le grossissement
+    if (loupe.on && d < R + 16) { x = loupe.x + (x - loupe.x) * GROS; y = loupe.y + (y - loupe.y) * GROS; if (d * GROS > R - 20) cache = true; }   // sous la loupe : le repère suit le grossissement
     p.bouton.style.transform = `translate(${x}px,${y - OY}px)`;
     if (document.activeElement !== p.bouton || !loupeOk) p.bouton.hidden = cache;
   });
@@ -599,7 +634,7 @@ function dessinerLoupe(vis) {
   const r = R * (.15 + .85 * loupe.n);
   masque(lx, ly, loupe.n > .35 ? r : 0);
 
-  // contenu : les couleurs de la riso, chaque plante sur sa silhouette blanche, à même le papier bleu ; vu à travers une goutte de verre
+  // contenu : les couleurs de la riso, chaque plante sur sa silhouette blanche, à même le papier bleu ; grossies ×1,6
   const V = Math.round(2 * R * GROS), q = V / (2 * r);
   if (verre.width !== V) verre.width = verre.height = V;
   vx.setTransform(1, 0, 0, 1, 0, 0); vx.globalAlpha = 1; vx.fillStyle = "#134FC2"; vx.fillRect(0, 0, V, V);
@@ -621,13 +656,10 @@ function dessinerLoupe(vis) {
     vx.fillStyle = "#134FC2"; vx.fillRect(lx - r, ly - r, 2 * r, Math.max(0, OY + hb - (ly - r)));
     vx.fillStyle = g; vx.fillRect(lx - r, OY + hb, 2 * r, F);
   }
-  ctx.save(); ctx.globalAlpha = clamp(loupe.n * 1.6); bulle(ctx, verre, lx, ly, r, GROS); ctx.restore();
+  ctx.save(); ctx.globalAlpha = clamp(loupe.n * 1.6); rond(ctx, verre, lx, ly, r, GROS); ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   ctx.lineWidth = 2; ctx.strokeStyle = "#134FC2"; ctx.beginPath(); ctx.arc(lx, ly, r - 1, 0, Math.PI * 2); ctx.stroke();
   ctx.lineWidth = 1; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(lx, ly, r + .5, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath();
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); ctx.moveTo(lx + c * (r + 4), ly + s * (r + 4)); ctx.lineTo(lx + c * (r + 14), ly + s * (r + 14)); }
-  ctx.stroke();
 
   // plante sous le centre, puis la note dont l'ancre est la plus proche
   const hit = clav || trouver(vis, lx, ly);

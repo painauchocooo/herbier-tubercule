@@ -5,8 +5,13 @@
 nav.site { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 14px 24px;
   background: #fff; color: #134FC2; font: 400 15px/1.2 var(--f-label); }
 nav.site.flottante { position: fixed; left: 0; right: 0; }
-nav.site a { color: inherit; text-decoration: none; padding: 4px 0; }
-nav.site a:hover, nav.site a[aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; }
+/* Chaque page a sa couleur. Au survol, elle monte sous le mot ; sur la page où l'on est, le mot devient le titre : typo de titre, sur un aplat. */
+nav.site a { --n: #FFE14D; color: inherit; text-decoration: none; padding: 5px 8px; margin: 0 -8px; background: linear-gradient(var(--n) 0 0) 0 100% / 100% 0 no-repeat; transition: background-size .28s cubic-bezier(.2,.9,.3,1), color .15s; }
+nav.site a[href^="collection"] { --n: #C8F03C; } nav.site a[href^="cabinet"] { --n: #F869B9; } nav.site a[href^="carte"] { --n: #FF8A3D; } nav.site a[href^="recits"] { --n: #B79CFF; }
+nav.site a:hover { background-size: 100% 100%; color: #111; text-shadow: none; }
+nav.site a[aria-current="page"] { color: #111; text-shadow: none; background-size: 100% 100%; animation: ici .6s .12s cubic-bezier(.2,.9,.25,1) backwards; }
+nav.site a[aria-current="page"]:not(.marque) { font: 400 21px/18px var(--f-titre); padding: 6px 10px 4px; margin: 0 -2px; }
+@keyframes ici { from { background-size: 0 100%; color: #134FC2; transform: translateY(5px); } 60% { transform: translateY(-3px); } }
 nav.site a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 nav.site .marque { font-weight: 500; letter-spacing: .06em; }
 nav.site .droite { margin-left: auto; }
@@ -31,13 +36,11 @@ nav.site .court { display: none; }
 .repere:hover::before, a:hover > * > .repere::before { inset: 5px; background: #F869B9; }
 @keyframes pulse { 0% { transform: scale(.7); opacity: 1; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
 
-/* Petite loupe du survol (mot.js) : le curseur en est le centre. Une goutte de verre : grossie au centre, à taille réelle au bord, donc aucun fond visible. */
+/* Petite loupe du survol (mot.js) : le curseur en est le centre. Juste un rond qui montre la plante en HD. */
 .loupe-suit { position: fixed; left: 0; top: 0; z-index: 70; width: 0; height: 0; pointer-events: none; }
 .loupe-suit .corps { position: absolute; opacity: 0; scale: .3; transition: opacity .12s, scale .15s, rotate .4s cubic-bezier(.3,1.6,.5,1); }
 .loupe-suit.vue .corps { opacity: 1; scale: 1; transition: opacity .1s, scale .4s cubic-bezier(.3,1.4,.5,1), rotate .4s cubic-bezier(.3,1.6,.5,1); }
-.loupe-suit svg { position: absolute; left: -60px; top: -60px; width: 160px; height: 160px; }
-.loupe-suit path { fill: none; stroke: #F869B9; stroke-width: 6; stroke-linecap: round; } .loupe-suit .bord { stroke: #134FC2; stroke-width: 10; }
-.loupe-suit canvas { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; box-shadow: 0 0 0 2.5px #134FC2; }
+.loupe-suit canvas { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; box-shadow: 0 0 0 2px #134FC2; }
 
 /* Sécateur (mot.js) : dessin au trait, aplats blanc et rose. L'origine est le point de coupe. */
 .secateur { position: fixed; left: 0; top: 0; z-index: 70; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .1s; }
@@ -56,6 +59,7 @@ nav.site .court { display: none; }
 @keyframes lame-b { 0%, 50%, 100% { transform: rotate(17deg); } 12%, 34% { transform: rotate(6deg); } 23% { transform: rotate(16deg); } }
 
 @media (max-width: 699px) {
-  nav.site { gap: 4px 14px; padding: 10px 16px; font-size: 12px; }
+  nav.site { gap: 4px 12px; padding: 10px 14px; font-size: 12px; } nav.site a { padding: 4px 5px; margin: 0 -5px; }
+  nav.site a[aria-current="page"]:not(.marque) { font-size: 16px; line-height: 14px; padding: 5px 6px 3px; margin: 0 -2px; }
   nav.site .long { display: none; } nav.site .court { display: inline; }
 }

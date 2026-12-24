@@ -38,11 +38,27 @@ function ancre(id) {
   if (!e) return;
   e.scrollIntoView(); if (e.hasAttribute("tabindex")) e.focus({ preventScroll: true });
 }
+// Le bouquet se prépare d'avance, transparent, au-dessus du jardin ; il attend le clic.
+let tiede = null;
+function preparer(u) {
+  const v = lire(u);
+  if (tiede && tiede.q === v.q) return;
+  tiede?.f.remove();
+  const f = document.createElement("iframe"); f.title = "Tubercule"; f.style.cssText = "opacity:0;pointer-events:none;background:none";
+  TUB.relais = cadre; TUB.qs = v.q; tiede = { q: v.q, f }; f.src = "proto/" + v.page; document.body.append(f);
+}
 function charger(v, nom, y) {
-  const n = ++ordre, ancien = cadre, f = document.createElement("iframe");
+  const garde = !y && tiede && v.page === VUES.bouquet && tiede.q === v.q && cadre?.contentWindow.depart ? tiede.f : null;
+  if (tiede && !garde) tiede.f.remove();
+  tiede = null;
+  const n = ++ordre, ancien = cadre, f = garde || document.createElement("iframe");
   if (ancien && ici) defilements.set(ici.nom, ancien.contentWindow.scrollY);
-  ici = { ...v, nom }; TUB.qs = v.q;
-  f.title = "Tubercule"; f.style.opacity = 0;
+  ici = { ...v, nom }; TUB.qs = v.q; TUB.retour = y > 0;
+  f.title = "Tubercule"; f.style.opacity = 0; f.style.pointerEvents = "";
+  // du jardin au bouquet : la page du bouquet se pose tout de suite, transparente, par-dessus le jardin, et enlève celui-ci quand elle a tout recouvert
+  const relais = !y && v.page === VUES.bouquet && ancien?.contentWindow.depart ? ancien : null;
+  TUB.relais = relais; TUB.arriver = null;
+  if (relais) { f.style.opacity = 1; f.style.background = "none"; }
   let montre = false;
   const montrer = () => {                                   // dès que la page est construite, sans attendre ses images
     if (montre) return; montre = true;
@@ -59,22 +75,18 @@ function charger(v, nom, y) {
     w.focus();                                              // les flèches du clavier marchent tout de suite
     document.getElementById("attente")?.remove();
     const fini = () => { f.style.opacity = 1; document.querySelectorAll("iframe").forEach(x => x !== f && x.remove()); };
-    if (!ancien) fini();
+    if (relais) { TUB.arriver = () => { if (n === ordre) { TUB.relais = null; f.style.background = ""; fini(); } }; setTimeout(() => TUB.arriver?.(), 9000); }
+    else if (!ancien) fini();
     else f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: v.page === VUES.bouquet ? 320 : 250, easing: "ease" }).finished.then(fini, fini);
   };
-  // de la balade au bouquet : l'envol continue de s'ouvrir par-dessus jusqu'à ce que les empreintes soient prêtes (une demi-seconde au plus)
-  const relais = ancien && v.page === VUES.bouquet && ancien.contentDocument?.querySelector(".voile.on");
-  const attendre = () => {
-    const fin = performance.now() + 550, voir = () => { if (n !== ordre || f.contentDocument.documentElement.dataset.pret || performance.now() > fin) montrer(); else requestAnimationFrame(voir); };
-    voir();
-  };
-  TUB.pret = w => { if (w === f.contentWindow) relais ? attendre() : montrer(); };
-  f.onload = () => { if (!relais) montrer(); };
+  TUB.pret = w => { if (w === f.contentWindow) montrer(); };
+  f.onload = montrer;
   cadre = f;
+  if (garde) { if (f.contentDocument.readyState !== "loading") montrer(); return; }
   f.src = "proto/" + v.page;
   document.body.append(f);
 }
-const TUB = window.TUB = { va, ancre, qs: "" };
+const TUB = window.TUB = { va, ancre, preparer, qs: "" };
 addEventListener("hashchange", () => {
   const n = courant(), v = parLien && requete ? requete : deNom(n), y = parLien ? 0 : defilements.get(n) || 0;
   parLien = false; requete = null; charger(v, n, y);

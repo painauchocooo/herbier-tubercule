@@ -14,14 +14,9 @@ const ATTACHE = {
 // ---------- Le pré : les autres plantes du Cabinet ----------
 // Chaque plante est un ressort : elle sort de terre quand la section paraît, ondule, se couche au passage de la souris
 // (ou du doigt qui fait défiler), grandit au survol en écartant ses voisines, et s'arrache quand on la clique.
-// Le titre se découpe en lettres (le texte reste lu d'un bloc par les lecteurs d'écran).
-function epeler(h) {
-  const t = h.textContent; let i = 0; h.setAttribute("aria-label", t);
-  h.innerHTML = t.split(" ").map(m => `<span class="mot" aria-hidden="true">${[...m].map(c => `<i style="--i:${i++}">${c}</i>`).join("")}</span>`).join(" ");
-}
 function pre(autres) {
   const sec = document.querySelector(".autres"), ol = document.getElementById("autres-liste"), hc = document.getElementById("herbe"), hx = hc.getContext("2d");
-  const h = sec.querySelector("h1, h2"); epeler(h);
+  const h = sec.querySelector("h1, h2");
   const TAILLES = [.94, .72, .86, .66, .98, .76, .9, .7, .82], PX = 3;
   const pl = [...ol.children].map((li, i) => ({ li, img: li.querySelector("img"), at: ATTACHE[autres[i].slug] || [.5, .95, .7], a: 0, va: 0, g: 0, vg: 0, s: 0, x: 0, ph: i * 1.9, eau: 0, e: 0, ve: 0 }));
   const bouton = document.getElementById("arrosoir"), main = document.getElementById("en-main");

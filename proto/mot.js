@@ -2,29 +2,22 @@
 // Purement visuels : l'action a toujours un bouton ou un lien accessible.
 "use strict";
 
-// Une goutte de verre : grossissement z au centre, qui redescend à 1 au bord. L'image se raccorde exactement à ce qui l'entoure.
-// src : toile carrée qui contient le disque de rayon r tel qu'il est à l'écran (sans grossissement).
-const grossi = (a, z) => { const u = Math.max(0, (a - .5) / .5); return z + (1 - z) * u * u * (3 - 2 * u); };   // a : distance au centre, de 0 à 1
-function bulle(g, src, x, y, r, z) {
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "medium";
-  for (let a = r; ; a -= 1.6) {
-    const fin = a <= r * .5, m = grossi(Math.max(a, 0) / r, z);
-    g.save(); g.beginPath(); g.arc(x, y, a, 0, Math.PI * 2); g.clip(); g.drawImage(src, x - r * m, y - r * m, 2 * r * m, 2 * r * m); g.restore();
-    if (fin) return;
-  }
+// Le rond d'une loupe : grossissement z uniforme, sans déformation.
+// src : toile carrée qui contient le disque de rayon r tel qu'il est à l'écran, dessinée z fois plus fine : l'image grossie reste nette.
+function rond(g, src, x, y, r, z) {
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(src, x - r * z, y - r * z, 2 * r * z, 2 * r * z); g.restore();
 }
-// où se retrouve, sous la goutte, un point situé à la distance d du centre
-function bulleVers(d, r, z) { let a = 0, b = r; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (m / grossi(m / r, z) < d) a = m; else b = m; } return (a + b) / 2; }
 
 // La petite loupe : elle grossit vraiment la plante survolée, prise dans les images données (dans l'ordre d'affichage),
 // en suivant leur mouvement. creerLoupe() → { montrer(images, x, y), cacher() }.
 function creerLoupe() {
   const R = 50, Z = 2, e = document.createElement("div"), grandes = new Map(), plan = document.createElement("canvas"), pg = plan.getContext("2d");
   e.className = "loupe-suit"; e.setAttribute("aria-hidden", "true");
-  e.innerHTML = `<div class="corps"><svg viewBox="-60 -60 160 160"><path class="bord" d="M37,37 L72,72"/><path d="M37,37 L72,72"/></svg><canvas></canvas></div>`;
+  e.innerHTML = `<div class="corps"><canvas></canvas></div>`;
   document.body.append(e);
-  const corps = e.firstChild, cv = e.querySelector("canvas"), g = cv.getContext("2d");
-  let imgs = [], cx = 0, cy = 0, px = null, repos = 0, raf = 0;
+  const cv = e.querySelector("canvas"), g = cv.getContext("2d");
+  let imgs = [], cx = 0, cy = 0, raf = 0;
   // la version 1200 px, chargée au premier survol ; en attendant, celle de la page
   const nette = img => {
     let n = grandes.get(img);
@@ -37,7 +30,7 @@ function creerLoupe() {
     if (cv.width !== N) cv.width = cv.height = N;
     const M = N * Z, pre = imgs[0]?.closest(".autres"), herbe = pre && pre.querySelector("#herbe");
     if (plan.width !== M) plan.width = plan.height = M;
-    pg.setTransform(1, 0, 0, 1, 0, 0); pg.fillStyle = "#fff"; pg.fillRect(0, 0, M, M);                  // la page est blanche : la goutte aussi, sans raccord
+    pg.setTransform(1, 0, 0, 1, 0, 0); pg.fillStyle = "#fff"; pg.fillRect(0, 0, M, M);                  // la page est blanche : le rond aussi
     pg.imageSmoothingEnabled = true; pg.imageSmoothingQuality = "high";
     for (const img of imgs) {
       if (!img.complete || !img.naturalWidth) continue;
@@ -53,18 +46,16 @@ function creerLoupe() {
       const b = herbe.getBoundingClientRect(); pg.setTransform(new DOMMatrix().scale(d * Z).translate(R - cx, R - cy));
       pg.imageSmoothingEnabled = false; pg.drawImage(herbe, b.left, b.top, b.width, b.height); pg.fillStyle = "#134FC2"; pg.fillRect(cx - R, b.bottom - 1, 2 * R, 2 * R);
     }
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N, N); bulle(g, plan, N / 2, N / 2, N / 2, Z);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, N, N); rond(g, plan, N / 2, N / 2, N / 2, Z);
     if (e.classList.contains("vue")) raf = requestAnimationFrame(dessiner);
   }
   return {
     montrer(l, x, y) {
       imgs = l; cx = x; cy = y;
       e.style.transform = `translate(${x}px, ${y}px)`;
-      if (px !== null) corps.style.rotate = `${Math.max(-16, Math.min(16, (x - px) * .9))}deg`;
-      px = x; clearTimeout(repos); repos = setTimeout(() => { corps.style.rotate = ""; }, 70);
       e.classList.add("vue"); if (!raf) raf = requestAnimationFrame(dessiner);
     },
-    cacher() { e.classList.remove("vue"); px = null; },
+    cacher() { e.classList.remove("vue"); },
   };
 }
 

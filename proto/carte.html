@@ -20,7 +20,7 @@ addEventListener("click", e => {
 <link rel="stylesheet" href="commun.css">
 <style>
   @view-transition { navigation: auto; }   /* la Lisière et l'Insolation en ont une : sans elle, la navigation lève une erreur */
-  :root { --typo: var(--f-texte); --encre: #111; --cobalt: #134FC2; --rose: #F869B9; --acide: #C8F03C; }
+  :root { --typo: var(--f-texte); --cobalt: #134FC2; --encre: var(--cobalt); --rose: #F869B9; --acide: #C8F03C; }
   * { box-sizing: border-box; margin: 0; }
   body { background: #fff; color: var(--encre); font: 15px/1.45 var(--typo); -webkit-font-smoothing: antialiased; }
   header { padding: 4vh 4vw 2vh; display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
