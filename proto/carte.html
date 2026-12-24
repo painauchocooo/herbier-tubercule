@@ -15,12 +15,12 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
 <title>Tubercule — Les territoires</title>
-<link rel="stylesheet" href="vendor/polices.css">
-<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
+<link rel="stylesheet" href="commun.css?v=1bb7686e">
 <style>
   @view-transition { navigation: auto; }   /* la Lisière et l'Insolation en ont une : sans elle, la navigation lève une erreur */
   :root { --typo: var(--f-texte); --cobalt: #134FC2; --encre: var(--cobalt); --rose: #F869B9; --acide: #C8F03C; }
@@ -112,9 +112,9 @@ addEventListener("click", e => {
 <p class="legende"><span><i style="background:var(--acide)"></i>Plante du Cabinet</span><span><i style="background:var(--rose)"></i>Autre plante toxique</span></p>
 <aside aria-live="polite"><button class="fermer" aria-label="Fermer">×</button><div class="contenu"></div></aside>
 
-<script src="vendor/d3.min.js"></script>
-<script src="vendor/topojson-client.min.js"></script>
-<script src="donnees.js"></script>
+<script src="vendor/d3.min.js?v=1bb7686e"></script>
+<script src="vendor/topojson-client.min.js?v=1bb7686e"></script>
+<script src="donnees.js?v=1bb7686e"></script>
 <script>
 const { milieux, plantes } = CARTE;
 const svg = d3.select("#carte");
@@ -190,7 +190,7 @@ document.querySelector(".zone").addEventListener("transitionend", placer);
 addEventListener("keydown", e => { if (e.key === "Escape") aside.querySelector(".fermer").click(); });
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="globe.js"></script>
-<script src="menu.js"></script>
+<script type="module" src="globe.js?v=1bb7686e"></script>
+<script src="menu.js?v=1bb7686e"></script>
 </body>
 </html>

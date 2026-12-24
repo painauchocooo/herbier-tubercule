@@ -16,11 +16,11 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — Les Récits</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png">
-<link rel="stylesheet" href="vendor/polices.css">
-<link rel="stylesheet" href="commun.css">
+<link rel="icon" href="favicon.svg?v=1bb7686e" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=1bb7686e" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=1bb7686e">
+<link rel="stylesheet" href="vendor/polices.css?v=1bb7686e">
+<link rel="stylesheet" href="commun.css?v=1bb7686e">
 <style>
   @view-transition { navigation: auto; }
   :root {
@@ -103,7 +103,7 @@ addEventListener("click", e => {
 <main><ul class="mur" id="recits"></ul></main>
 <div class="apercu" aria-hidden="true"><img alt=""></div>
 
-<script src="donnees.js"></script>
+<script src="donnees.js?v=1bb7686e"></script>
 <script>
 // Les récits sont les notes d'usage de data/cabinet.json (via donnees.js) : rien n'est écrit à la main ici.
 const USAGES = { empoisonner: "Empoisonner", soigner: "Soigner", fabriquer: "Fabriquer", celebrer: "Célébrer", parfumer: "Parfumer", nourrir: "Nourrir" };
@@ -230,6 +230,6 @@ for (const u of [null, ...presents]) {
 function trier(c) { const tu = !!actif && c.r.usage !== actif; c.li.classList.toggle("tu", tu); c.b.tabIndex = tu ? -1 : 0; }
 poserFiltres(); garder(); ajouter(); allonger();
 </script>
-<script src="menu.js"></script>
+<script src="menu.js?v=1bb7686e"></script>
 </body>
 </html>
