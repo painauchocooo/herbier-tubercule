@@ -15,28 +15,53 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
-<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
-<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<link rel="stylesheet" href="vendor/polices.css?v=fa2aec08">
+<link rel="stylesheet" href="commun.css?v=fa2aec08">
+<link rel="stylesheet" href="m.css?v=fa2aec08">
 <title>Tubercule</title>
+<link rel="modulepreload" href="vendor/three.module.js?v=fa2aec08">
+<link rel="modulepreload" href="vendor/three-addons/utils/BufferGeometryUtils.js?v=fa2aec08">
 <style>
-  #scene { position: fixed; left: 0; top: 0; width: 100%; height: calc(100vh - var(--terre) + 2px); display: block; }
-  main { position: relative; z-index: 1; }
-  #titre { position: fixed; left: 0; right: 0; top: 13vh; z-index: 2; text-align: center; pointer-events: none; font: 800 min(27.5vw, 150px)/.82 "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 75; letter-spacing: -.02em; }
-  #exposer { position: fixed; right: 12px; top: 12px; z-index: 6; min-height: 48px; padding: 0 16px; font-size: 16px; background: var(--rose); color: #111; transform: translateY(-80px); transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
-  #exposer.vu { transform: none; }
-  .grand { font: 400 30px/1.1 var(--f-titre); max-width: 9.5em; } .petit { font-size: 15px; line-height: 1.35; }
-  .action.pris { background: none; color: inherit; padding: 0; text-decoration: underline; text-underline-offset: .28em; }
-  .envol { position: fixed; z-index: 7; pointer-events: none; }
+  html, body { touch-action: pan-y; } #scene { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; display: block; }
+  main { position: relative; z-index: 1; user-select: none; -webkit-user-select: none; }
+  #titre { position: fixed; left: 0; right: 0; top: 17vh; z-index: 2; text-align: center; pointer-events: none; } #titre h1 { font: 800 min(27.5vw, 150px)/.82 "Bricolage Grotesque", system-ui, sans-serif; font-variation-settings: "wdth" 75; letter-spacing: -.02em; text-shadow: 5.0px 0.0px #fff, 4.7px 1.7px #fff, 3.8px 3.2px #fff, 2.5px 4.3px #fff, 0.9px 4.9px #fff, -0.9px 4.9px #fff, -2.5px 4.3px #fff, -3.8px 3.2px #fff, -4.7px 1.7px #fff, -5.0px 0.0px #fff, -4.7px -1.7px #fff, -3.8px -3.2px #fff, -2.5px -4.3px #fff, -0.9px -4.9px #fff, 0.9px -4.9px #fff, 2.5px -4.3px #fff, 3.8px -3.2px #fff, 4.7px -1.7px #fff; }
+  /* le seuil : la forêt en plein écran, le titre et une seule légende. Le menu sort de terre au premier pas. */
+  #aller { position: fixed; left: 0; right: 0; bottom: 82px; top: auto; margin: 0 auto; width: max-content; min-width: 56px; height: auto; min-height: 56px; z-index: 3; justify-items: center; }
+  #aller span { font: 400 min(7.2vw, 32px)/1.1 var(--f-titre); padding: 10px 14px 6px; text-shadow: 3.5px 0.0px #fff, 3.2px 1.5px #fff, 2.2px 2.7px #fff, 0.8px 3.4px #fff, -0.8px 3.4px #fff, -2.2px 2.7px #fff, -3.2px 1.5px #fff, -3.5px 0.0px #fff, -3.2px -1.5px #fff, -2.2px -2.7px #fff, -0.8px -3.4px #fff, 0.8px -3.4px #fff, 2.2px -2.7px #fff, 3.2px -1.5px #fff; } #aller.petite span { display: none; } .seuil #aller { bottom: max(26px, 4vh); }
+  nav.site, .bande { transition: transform .6s cubic-bezier(.2,1,.3,1), visibility 0s, background-color .35s, color .35s; } .seuil nav.site, .seuil .bande { transform: translateY(110px); visibility: hidden; transition: transform .35s ease-in, visibility 0s .35s; }
+  #aller svg { width: 34px; stroke-width: 2.8; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff); }
+  #aller.petite svg { width: 25px; } #aller.cache { visibility: hidden; }
+  /* les outils : le sécateur qui frémit, et le panier à côté */
+  #outils { position: fixed; right: 8px; top: 20px; z-index: 6; display: flex; align-items: center; transition: transform .5s cubic-bezier(.3,1.4,.5,1); } #outils.cache { transform: translateY(-130px); }
+  #outils button { position: relative; width: 74px; height: 78px; touch-action: none; }
+  #prendre svg { position: absolute; left: 0; top: 2px; width: 74px; height: 74px; overflow: visible; } #prendre svg :is(path, circle) { stroke: var(--cobalt); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; fill: #fff; } #prendre svg .manche { fill: var(--rose); } #prendre svg :is(.ressort, .fil) { fill: none; stroke-width: 1.6; } #prendre svg .axe { fill: var(--cobalt); }
+  #prendre .outil { transform-box: view-box; transform-origin: 0 0; rotate: -38deg; } #prendre svg { transform-origin: 50% 60%; animation: fremit 4.2s ease-in-out infinite; } #prendre .a { transform: rotate(-13deg); animation: lame-a 4.2s ease-in-out infinite; } #prendre .b { transform: rotate(13deg); animation: lame-b 4.2s ease-in-out infinite; }
+  #prendre.pris svg { opacity: .16; animation: none; } #prendre.repos :is(svg, .a, .b) { animation: none; }
+  /* des plantes dedans : le panier sautille et elles pointent le nez, entre deux frémissements du sécateur */
+  #panier { transform-origin: 50% 90%; } #panier.plein { animation: sautille 4.2s infinite; } #panier.plein img { animation: tombe .45s cubic-bezier(.3,1.6,.5,1) both, pointe 4.2s calc(var(--i) * 55ms) infinite; }
+  @keyframes sautille { 0%, 7%, 33%, 100% { transform: none; animation-timing-function: ease-out; } 10% { transform: scale(1.09, .88); } 15% { transform: translateY(-10px) rotate(-6deg) scale(.95, 1.06); animation-timing-function: ease-in; } 20% { transform: scale(1.1, .87); animation-timing-function: ease-out; } 25% { transform: translateY(-6px) rotate(5deg); animation-timing-function: ease-in; } 29% { transform: scale(1.04, .95); } }
+  @keyframes pointe { 0%, 10%, 34%, 100% { translate: 0 0; scale: 1; } 16% { translate: 0 -8px; scale: 1.16; } 21% { translate: 0 2px; scale: 1; } 26% { translate: 0 -6px; scale: 1.1; } }
+  #panier.plein::after { content: ""; position: absolute; left: 50%; top: 22px; width: 3px; height: 3px; opacity: 0; color: var(--rose); animation: pollen 4.2s infinite; }
+  @keyframes pollen { 0%, 13% { opacity: 0; box-shadow: 0 0 var(--rose), 0 0 var(--cobalt), 0 0 var(--rose), 0 0 var(--cobalt), 0 0 var(--rose), 0 0 var(--rose); } 14% { opacity: 1; } 24% { opacity: 1; box-shadow: -26px -12px var(--rose), -15px -24px var(--cobalt), -4px -30px var(--rose), 9px -27px var(--cobalt), 19px -19px var(--rose), 28px -8px var(--rose); } 33%, 100% { opacity: 0; box-shadow: -31px 6px var(--rose), -18px -8px var(--cobalt), -5px -15px var(--rose), 11px -11px var(--cobalt), 23px -3px var(--rose), 33px 10px var(--rose); } }
+  @keyframes fremit { 0%, 62%, 100% { transform: none; } 68% { transform: rotate(-13deg) scale(1.06); } 74% { transform: rotate(11deg) scale(1.08); } 80% { transform: rotate(-8deg) scale(1.05); } 87% { transform: rotate(4deg); } }
+  #panier svg { position: absolute; left: 3px; bottom: 6px; width: 68px; height: 62px; overflow: visible; } #panier path { stroke: var(--cobalt); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; fill: #fff; } #panier .fin { fill: none; stroke-width: 1.4; } #panier .anse { fill: none; stroke-width: 3; }
+  #panier img { position: absolute; left: 50%; bottom: 22px; height: 46px; width: auto; transform-origin: 50% 100%; transform: translateX(-50%) rotate(var(--a)); animation: tombe .45s cubic-bezier(.3,1.6,.5,1) both; } @keyframes tombe { from { transform: translateX(-50%) translateY(-22px) rotate(0) scale(.6); } }
+  .petites { display: flex; flex-wrap: wrap; gap: 2px; } .petites button { width: 54px; height: 58px; background: #fff; padding: 3px; } .petites img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .petit { font-size: 15px; line-height: 1.35; } .envol { position: fixed; z-index: 7; pointer-events: none; }
 </style>
 </head>
-<body>
+<body class="seuil">
 <canvas id="scene" aria-hidden="true"></canvas>
-<h1 id="titre">TUBERCULE</h1>
+<div id="titre"><h1>TUBERCULE</h1><p class="sr">L'herbier des plantes toxiques.</p></div>
 <main id="pas"></main>
-<a class="action" id="exposer" href="accueil-insolation.html">Exposer mon herbier →</a>
-<section class="terre" aria-live="polite"><div class="carton"><p class="grand">L'herbier des plantes toxiques.</p></div></section>
-<script src="m.js?v=1d5b8bc4"></script>
+<button type="button" class="repere" id="rond" aria-label="Fiche" hidden></button>
+<button type="button" class="bas" id="aller" aria-label="Commencer la balade"><span>Commencer la balade</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg></button>
+<div id="outils" class="cache"><button type="button" id="prendre" aria-label="Cueillir"></button><button type="button" id="panier" aria-label="Boîte de cueillette">
+  <svg viewBox="0 0 68 62" aria-hidden="true"><path class="anse" d="M9,34 C9,-6 59,-6 59,34"/></svg><span></span>
+  <svg viewBox="0 0 68 62" aria-hidden="true"><path d="M6,33 L62,33 L55,59 L13,59 Z"/><path class="fin" d="M9,42 H59 M11,50 H57 M20,38 L22,59 M34,38 V59 M48,38 L46,59"/><path d="M3,30 H65 V38 H3 Z"/></svg></button></div>
+<script src="donnees.js?v=fa2aec08"></script>
+<script src="mot.js?v=fa2aec08"></script>
+<script src="m.js?v=fa2aec08"></script>
 <script>menu(0);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/three-addons/"}}</script>
 <script type="module">
@@ -45,65 +70,128 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 // La balade, debout : on marche droit devant soi. Un glissé = une plante. Le décor garde la trame de points de la promenade.
 const LETTRES = ["Aucune", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
 const ORDRE = [["belladone", 1], ["digitale", 1], ["cigue", 1], ["if", 1], ["colchique", .74], ["muguet", .84], ["berce", 1], ["datura", 1], ["aconit", 1], ["laurier-rose", 1]];
-const cab = (await (await fetch("../data/cabinet.json")).json()).plantes, S = ORDRE.map(([slug, c], i) => ({ slug, c, i, p: cab.find(p => p.slug === slug), op: 1 })), N = S.length;
+const cab = CABINET, S = ORDRE.map(([slug, c], i) => ({ slug, c, i, p: cab.find(p => p.slug === slug), op: 1 })), N = S.length;
 let prises = (() => { try { return (JSON.parse(sessionStorage.getItem(CLE)) || []).filter(s => ORDRE.some(o => o[0] === s)); } catch { return []; } })();
 const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(prises)); } catch { /* stockage bloqué */ } };
 $("#pas").innerHTML = '<div class="pas"></div>'.repeat(N + 2);
 
-// ---- la terre : ce qu'on lit à chaque pas
-const carton = $(".carton"), bandeau = $("#exposer"); let ici = -1;
+// ---- les infos, seulement si on les demande
+let ici = -1; const point = $("#rond"), outils = $("#outils"), panier = $("#panier"), prendre = $("#prendre"), outil = creerSecateur(); prendre.innerHTML = $(".secateur svg").outerHTML;
+preparerFeuille(() => suite(1));
+const courante = () => S[ici - 1], nombre = n => n ? `${LETTRES[n]} plante${n > 1 ? "s" : ""} dans votre boîte.` : "Rien dans votre boîte : on exposera un bouquet de sept plantes.";
+const EXPOSER = '<div class="gestes"><a class="action exposer" href="accueil-insolation.html">Exposer mon herbier →</a></div>';
+function infos() { const s = courante(); if (s) feuille.ouvrir(`<h2 class="nom">${s.p.nom}</h2><p class="latin">${s.p.latin}</p><p>${s.p.chapeau}</p><a class="lien" href="${FICHE(s.slug)}">Ouvrir la fiche →</a>`, "", true); }
+function boite() { feuille.ouvrir(`<p>${nombre(prises.length)}</p>${prises.length ? `<div class="petites">${prises.map(x => `<button type="button" data-s="${x}" aria-label="Reposer : ${S.find(s => s.slug === x).p.nom}"><img src="${web(x, "-600")}" alt=""></button>`).join("")}</div>` : ""}${EXPOSER}`); preparer(); }
+function arrivee() { feuille.ouvrir(`<h2 class="nom">Fin du sentier.</h2><p>${nombre(prises.length)}</p>${EXPOSER}<p class="petit">Ne rien cueillir. Ne rien goûter. En cas d'ingestion, appelez le 15 ou un centre antipoison. <a href="sources.html">Sources et crédits</a></p>`); }
 function ecrire() {
-  const s = S[ici - 1], n = prises.length;
-  if (!ici) carton.innerHTML = `<p class="grand">L'herbier des plantes toxiques.</p>`;
-  else if (s) { const pris = prises.includes(s.slug);
-    carton.innerHTML = `<p>Plante ${ici}/${N}</p><h2 class="nom">${s.p.nom}</h2><div class="gestes"><button type="button" class="action cueillir${pris ? " pris" : ""}">${pris ? "Dans la boîte · reposer" : "Cueillir"}</button><a class="lien" href="${FICHE(s.slug)}">Ouvrir la fiche →</a></div>`; }
-  else carton.innerHTML = `<h2 class="nom">Fin du sentier.</h2><p>${n ? `${LETTRES[n]} plante${n > 1 ? "s" : ""} dans votre boîte.` : "Rien dans votre boîte : on exposera un bouquet de sept plantes."}</p><div class="gestes"><a class="action exposer" href="accueil-insolation.html">Exposer mon herbier →</a></div>`;
-  if (ici <= N) carton.insertAdjacentHTML("afterend", document.querySelector(".terre > .bas") ? "" : BAS); else $(".terre > .bas")?.remove();
-  bandeau.classList.toggle("vu", n > 0 && ici > 0 && ici <= N);
+  feuille.fermer(); if (ici === N + 1) arrivee();
+  $("#aller").classList.toggle("cache", ici > N); $("#aller").classList.toggle("petite", ici > 0); $("#aller").setAttribute("aria-label", ici ? "Plante suivante" : "Commencer la balade"); outils.classList.toggle("cache", !ici); calmer();
 }
+const calmer = () => prendre.classList.toggle("repos", !courante() || prises.includes(courante().slug));   // déjà cueillie : le sécateur se repose, le panier prend le relais
+function remplir() { const l = prises.length; panier.querySelector("span").innerHTML = prises.map((x, i) => `<img src="${web(x, "-600")}" alt="" style="--a:${l > 1 ? (i / (l - 1) - .5) * Math.min(76, 24 * l) : 5}deg;--i:${i}">`).join(""); panier.classList.toggle("plein", l > 0); calmer(); panier.setAttribute("aria-label", `Boîte de cueillette, ${l}`); }
 const adresse = () => "accueil-insolation.html" + (prises.length ? `?c=${prises.join(",")}` : ""), preparer = () => { garder(); parent.TUB.preparer(adresse()); };
 function exposer(e) { e.preventDefault(); const b = e.target.getBoundingClientRect(); garder(); window.depart = { x: b.left + b.width / 2, y: b.top }; va(adresse()); }
-bandeau.addEventListener("pointerdown", preparer); bandeau.addEventListener("click", exposer);
-carton.addEventListener("click", e => { if (e.target.closest(".exposer")) exposer(e); else if (e.target.closest(".cueillir")) cueillir(S[ici - 1]); });
+feuille.el.addEventListener("click", e => { if (e.target.closest(".exposer")) return exposer(e); const b = e.target.closest("[data-s]"); if (b) { reposer(b.dataset.s); boite(); } });
+panier.addEventListener("click", () => feuille.ouverte ? feuille.fermer() : boite()); point.addEventListener("click", infos);
+function reposer(x) { prises = prises.filter(s => s !== x); garder(); remplir(); }
 function cueillir(s) {
-  if (!s) return;
-  if (prises.includes(s.slug)) prises = prises.filter(x => x !== s.slug);
-  else {
-    const r = rect(s); prises.push(s.slug); navigator.vibrate?.(18);
-    if (r) { const im = new Image(); im.src = web(s.slug, "-600"); im.alt = ""; im.className = "envol"; Object.assign(im.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); document.body.append(im);
-      const dx = innerWidth - 60 - r.x - r.w / 2, dy = 36 - r.y - r.h / 2, fin = () => im.remove();   // elle se détache du sol puis file vers la boîte
-      im.animate([{ transform: "none" }, { transform: "translateY(-30px) rotate(-6deg)", offset: .24 }, { transform: `translate(${dx}px, ${dy}px) scale(.08) rotate(14deg)` }], { duration: 850, easing: "cubic-bezier(.5,0,.2,1)" }).finished.then(fin, fin); s.op = .1; }
-  }
-  garder(); ecrire();
+  if (!s || prises.includes(s.slug)) return; const r = rect(s), b = panier.getBoundingClientRect(); prises.push(s.slug); garder(); navigator.vibrate?.(18); feuille.fermer(); s.op = .1;
+  if (!r) return remplir();
+  const im = new Image(); im.src = web(s.slug, "-600"); im.alt = ""; im.className = "envol"; Object.assign(im.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); document.body.append(im);
+  const dx = b.left + b.width / 2 - r.x - r.w / 2, dy = b.top + 34 - r.y - r.h / 2, fin = () => { im.remove(); remplir(); panier.animate([{ transform: "none" }, { transform: "translateY(6px) scale(1.1, .9)" }, { transform: "translateY(-3px) scale(.96, 1.05)" }, { transform: "none" }], { duration: 420, easing: "ease-out" }); };   // elle se détache du sol, puis tombe dans le panier
+  im.animate([{ transform: "none" }, { transform: "translateY(-30px) rotate(-6deg)", offset: .24 }, { transform: `translate(${dx}px, ${dy}px) scale(${46 / r.h}) rotate(14deg)` }], { duration: 850, easing: "cubic-bezier(.5,0,.2,1)" }).finished.then(fin, fin);
 }
+remplir();
+// ---- le sécateur : on l'attrape et on le lâche sur la plante. Un simple toucher l'y envoie tout seul.
+let tenu = null;
+const sur = (x, y, m = 0) => { const s = courante(), r = s && !prises.includes(s.slug) && rect(s); return r && x > r.x - m && x < r.x + r.w + m && y > r.y - m && y < r.y + r.h + m ? s : null; };
+prendre.addEventListener("pointerdown", e => { tenu = { x: e.clientX, y: e.clientY, bouge: false }; prendre.setPointerCapture(e.pointerId); });
+prendre.addEventListener("pointermove", e => { if (!tenu) return; if (!tenu.bouge && Math.hypot(e.clientX - tenu.x, e.clientY - tenu.y) < 8) return; if (!tenu.bouge) { tenu.bouge = true; feuille.fermer(); prendre.classList.add("pris"); } outil.montrer(e.clientX, e.clientY - 44); });   // la lame au-dessus du doigt, pour bien la voir
+const lacher = e => {
+  if (!tenu) return; const b = tenu.bouge; tenu = null; const rendre = () => prendre.classList.remove("pris");
+  if (e.type === "pointercancel") { outil.cacher(); return rendre(); }
+  if (b) { const y = e.clientY - 44, s = sur(e.clientX, y, 14); if (s) { outil.couper(e.clientX, y); cueillir(s); setTimeout(rendre, 420); } else { outil.cacher(); rendre(); } return; }
+  const s = courante(), r = s && !prises.includes(s.slug) && rect(s); if (!r) return; feuille.fermer(); prendre.classList.add("pris");
+  const a = prendre.getBoundingClientRect(), x0 = a.x + 37, y0 = a.y + 37, x1 = r.x + r.w / 2, y1 = r.y + r.h * .62, t0 = performance.now();
+  const vole = t => { const k = clamp((t - t0) / 480), q = doux(k); outil.montrer(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q); if (k < 1) requestAnimationFrame(vole); else { outil.couper(x1, y1); cueillir(s); setTimeout(rendre, 420); } }; requestAnimationFrame(vole);
+};
+for (const n of ["pointerup", "pointercancel"]) prendre.addEventListener(n, lacher);
+prendre.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cueillir(courante()); } });
+// ---- sur la plante : un toucher ouvre les infos, deux touchers la cueillent
+let pose = 0; $("#pas").addEventListener("pointerdown", e => { pose = e.timeStamp; });
+let attente = 0, dernier = -1e4;   // l'heure du toucher lui-même, pas celle où la page s'en occupe
+$("#pas").addEventListener("click", e => {
+  const double = pose - dernier < 430; dernier = double ? -1e4 : pose;
+  if (double) { clearTimeout(attente); attente = 0; const s = sur(e.clientX, e.clientY, 20); if (s) { outil.couper(e.clientX, e.clientY); cueillir(s); } return; }
+  const s = courante(), r = s && rect(s), dedans = r && e.clientX > r.x && e.clientX < r.x + r.w && e.clientY > r.y && e.clientY < r.y + r.h; attente = setTimeout(() => { attente = 0; if (feuille.ouverte && ici <= N) feuille.fermer(); else if (dedans) infos(); }, 310);
+});
 
+// les premières images partent tout de suite, pendant que la forêt se construit
+{ const k = clamp(Math.round(scrollY / innerHeight) - 1, 0, N - 1); for (const s of S.slice(k, k + 3)) { s.avance = new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = web(s.slug, "-600"); }); s.avance.catch(() => {}); } }
 // ---- la scène
 THREE.ColorManagement.enabled = false;
 const cv = $("#scene"), moteur = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: "high-performance" });
 moteur.outputColorSpace = THREE.LinearSRGBColorSpace; moteur.autoClear = false; moteur.setClearColor(0xffffff, 1);
-const PAS = 9, DIST = 5, LONG = PAS * (N + 2) + 30, scene = new THREE.Scene(), nettes = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 60); scene.fog = new THREE.Fog(0xffffff, 6, 26);
+const PAS = 9, DIST = 5, LONG = PAS * (N + 2) + 30, scene = new THREE.Scene(), nettes = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 34); scene.fog = new THREE.Fog(0xffffff, 7, 32);
 const chemin = z => .85 * Math.sin(z * .21), zDe = k => -k * PAS;
 let g = 1789; const h = () => (g = g * 16807 % 2147483647) / 2147483647, entre = (a, b) => a + (b - a) * h(), gris = l => new THREE.Color(l, l, l);
 scene.add(new THREE.AmbientLight(0xffffff, 2.1)); const soleil = new THREE.DirectionalLight(0xffffff, 2.4); soleil.position.set(-6, 5, 5); scene.add(soleil);
-const sol = new THREE.Mesh(new THREE.PlaneGeometry(80, LONG + 40), new THREE.MeshBasicMaterial({ color: gris(.97) })); sol.rotation.x = -Math.PI / 2; sol.position.z = -LONG / 2 + 10; scene.add(sol);
 const uni = o => o.index ? o.toNonIndexed() : o, teinte = (o, l) => { o = uni(o); o.setAttribute("color", new THREE.Float32BufferAttribute(new Array(o.attributes.position.count * 3).fill(l), 3)); return o; };
-{ // les arbres bordent le sentier des deux côtés, jamais dessus
-  const l = [];
-  for (let z = 6; z > -LONG; z -= entre(1.5, 2.6)) for (const c of [-1, 1]) {
-    const x = chemin(z) + c * entre(2.9, 6.5), H = entre(3, 5.4), r = entre(.1, .24), zz = z + entre(-1, 1), t = new THREE.CylinderGeometry(r * .7, r, H, 7); t.translate(x, H / 2, zz); l.push(teinte(t, .8));
-    for (let j = 0, n = 5 + h() * 4 | 0; j < n; j++) { const f = new THREE.IcosahedronGeometry(entre(.4, .85), 0); f.rotateY(entre(0, 3)); f.translate(x + entre(-1.1, 1.1), H + entre(-.5, 1.2), zz + entre(-.7, .7)); l.push(teinte(f, entre(.62, .95))); }
-  }
-  const o = mergeGeometries(l); scene.add(new THREE.Mesh(o, new THREE.MeshLambertMaterial({ vertexColors: true })), new THREE.LineSegments(new THREE.EdgesGeometry(o, 20), new THREE.LineBasicMaterial({ color: 0 })));
-  const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute([-.022, 0, 0, .022, 0, 0, .012, 1, 0], 3));
-  const herbe = new THREE.InstancedMesh(b, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), 2600), o3 = new THREE.Object3D();
-  for (let i = 0; i < 2600; i++) { const z = entre(-LONG, 6), c = h() < .5 ? -1 : 1; o3.position.set(chemin(z) + c * (.55 + 5 * h() ** 1.7), 0, z); o3.rotation.set(0, entre(-1, 1), entre(-.35, .35)); o3.scale.set(entre(.7, 1.5), entre(.12, .42), 1); o3.updateMatrix(); herbe.setMatrixAt(i, o3.matrix); herbe.setColorAt(i, gris(entre(.15, .55))); }
-  herbe.frustumCulled = false; scene.add(herbe);
+// ---- le décor, rangé par tronçons : on ne dessine que ce qui est devant soi
+const TR = 15, troncons = new Map(), noir = new THREE.LineBasicMaterial({ color: 0 }), craie = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const poser = (o, l, z, trait = true) => { const k = Math.floor(z / TR), T = troncons.get(k) || troncons.set(k, { avec: [], sans: [], p: [], c: [] }).get(k); T[trait ? "avec" : "sans"].push(teinte(o, l)); };
+const cyl = (r1, r2, H, n, x, y, z, ry = 0, rz = 0) => { const o = new THREE.CylinderGeometry(r1, r2, H, n); o.translate(0, H / 2, 0); o.rotateZ(rz); o.rotateY(ry); o.translate(x, y, z); return o; };
+const bloc = (r, sx, sy, sz, x, y, z) => { const o = new THREE.IcosahedronGeometry(r, 0); o.rotateY(entre(0, 3)); o.scale(sx, sy, sz); o.translate(x, y, z); return o; };
+const lame = (w, H, x, y, z, rz, ry, courbe = .3) => { const o = new THREE.PlaneGeometry(w, H, 1, 4), p = o.attributes.position; o.translate(0, H / 2, 0); for (let i = 0; i < p.count; i++) { const k = p.getY(i) / H; p.setX(i, p.getX(i) * (1 - k * .85)); p.setZ(i, k * k * courbe * H); } o.computeVertexNormals(); o.rotateZ(rz); o.rotateY(ry); o.translate(x, y, z); return o; };
+// une feuille : un losange, du point (x, y, z) dans la direction (a, b, c), dessiné directement dans son tronçon
+const feuilleDe = (x, y, z, a, b, c, w, l) => { const k = Math.floor(z / TR), T = troncons.get(k) || troncons.set(k, { avec: [], sans: [], p: [], c: [] }).get(k), n = Math.hypot(a, b) || 1, u = -b / n * w, v = a / n * w, mx = x + a * .45, my = y + b * .45, mz = z + c * .45; T.p.push(x, y, z, mx + u, my + v, mz, x + a, y + b, z + c, x, y, z, x + a, y + b, z + c, mx - u, my - v, mz); const d = Math.min(1, l + .16); T.c.push(l, l, l, l, l, l, l, l, l, d, d, d, d, d, d, d, d, d); };
+const touffe = (x, y, z, R, n, t = .2) => { for (let i = 0; i < n; i++) { const a = h() * 6.28, b = Math.acos(2 * h() - 1), r = R * (.45 + .55 * h()), X = Math.sin(b) * Math.cos(a), Y = Math.cos(b), Z = Math.sin(b) * Math.sin(a), d = a + entre(-1, 1), clair = .5 + .3 * Y - .22 * X; feuilleDe(x + X * r, y + Y * r * .85, z + Z * r, Math.cos(d) * t, entre(-.8, .5) * t, Z * t * .4, t * .27, clamp(clair + entre(-.28, .28), .04, .96)); } };
+const feuillu = (x, z) => { const H = entre(2.8, 4.8), r = entre(.09, .2); poser(cyl(r * .55, r, H, 8, x, 0, z), .62, z); for (let j = 0, n = 5 + h() * 3 | 0; j < n; j++) { const a = entre(-1.35, 1.35), y = H + entre(-.9, 1.1), R = entre(.5, .85); poser(cyl(.015, .045, Math.hypot(a, y - H * .72), 4, x, H * .72, z, 0, -Math.atan2(a, y - H * .72)), .4, z, false); touffe(x + a, y, z + entre(-.6, .6), R, 74, entre(.17, .25)); } };
+const sapin = (x, z) => { const H = entre(4, 6.8), R = entre(.95, 1.4); poser(cyl(.03, .15, H, 7, x, 0, z), .5, z, false); for (let j = 0, n = 13; j < n; j++) { const k = j / n, y = .7 + (H - .7) * k, r = R * (1 - k) + .08; for (let i = 0; i < 9; i++) { const a = i * .7 + j * 1.3 + entre(-.2, .2), X = Math.cos(a), Z = Math.sin(a), l = clamp(.42 - X * .22 + entre(-.2, .25), .05, .9); feuilleDe(x, y, z, X * r, -.24 * r - .05, Z * r, .035, l * .6); for (let m = 1; m < 5; m++) { const q = m / 4.6; for (const c of [-1, 1]) feuilleDe(x + X * r * q, y - .24 * r * q, z + Z * r * q, X * .1 - Z * c * .09, -.17, Z * .1 + X * c * .09, .022, l); } } } };
+const bouleau = (x, z) => { const H = entre(4.4, 6.4), p = entre(-.07, .07); poser(cyl(.07, .12, H, 7, x, 0, z, 0, p), .98, z); for (let j = 0; j < 9; j++) { const y = entre(.3, H * .85); poser(new THREE.BoxGeometry(entre(.07, .17), .035, .04).translate(x - y * p, y, z + .11), .08, z, false); } for (let j = 0; j < 7; j++) touffe(x + entre(-.8, .8), H * entre(.7, 1.08), z + entre(-.4, .4), entre(.3, .55), 40, .13); };
+const fougere = (x, z, t = 1) => { for (let j = 0, n = 8; j < n; j++) { const a = j / n * 6.28 + entre(-.3, .3), L = entre(.6, .95) * t, X = Math.cos(a), Z = Math.sin(a) * .7, l0 = entre(.12, .5), P = k => [x + X * L * k * .85, L * (1.25 * k - .85 * k * k), z + Z * L * k * .85]; let q = P(0); for (let m = 1; m <= 11; m++) { const r = P(m / 11), w = .2 * t * Math.sin(Math.PI * Math.min(1, .16 + m / 12.5)); feuilleDe(...q, r[0] - q[0], r[1] - q[1], r[2] - q[2], .008, .08); for (const c of [-1, 1]) feuilleDe(...r, (X * .4 - Z * c) * w, (.35 * c * X + .1) * w, (Z * .4 + X * c) * w, w * .17, l0 + (c > 0 ? .22 : 0)); q = r; } } };
+const ombelle = (x, z) => { const H = entre(.9, 1.7); poser(cyl(.014, .02, H, 4, x, 0, z), .3, z, false); for (let j = 0, n = 9; j < n; j++) { const a = j / n * 6.28, R = entre(.16, .34), y = H + entre(.12, .24); poser(cyl(.007, .007, Math.hypot(R, y - H), 3, x, H, z, -a, -Math.atan2(R, y - H)), .3, z, false); poser(bloc(.05, 1, .6, 1, x + Math.cos(a) * R, y, z + Math.sin(a) * R), .9, z); } };
+const champignon = (x, z) => { for (let j = 0, n = 2 + h() * 3 | 0; j < n; j++) { const a = x + entre(-.22, .22), c = z + entre(-.2, .2), H = entre(.18, .42), R = entre(.13, .27); poser(cyl(R * .22, R * .34, H, 9, a, 0, c), .99, z, false); const o = new THREE.SphereGeometry(R, 14, 6, 0, 6.3, 0, 1.57); o.scale(1, .8, 1); o.translate(a, H - .01, c); poser(o, .42, z, false); for (let m = 0; m < 5; m++) { const b = entre(.4, 2.7), e = entre(.35, 1.1); poser(bloc(R * .15, 1, .7, .6, a + Math.cos(b) * Math.sin(e) * R, H + Math.cos(e) * R * .8, c + Math.sin(b) * Math.sin(e) * R), .99, z, false); } } };
+const souche = (x, z) => { const o = cyl(.16, .19, entre(1.3, 2.1), 9, 0, 0, 0, 0, 1.52); o.rotateY(entre(-.6, .6)); o.translate(x, .17, z); poser(o, .66, z); champignon(x - .5, z + .32); };
+const fleur = (x, z) => { const H = entre(.22, .5); poser(cyl(.008, .012, H, 3, x, 0, z), .2, z, false); for (let j = 0; j < 5; j++) { const o = new THREE.CircleGeometry(.05, 5); o.translate(.062, 0, 0); o.rotateZ(j * 1.257); o.translate(x, H, z); poser(o, .94, z); } };
+for (let z = 7; z > -LONG; z -= entre(1.25, 2.1)) for (const c of [-1, 1]) { const X = d => chemin(z) + c * d, k = h(); (k < .42 ? feuillu : k < .74 ? sapin : bouleau)(X(entre(2.8, 7.4)), z); }
+for (let z = 5; z > -LONG; z -= entre(.5, .95)) { const c = h() < .5 ? -1 : 1, x = chemin(z) + c * entre(1.15, 2.9), k = h(); k < .42 ? fougere(x + c * .25, z, entre(.85, 1.35)) : k < .57 ? ombelle(x, z) : k < .75 ? champignon(x, z) : k < .83 ? fleur(x, z) : k < .95 ? poser(bloc(entre(.12, .4), 1.3, .7, 1, x, .06, z), entre(.55, .85), z) : souche(x + c * .8, z); }
+for (let z = 5; z > -LONG; z -= entre(.1, .24)) poser(bloc(entre(.02, .06), 1.4, .5, 1, chemin(z) + entre(-.85, .85), .01, z), entre(.3, .7), z, false);   // les cailloux du sentier
+for (let z = 0; z > -LONG; z -= entre(8, 13)) for (const c of [-1, 1]) { const o = new THREE.SphereGeometry(1, 18, 7, 0, 6.3, 0, 1.57); o.scale(entre(5, 8), entre(1.2, 2.6), 4); o.translate(chemin(z) + c * entre(9, 13), -.05, z); poser(o, .84, z); }
+{ // le sol : sentier clair, bords ombrés
+  const n = Math.round((LONG + 18) / .8), bandes = [[-40, -3, .8, .8], [-3, -.95, .8, .93], [-.95, .95, .985, .985], [.95, 3, .93, .8], [3, 40, .8, .8]]; for (const [a, b, la, lb] of bandes) { const pos = [], col = [], idx = []; for (let i = 0; i <= n; i++) { const z = 12 - i * .8, x = chemin(z), v = Math.abs(a) < 1 && b < 1 ? 0 : Math.sin(z * 2.3 + a) * .08; for (const [u, l] of [[a, la], [b, lb]]) { pos.push(x + u + (Math.abs(u) < 1 ? v + Math.sin(z * 1.7 + u) * .09 : 0), 0, z); const g = l + (l < .97 ? Math.sin(z * .9 + u) * .05 : 0); col.push(g, g, g); } if (i < n) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3); } const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); o.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); o.setIndex(idx); scene.add(new THREE.Mesh(o, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }))); }
+}
+{ // le seuil : deux grands arbres et leurs branches encadrent l'écran d'accueil ; on passe dessous en entrant
+  const g0 = g; for (const [c, z] of [[-1, -1.5], [1, -2.3]]) { const x = chemin(z) + c * (c > 0 ? 2.2 : 1.95); poser(cyl(.13, .24, 5.6, 9, x, 0, z), .55, z); for (let j = 0; j < 5; j++) poser(cyl(.012, .05, entre(1, 1.9), 5, x, entre(3.3, 4.6), z, 0, c * entre(.5, 1.25)), .35, z, false); fougere(x - c * .35, z + .5, 1.3); fougere(x + c * .1, z + .9, 1.1); }
+  for (let j = 0; j < 30; j++) { const u = entre(-2.1, 2.1), z = entre(-3.4, -1.2), d = 5 - z; touffe(chemin(z) + u, 1.42 + d * .57 - .1 - Math.abs(u) ** 2 * .34 + entre(-.25, .5), z, entre(.36, .62), 60, entre(.13, .2)); }
+  g = g0; }
+const plate = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+// la forêt se dresse par morceaux : d'abord ce qui est devant soi, le reste entre deux images
+function dresser(T) {
+  const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute(T.p, 3)); o.setAttribute("color", new THREE.Float32BufferAttribute(T.c, 3)); scene.add(new THREE.Mesh(o, plate)); T.p = T.c = null;
+  for (const [l, trait] of [[T.avec, true], [T.sans, false]]) { if (!l.length) continue; for (const o of l) for (const a of Object.keys(o.attributes)) if (!["position", "normal", "color"].includes(a)) o.deleteAttribute(a); const o = mergeGeometries(l); scene.add(new THREE.Mesh(o, craie)); if (trait) scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(o, 24), noir)); }
+}
+{ const z0 = zDe(scrollY / innerHeight) + DIST, file = [...troncons].sort((a, b) => Math.abs((a[0] + .5) * TR - z0 + 8) - Math.abs((b[0] + .5) * TR - z0 + 8)).map(x => x[1]); for (let i = 0; i < 3 && file.length; i++) dresser(file.shift()); const suite = () => { if (!file.length) return; dresser(file.shift()); setTimeout(suite, 60); }; setTimeout(suite, 250); }
+{ const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute([-.009, 0, 0, .009, 0, 0, .05, 1, 0], 3));
+  const NH = 9000, brin = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), carres = new Map(), o3 = new THREE.Object3D();
+  for (let i = 0; i < NH; i++) { const z = entre(-LONG, 6), c = h() < .5 ? -1 : 1; o3.position.set(chemin(z) + c * (.8 + 4.5 * h() ** 1.7), 0, z); o3.rotation.set(0, entre(-1, 1), entre(-.35, .35)); o3.scale.set(entre(.7, 1.5), entre(.06, .27), 1); o3.updateMatrix(); const k = Math.floor(z / 8); (carres.get(k) || carres.set(k, []).get(k)).push([o3.matrix.clone(), gris(entre(.12, .5))]); }
+  for (const l of carres.values()) { const herbe = new THREE.InstancedMesh(b, brin, l.length); l.forEach(([m, c], i) => { herbe.setMatrixAt(i, m); herbe.setColorAt(i, c); }); herbe.computeBoundingSphere(); scene.add(herbe); } }   // l'herbe par carrés : seuls ceux qu'on voit sont dessinés
+// ce qui vit : le soleil, des oiseaux au loin, des feuilles qui tombent, un papillon
+const soleilRond = new THREE.Mesh(new THREE.CircleGeometry(2.5, 40), new THREE.MeshBasicMaterial({ color: gris(.84), fog: false, depthWrite: false })); soleilRond.renderOrder = -9; scene.add(soleilRond);
+const encre = new THREE.MeshBasicMaterial({ color: gris(.05), side: THREE.DoubleSide, fog: false }), aile = s => { const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, -.07, 0, 0, .09, s, .05, -.03], 3)); return new THREE.Mesh(o, encre); };
+const vol = (n, t) => Array.from({ length: n }, (_, i) => { const g = new THREE.Group(); g.add(aile(-1), aile(1)); g.scale.setScalar(t * (.8 + h() * .5)); scene.add(g); return { g, p: h() * 9, i }; }), oiseaux = vol(5, .42), papillons = vol(2, .085);
+const NF = 46, chute = new THREE.InstancedMesh(new THREE.CircleGeometry(.038, 5), new THREE.MeshBasicMaterial({ color: gris(.2), side: THREE.DoubleSide }), NF), feuilles = Array.from({ length: NF }, () => [entre(-2.6, 2.6), h() * 5, entre(-9, 2), h() * 6]), of = new THREE.Object3D(); chute.frustumCulled = false; scene.add(chute);
+function vivre(t, z) {
+  const x0 = chemin(z - DIST); soleilRond.position.set(x0 - 2.9, 6.6, z - 27);
+  for (const o of oiseaux) { const a = t * .5 + o.i * .55; o.g.position.set(x0 + ((a * 1.5) % 16) - 8, 5.4 + Math.sin(a * 1.3 + o.p) * .5 + (o.i % 3) * .45, z - 17 - o.i * .6); const b = Math.sin(t * 7 + o.p) * .6; o.g.children[0].rotation.z = -b; o.g.children[1].rotation.z = b; }
+  for (const o of papillons) { const a = t * .7 + o.p; o.g.position.set(x0 + Math.sin(a) * 1.1 + Math.sin(a * 2.7) * .25, 1.1 + Math.sin(a * 1.9) * .6 + o.i * .5, z - 4.1 + Math.cos(a * .8) * .6); o.g.rotation.set(.9, Math.sin(a) * 1.2, 0); const b = Math.abs(Math.sin(t * 11 + o.p)) * 1.2; o.g.children[0].rotation.z = -b; o.g.children[1].rotation.z = b; }
+  feuilles.forEach(([x, y, d, p], i) => { const H = 5 - ((t * .34 + y) % 5), zz = -3.2 - (((-(d) + z) % 11 + 11) % 11); of.position.set(x0 + x + Math.sin(t + p) * .3, H, z + zz); of.rotation.set(t * 1.3 + p, t + p, p); of.updateMatrix(); chute.setMatrixAt(i, of.matrix); }); chute.instanceMatrix.needsUpdate = true;
 }
 // ---- les plantes : un masque dans le décor tramé (réserve blanche), puis la planche nette par-dessus
 const temps = { value: 0 }, vent = { value: 0 }, chargeur = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
 const VS = "uniform float uT, uV, uA; varying vec2 u; void main(){ u = uv; vec3 p = position; float k = clamp(p.y / 2.6, 0., 1.); p.x += k * k * (sin(uT + uA) * .05 + uV); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }";
 async function planter(s) {
-  const im = await chargeur(web(s.slug, "-600")), t = texture(im), ar = im.naturalWidth / im.naturalHeight, H = Math.min(2.75 / s.c, 2.45 / ar); s.ar = ar; s.H = H;
+  const im = await (s.avance || chargeur(web(s.slug, "-600"))), t = texture(im), ar = im.naturalWidth / im.naturalHeight, H = Math.min(2.75 / s.c, 2.45 / ar); s.ar = ar; s.H = H;
   const geo = new THREE.PlaneGeometry(H * ar, H, 1, 14); geo.translate(0, H / 2 - H * (1 - s.c), 0);
   s.u = { uX: { value: t }, uT: temps, uV: vent, uA: { value: s.i * 1.7 }, uO: { value: 0 } };
   s.masque = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: s.u, vertexShader: VS, blending: THREE.NoBlending, fragmentShader: "uniform sampler2D uX; varying vec2 u; void main(){ if (texture2D(uX, u).a < .5) discard; gl_FragColor = vec4(1., 1., 1., 0.); }" }));
@@ -120,28 +208,32 @@ const trame = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
     float L = dot(c.rgb, vec3(.2126, .7152, .0722)); L = L > .86 ? 1. : L; vec2 p = floor(u * uS); float n = fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); gl_FragColor = vec4(L > n * .98 ? vec3(1.) : vec3(.0745, .3098, .7608), 1.); }` }));
 const ecran = new THREE.Scene(); ecran.add(trame); const plat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 let W = 0, HC = 0;
-function taille() { W = innerWidth; HC = cv.clientHeight; moteur.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); moteur.setSize(W, HC, false); cible.setSize(Math.ceil(W / 2), Math.ceil(HC / 2)); trame.material.uniforms.uS.value.set(cible.width, cible.height); cam.aspect = W / HC; cam.fov = 40; if (W / HC < .78) cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * .78 / (W / HC)) * 180 / Math.PI; cam.updateProjectionMatrix(); }
+function taille() { W = innerWidth; HC = cv.clientHeight; moteur.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); moteur.setSize(W, HC, false); cible.setSize(Math.ceil(W / 1.15), Math.ceil(HC / 1.15)); trame.material.uniforms.uS.value.set(cible.width, cible.height); cam.aspect = W / HC; cam.fov = 40; if (W / HC < .78) cam.fov = 2 * Math.atan(Math.tan(20 * Math.PI / 180) * .78 / (W / HC)) * 180 / Math.PI; cam.updateProjectionMatrix(); }
 addEventListener("resize", taille); taille();
 const v = new THREE.Vector3();
 function rect(s) { if (!s.nette) return null; const m = s.nette.matrixWorld, a = v.set(-s.H * s.ar / 2, s.H * s.c, 0).applyMatrix4(m).project(cam), x0 = (a.x + 1) / 2 * W, y0 = (1 - a.y) / 2 * HC, b = v.set(s.H * s.ar / 2, -s.H * (1 - s.c), 0).applyMatrix4(m).project(cam); return { x: x0, y: y0, w: (b.x + 1) / 2 * W - x0, h: (1 - b.y) / 2 * HC - y0 }; }
-let q = scrollY / innerHeight, avant = performance.now(), marche = 0;
+let pair = false, leve = 0, q = scrollY / innerHeight, avant = performance.now(), marche = 0;
 function image(t) {
   requestAnimationFrame(image); const dt = Math.min(.05, (t - avant) / 1000); avant = t; if (document.hidden || dt <= 0) return;
   const q0 = q; q += (scrollY / innerHeight - q) * (1 - Math.exp(-dt * 14)); const vit = (q - q0) / dt; marche += Math.abs(q - q0) * 16; temps.value = t / 1000; vent.value += (clamp(-vit * .1, -.25, .25) - vent.value) * (1 - Math.exp(-dt * 6));
   const k = clamp(Math.round(q), 0, N + 1); if (k !== ici) { ici = k; ecrire(); for (const s of S) if (Math.abs(s.i + 1 - k) < 1) affiner(s); if (k === N + 1) preparer(); }
-  $("#titre").style.cssText = q < 1 ? `opacity:${clamp(1 - q * 1.8)};transform:translateY(${-q * 90}px)` : "visibility:hidden";
+  vivre(t / 1000, zDe(q) + DIST); document.body.classList.toggle("seuil", q < .3); $("#titre").style.cssText = q < 1 ? `opacity:${clamp(1 - q * 1.8)};transform:translateY(${-q * 90}px)` : "visibility:hidden";
   const z = zDe(q) + DIST; cam.position.set(chemin(z - DIST), 1.42 + Math.sin(marche) * .035 * clamp(Math.abs(vit)), z); cam.rotation.z = -Math.cos(z * .21) * .02 * clamp(Math.abs(vit));
+  leve += ((feuille.ouverte && s0() ? 1 : 0) - leve) * (1 - Math.exp(-dt * 7)); cam.setViewOffset(W, HC, 0, 28 * doux(clamp(q)) + leve * feuille.haut * .6, W, HC); cam.updateMatrixWorld();   // les infos montent : la plante remonte avec
   for (const s of S) { if (!s.u) continue; const zp = zDe(s.i + 1), d = z - zp, vu = d > .9 && d < 11.5; s.masque.visible = s.nette.visible = vu; if (!vu) continue;
     const x = chemin(zp) + (s.i % 2 ? 1 : -1) * Math.max(0, DIST - d) * .42; s.masque.position.set(x, 0, zp); s.nette.position.set(x, 0, zp);   // en passant, on la frôle
     s.op += ((prises.includes(s.slug) ? .12 : 1) - s.op) * (1 - Math.exp(-dt * 8)); s.u.uO.value = s.op * doux(clamp((11.5 - d) / 4)) * clamp((d - .9) / 1.4); s.masque.visible = s.u.uO.value > .55; }
-  moteur.setRenderTarget(cible); moteur.clear(); moteur.render(scene, cam); moteur.setRenderTarget(null); moteur.clear(); moteur.render(ecran, plat); moteur.render(nettes, cam);
+  // à l'arrêt, seules les feuilles bougent : la forêt se redessine une image sur deux
+  pair = !pair; if (pair || Math.abs(vit) > .01 || (leve > .002 && leve < .998)) { moteur.setRenderTarget(cible); moteur.clear(); moteur.render(scene, cam); }
+  moteur.setRenderTarget(null); moteur.clear(); moteur.render(ecran, plat); moteur.render(nettes, cam); suivre();
 }
-// toucher la plante la cueille aussi
-$("#pas").addEventListener("click", e => { const s = S[ici - 1], r = s && rect(s); if (r && e.clientX > r.x && e.clientX < r.x + r.w && e.clientY > r.y && e.clientY < r.y + r.h && !prises.includes(s.slug)) cueillir(s); });
+const s0 = () => S[ici - 1];
+// le rond qui suggère de toucher, posé sur la fleur
+const vr = new THREE.Vector3(); function suivre() { const s = s0(), n = s && (s.p.notes.find(n => n.partie === "fleur") || s.p.notes.find(n => n.partie === "fruit") || s.p.notes[0]), vu = s && s.u && !feuille.ouverte && Math.abs(q - ici) < .1 && !prises.includes(s.slug); point.hidden = !vu; if (!vu) return; vr.set((n.x / 100 - .5) * s.H * s.ar, s.H * s.c - n.y / 100 * s.H, 0).applyMatrix4(s.nette.matrixWorld).project(cam); point.style.transform = `translate(${(vr.x + 1) / 2 * W}px, ${(1 - vr.y) / 2 * HC}px)`; point.setAttribute("aria-label", s.p.nom); }
 requestAnimationFrame(image); window.balade = { etat: () => ({ ici, prises, pretes: S.filter(s => s.u).length }) };
 const premiere = clamp(Math.round(scrollY / innerHeight) - 1, 0, N - 1); await planter(S[premiere]).catch(() => {});
 for (const s of S) if (!s.u) planter(s).then(() => { if (s.i === ici - 1) affiner(s); }).catch(() => {});
 </script>
-<script src="menu.js?v=1d5b8bc4"></script>
+<script src="menu.js?v=fa2aec08"></script>
 </body>
 </html>

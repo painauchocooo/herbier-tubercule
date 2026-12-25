@@ -152,6 +152,6 @@ function pre(autres) {
   };
   new IntersectionObserver(l => { r = l[l.length - 1].intersectionRatio; bascule(); }, { threshold: [0, .3, .35] }).observe(sec);
   dessiner(0);
-  return { ouvrir(on) { if (on !== ouvert) { ouvert = on; bascule(); } } };
+  return { ouvrir(on) { if (on !== ouvert) { ouvert = on; bascule(); } }, tenir, porter, plantes: pl };
 }
 

@@ -30,3 +30,20 @@ nav.site, body nav.site { position: fixed; top: auto; left: 0; right: 0; bottom:
 @keyframes ondule { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
 /* page de lecture (sources) : la page défile normalement, la racine reste en bas */
 html:has(body.lecture) { scroll-snap-type: none; } body.lecture { padding-bottom: 80px; cursor: auto; } body.lecture nav.site { background: #fff; color: var(--cobalt); }
+
+/* Plein écran : il ne reste en bas qu'une bande de terre pour le menu. Les infos montent de la terre quand on touche le rond. */
+.bande { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 8; background: var(--sol); transition: background-color .35s; }
+.bande::before, .feuille::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 36px; background: var(--sol); transition: background-color .35s; mask: var(--herbe) 0 0 / 240px 36px repeat-x; -webkit-mask: var(--herbe) 0 0 / 240px 36px repeat-x; pointer-events: none; }
+.feuille { position: fixed; left: 0; right: 0; bottom: 57px; z-index: 7; padding: 12px 20px 18px; background: var(--sol); color: var(--sur); touch-action: none; transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .45s cubic-bezier(.4,0,.6,1), visibility 0s .45s, background-color .35s, color .35s; }
+.feuille.ouverte { transform: none; visibility: visible; transition: transform .6s cubic-bezier(.2,1.1,.3,1), visibility 0s, background-color .35s, color .35s; }
+.feuille.ouverte ~ .bande::before { visibility: hidden; }   /* la feuille a sa propre herbe */
+.feuille .carton { height: auto; justify-content: flex-start; gap: 9px; } .feuille .nom, .feuille .titre { padding-right: 46px; } .feuille .bas { top: 6px; }
+button.repere { position: fixed; left: 0; top: 0; z-index: 4; } button.repere[hidden] { display: none; }
+
+/* Pages claires (récits, fiches) : le menu-racine est bleu sur blanc, sans bande de terre. La couleur ne vient que quand on ouvre quelque chose. */
+.clair .bande { background: #fff; z-index: 6; } .clair .bande::before { display: none; }
+.clair nav.site, .clair body nav.site { color: var(--cobalt); } .clair[data-sol]:not([data-sol=""]) body nav.site { color: var(--sur); }
+.clair.fiche { --sol: #fff; --sur: var(--cobalt); }   /* la fiche : tout en blanc, l'herbe du bord aussi */
+.trait { background: linear-gradient(var(--u, transparent) 0 0) 0 92% / 100% .16em no-repeat; padding: 0 .12em; margin-left: -.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.titre small, .recit small { font: 400 14px/1 var(--f-label); margin-left: .3em; white-space: nowrap; }
+.clair .feuille .bas svg { rotate: -90deg; }

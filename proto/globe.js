@@ -172,7 +172,7 @@ async function planter() {
   // ---- ce que la page demande
   window.planete = {
     viser(d) { choisi = P.find(p => p.d === d); tourner(choisi.n); butZoom = Math.max(butZoom, d.cabinet ? 1.45 : 1.6); butDec = innerWidth >= 700 ? 205 : 0; butDecY = 0;
-      if (document.body.classList.contains("tel")) { butZoom = 1.2; butDec = 0; }   // écran du téléphone (m-carte.html)
+      if (document.body.classList.contains("tel")) { butZoom = 1.15; butDec = 0; butDecY = H * .13; }   // écran du téléphone (m-carte.html)
       else if (innerHeight < 500) butDec = 150;                       // téléphone couché : fiche à droite
       else if (innerWidth < 700) { butZoom = 1.1; butDecY = H / 2 - (innerHeight * .42 - zone.getBoundingClientRect().top) / 2; } },   // debout : la planète remonte au-dessus de la fiche
     lacher() { choisi = null; butDec = butDecY = 0; butZoom = 1; dernierGeste = performance.now(); },

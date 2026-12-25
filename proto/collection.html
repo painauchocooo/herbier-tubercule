@@ -16,12 +16,12 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tubercule — La Collection</title>
-<link rel="icon" href="favicon.svg?v=1d5b8bc4" type="image/svg+xml">
-<link rel="icon" href="favicon.png?v=1d5b8bc4" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="favicon.png?v=1d5b8bc4">
-<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
-<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
-<link rel="stylesheet" href="pre.css?v=1d5b8bc4">
+<link rel="icon" href="favicon.svg?v=fa2aec08" type="image/svg+xml">
+<link rel="icon" href="favicon.png?v=fa2aec08" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png?v=fa2aec08">
+<link rel="stylesheet" href="vendor/polices.css?v=fa2aec08">
+<link rel="stylesheet" href="commun.css?v=fa2aec08">
+<link rel="stylesheet" href="pre.css?v=fa2aec08">
 <style>
   @view-transition { navigation: auto; }
   :root { --blanc: #FFFFFF; --cobalt: #134FC2; --rose: #F869B9; --encre: #111; --mono: var(--f-label); }
@@ -62,9 +62,9 @@ addEventListener("click", e => {
 </section>
 </main>
 <div class="arrosoir en-main" id="en-main" aria-hidden="true"><svg viewBox="0 0 124 92" aria-hidden="true"><path d="M58,32 C60,6 92,6 94,32" class="anse"/><path d="M97,38 C126,32 124,76 104,72" class="anse"/><path d="M52,70 L24,30 L31,24 L55,50 Z"/><path d="M52,32 L98,32 L105,82 L46,82 Z"/><path class="bande" d="M50.7,44 L99.7,44 L101.5,57 L49.2,57 Z"/><path d="M10,33 L32,13 L36,19 L17,38 Z"/></svg></div>
-<script src="donnees.js?v=1d5b8bc4"></script>
-<script src="mot.js?v=1d5b8bc4"></script>
-<script src="pre.js?v=1d5b8bc4"></script>
+<script src="donnees.js?v=fa2aec08"></script>
+<script src="mot.js?v=fa2aec08"></script>
+<script src="pre.js?v=fa2aec08"></script>
 <script>
 const ol = document.getElementById("autres-liste"), sec = document.querySelector(".autres");
 ol.innerHTML = CABINET.map((p, i) => `<li><a href="${FICHE(p.slug)}"><span class="pousse"><img src="../images/riso/web/${p.slug}-600.webp" alt=""></span><span class="legende"><span class="n">N° ${String(i + 1).padStart(4, "0")}</span> <span class="nom">${p.nom}</span></span></a></li>`).join("");
@@ -90,6 +90,6 @@ addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey) retur
 moins.onclick = () => aller(-innerWidth * .7); plus.onclick = () => aller(innerWidth * .7);
 ol.addEventListener("scroll", bornes, { passive: true }); addEventListener("resize", bornes); bornes();
 </script>
-<script src="menu.js?v=1d5b8bc4"></script>
+<script src="menu.js?v=fa2aec08"></script>
 </body>
 </html>

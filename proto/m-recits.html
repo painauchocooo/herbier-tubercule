@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="clair">
 <head>
 <meta charset="utf-8">
 <script>
@@ -15,43 +15,135 @@ addEventListener("click", e => {
 });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
-<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
-<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<link rel="stylesheet" href="vendor/polices.css?v=fa2aec08">
+<link rel="stylesheet" href="commun.css?v=fa2aec08">
+<link rel="stylesheet" href="m.css?v=fa2aec08">
 <title>Tubercule — Les Récits</title>
 <style>
-  .pas { position: relative; overflow: hidden; display: flex; flex-direction: column; } .image { flex: 1; position: relative; min-height: 0; }
-  .image img { position: absolute; left: 50%; top: 50%; height: 118%; width: auto; max-width: none; transform-origin: var(--x) var(--y); transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(.9) rotate(5deg); transition: transform 1.1s cubic-bezier(.2,.9,.25,1); }
-  .vu .image img { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(1.35); }
-  .pas .terre { position: relative; height: auto; min-height: 270px; padding: 16px 20px 72px; display: flex; flex-direction: column; justify-content: center; gap: 10px; background: var(--c); color: var(--t); } .pas .terre::before { background: var(--c); }
-  .titre { font: 400 clamp(34px, 10.4vw, 46px)/1 var(--f-titre); text-wrap: balance; } .usage { font-weight: 500; } .texte { font-size: 19px; line-height: 1.34; }
-  .texte span { display: inline-block; opacity: 0; transform: translateY(.7em) rotate(2deg); } .vu .texte span { opacity: 1; transform: none; transition: opacity .3s calc(.15s + var(--i) * 22ms), transform .5s calc(.15s + var(--i) * 22ms) cubic-bezier(.3,1.5,.5,1); }
-  nav.site .tube { stroke: #111; stroke-width: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  /* le tableau : des rangées de titres sans fin, en haut, en bas, à gauche, à droite. On s'y promène au doigt. */
+  #tableau { position: fixed; inset: 0 0 91px; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #monde { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  .recit { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.16; color: var(--cobalt); transition: opacity .35s; }
+  .recit button { font: 400 var(--f)/1.16 var(--f-titre); padding: 0 .12em; background: linear-gradient(var(--c) 0 0) 0 92% / 0 .16em no-repeat; transition: background-size .7s cubic-bezier(.2,.8,.2,1), color .15s; }
+  .recit.vu button { background-size: 100% .16em; }
+  .recit.choisi button { background-size: 100% 100%; color: var(--t); transition: background-size .3s cubic-bezier(.2,.9,.3,1), color .15s; }
+  .recit small { font-size: 13px; transition: opacity .2s; } .recit.choisi small { opacity: 0; }
+  .recit.tu { opacity: .13; } .ouvert .recit:not(.choisi), .ouvert .brin { opacity: .07; }
+  .brin { position: absolute; left: 0; top: 0; transition: opacity .35s; } .brin img { display: block; height: 100%; width: 100%; transform-origin: 50% 100%; animation: balance 5s calc(var(--n) * -.7s) ease-in-out infinite alternate; }
+  @keyframes balance { from { transform: rotate(-3.5deg) skewX(2deg); } to { transform: rotate(3.5deg) skewX(-2deg); } }
+  /* les usages : six traits, les mêmes que sous les titres. En toucher un le nomme, et ne garde que ses récits. */
+  #usages { position: fixed; left: 12px; right: 12px; bottom: 58px; height: 34px; z-index: 6; display: flex; gap: 4px; }
+  #usages::before { content: ""; position: absolute; inset: 0 -12px; background: #fff; z-index: -1; } #usages::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: 100%; height: 36px; background: #fff; mask: var(--herbe) 0 0 / 240px 36px repeat-x; -webkit-mask: var(--herbe) 0 0 / 240px 36px repeat-x; pointer-events: none; }
+  #usages button { flex: 1 1 0; min-width: 0; height: 44px; margin-top: -10px; padding: 0 4px; overflow: hidden; transition: flex-grow .4s cubic-bezier(.3,1.2,.4,1); } #usages button[aria-pressed="true"] { flex-grow: 3.6; }
+  #usages span { display: block; height: 26px; font: 400 21px/24px var(--f-titre); white-space: nowrap; background: linear-gradient(var(--c) 0 0) 0 100% / 100% 5px no-repeat; color: transparent; transition: color .15s; } #usages [aria-pressed="true"] span { color: var(--cobalt); transition: color .3s .15s; }
+  /* le récit ouvert : sa plante sort de terre, son texte dessous */
+  #plante { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; transform: scale(.3, 0); transition: transform .3s ease-in; } #plante.sortie { transform: none; transition: transform .8s .08s cubic-bezier(.2,1.25,.35,1); }
+  #plante img { display: block; width: 100%; height: 100%; animation: ondule 6s ease-in-out infinite alternate; transform-origin: inherit; }
+  .feuille { bottom: 0; padding: 14px 20px 72px; } .usage { font-weight: 500; } .texte { font-size: 19px; line-height: 1.34; padding-right: 34px; }
+  .texte span { display: inline-block; animation: mot .5s calc(.12s + var(--i) * 20ms) cubic-bezier(.3,1.5,.5,1) both; } @keyframes mot { from { opacity: 0; transform: translateY(.7em) rotate(2deg); } }
 </style>
 </head>
 <body>
 <h1 class="sr">Les Récits</h1>
-<main id="recits"></main>
-<script src="donnees.js?v=1d5b8bc4"></script>
-<script src="m.js?v=1d5b8bc4"></script>
+<main id="tableau"><div id="monde"></div></main>
+<div id="usages" role="group" aria-label="Filtrer par usage"></div>
+<div id="plante" aria-hidden="true"></div>
+<script src="donnees.js?v=fa2aec08"></script>
+<script src="pre-attaches.js?v=fa2aec08"></script>
+<script src="m.js?v=fa2aec08"></script>
 <script>
-// Un récit par écran, sans fin. La graine garde le même ordre quand on revient en arrière.
+// Un tableau de mots sans bord. Trois familles de rangées, qui tournent en boucle : assez décalées pour qu'un même récit ne soit jamais deux fois à l'écran.
 menu(4);
 const TOUS = CABINET.flatMap(p => p.notes.filter(n => n.usage).map(n => ({ ...n, p }))), CLR = "tubercule.recits.m";
-let graine = 0; try { graine = parent.TUB.retour && +sessionStorage.getItem(CLR) || 0; } catch { /* stockage bloqué */ } graine = graine || 1 + Math.random() * 2e9 | 0; try { sessionStorage.setItem(CLR, graine); } catch { /* stockage bloqué */ }
-let g = graine, fin = []; const h = () => (g = g * 16807 % 2147483647) / 2147483647, boite = $("#recits");
-function suivant() { if (!fin.length) { fin = [...TOUS]; for (let i = fin.length - 1; i; i--) { const k = h() * (i + 1) | 0; [fin[i], fin[k]] = [fin[k], fin[i]]; } } const j = Math.max(0, fin.findIndex(r => r.p !== suivant.p && r.usage !== suivant.u)), r = fin.splice(j, 1)[0]; suivant.p = r.p; suivant.u = r.usage; return r; }
-const vus = new IntersectionObserver(l => l.forEach(e => { e.target.classList.toggle("vu", e.isIntersecting); if (e.isIntersecting) terre(e.target.dataset.u); }), { threshold: .55 });
-function ajouter() {
-  const r = suivant(), s = document.createElement("section"); s.className = "pas"; s.dataset.u = r.usage; s.style.cssText = `--c:var(--${r.usage});--t:${r.usage === "fabriquer" ? "#fff" : "#111"};--x:${r.x}%;--y:${r.y}%`;
-  s.innerHTML = `<div class="image" aria-hidden="true"><img src="${web(r.p.slug)}" alt="" loading="lazy" decoding="async"></div><div class="terre"><p class="usage">${USAGES[r.usage]}</p><h2 class="titre">${r.titre}</h2><p class="texte">${r.texte.split(" ").map((m, i) => `<span style="--i:${i}">${m}</span>`).join(" ")}</p><a class="lien" href="${FICHE(r.p.slug)}">${r.p.nom} →</a></div>`;
-  boite.append(s); vus.observe(s);
+const FAMILLES = 3, RANG = 76, TAILLES = [1, .66, 1.28, .82, 1.1, .7, .94], monde = $("#monde"), tableau = $("#tableau"), mod = (a, b) => ((a % b) + b) % b;
+const teintes = (e, u) => { e.style.setProperty("--c", `var(--${u})`); e.style.setProperty("--t", u === "fabriquer" ? "#fff" : "#111"); };
+let rangs = [], W = 0, H = 0, x = 0, y = 0, vx = 0, vy = 0, actif = null, ouvert = null;
+
+// ---- mesures : chaque rangée est une boucle de titres, de tailles différentes, avec une petite plante de temps en temps
+function composer() {
+  W = innerWidth; H = tableau.clientHeight; const t = document.createElement("canvas").getContext("2d"), large = (s, f, p) => { t.font = `400 ${f}px ${p}`; return t.measureText(s).width; };
+  rangs = Array.from({ length: FAMILLES }, (_, k) => {
+    const l = []; let X = 0; TOUS.filter((_, i) => i % FAMILLES === k).forEach((r, i) => {
+      const w1 = large(r.titre, 1000, "Basteleur") / 1000 + .24, f = Math.min(43 * TAILLES[(i + k * 3) % 7], W * .86 / w1), w = f * w1, n = large(r.p.nom, 13, "Ronzino") + 6, dy = ((i * 37 + k * 11) % 13) - 6;
+      l.push({ r, x: X, w, l: w + n, f, y: dy }); X += w + n + 20 + (i * 29 + k * 7) % 19;
+      if (i % 3 === 1) { const s = CABINET[(i * 5 + k * 6 + 3) % CABINET.length].slug, h = 76 + (i * 13) % 14, b = h * ATTACHE[s][2]; l.push({ s, x: X - 6, w: b, l: b, h, y: 4, n: i + k }); X += b + 14; }
+    }); return { l, L: X };
+  });
 }
-// toujours une bonne avance, complétée au repos seulement : ajouter pendant un glissé ramènerait l'écran en arrière
-function allonger(y = scrollY) { if (boite.children.length * innerHeight < y + 12 * innerHeight) for (const n = Math.ceil(y / innerHeight) + 30; boite.children.length < n;) ajouter(); }
-let repos = 0, pose = true; addEventListener("scroll", () => { clearTimeout(repos); repos = setTimeout(() => pose && allonger(), 350); }, { passive: true });
-addEventListener("touchstart", () => { pose = false; }, { passive: true }); for (const t of ["touchend", "touchcancel"]) addEventListener(t, () => { pose = true; clearTimeout(repos); repos = setTimeout(() => allonger(), 900); }, { passive: true }); addEventListener("resize", () => allonger()); allonger();
+// ---- ce qui est à l'écran, et rien d'autre : les titres qui en sortent sont retirés, ceux qui arrivent sont posés
+const poses = new Map(), M = 130; let px = 1e9, py = 1e9;
+function poser(q, c, o, i, X, Y) {
+  const e = document.createElement("div"); e.style.transform = `translate(${X}px, ${Y}px)`;
+  if (o.r) { e.className = "recit"; e.style.setProperty("--f", o.f + "px"); teintes(e, o.r.usage); e.innerHTML = `<button type="button">${o.r.titre}</button><small>${o.r.p.nom}</small>`; e.style.marginTop = RANG - 18 - o.f * 1.16 + "px"; trier(e, o); }
+  else { e.className = "brin"; e.setAttribute("aria-hidden", "true"); Object.assign(e.style, { width: o.w + "px", height: o.h + "px", marginTop: RANG - 22 - o.h + "px" }); e.style.setProperty("--n", o.n); e.innerHTML = `<img src="${web(o.s, "-600")}" alt="">`; }
+  monde.append(e); return { e, o, X, Y, q, c, i };
+}
+const place = q => { const k = mod(q, FAMILLES), R = rangs[k]; return [R, R.L * mod(Math.floor(q / FAMILLES) * 2, 5) / 5 + k * 170]; };
+function garnir() {
+  if (Math.abs(x - px) < 30 && Math.abs(y - py) < 30) return; px = x; py = y; const vus = new Set();
+  for (let q = Math.floor((y - M) / RANG); q <= Math.floor((y + H + M) / RANG); q++) { const [R, d] = place(q);
+    for (let c = Math.floor((x - M - d) / R.L) - 1; c <= Math.floor((x + W + M - d) / R.L); c++) R.l.forEach((o, i) => { const X = d + c * R.L + o.x; if (X > x + W + M || X + o.l < x - M) return; const cle = q + ":" + c + ":" + i; vus.add(cle); if (!poses.has(cle)) poses.set(cle, poser(q, c, o, i, X, q * RANG + o.y)); }); }
+  for (const [cle, p] of poses) if (!vus.has(cle) && p !== ouvert) { p.e.remove(); poses.delete(cle); }
+}
+function dessiner() { monde.style.transform = `translate3d(${-x}px, ${-y}px, 0)`; garnir(); for (const p of poses.values()) if (!p.vu && p.o.r && p.X + p.o.w * .5 > x && p.X + 40 < x + W && p.Y + RANG > y && p.Y + RANG * .6 < y + H) { p.vu = true; p.e.offsetWidth; p.e.classList.add("vu"); } }   // le trait se tire quand le titre arrive
+
+// ---- le geste : le tableau suit le doigt, puis glisse sur son élan
+let tenu = null, trajet = null, raf = 0, avant = 0;
+function image(t) {
+  raf = 0; const dt = Math.min(.04, Math.max(.001, (t - avant) / 1000)); avant = t;
+  if (trajet) { const k = clamp((t - trajet.t) / trajet.d), e = 1 - (1 - k) ** 3; x = trajet.x + (trajet.X - trajet.x) * e; y = trajet.y + (trajet.Y - trajet.y) * e; if (k >= 1) trajet = null; }
+  else if (!tenu) { const f = Math.exp(-dt * 2.3); x += vx * dt; y += vy * dt; vx *= f; vy *= f; if (Math.hypot(vx, vy) < 6) vx = vy = 0; }
+  dessiner(); if (trajet || tenu || vx || vy) lancer(); else garder();
+}
+const lancer = () => { if (!raf) raf = requestAnimationFrame(image); }, reveiller = () => { if (!raf) avant = performance.now(); lancer(); };
+const glisser = (X, Y, d = 700) => { vx = vy = 0; trajet = { x, y, X, Y, d, t: performance.now() }; reveiller(); };
+const garder = () => { try { sessionStorage.setItem(CLR, JSON.stringify([Math.round(x), Math.round(y)])); } catch { /* stockage bloqué */ } };
+tableau.addEventListener("pointerdown", e => { if (tenu || e.button) return; tenu = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: x, y0: y, l: [[e.clientX, e.clientY, e.timeStamp]], bouge: false, elan: Math.hypot(vx, vy) > 60 }; trajet = null; vx = vy = 0; try { tableau.setPointerCapture(e.pointerId); } catch { /* pointeur parti */ } reveiller(); });
+tableau.addEventListener("pointermove", e => {
+  if (!tenu || e.pointerId !== tenu.id) return; const dx = e.clientX - tenu.x, dy = e.clientY - tenu.y; if (!tenu.bouge && Math.hypot(dx, dy) < 7) return; if (!tenu.bouge) { tenu.bouge = true; if (ouvert) feuille.fermer(); }
+  x = tenu.x0 - dx; y = tenu.y0 - dy; tenu.l.push([e.clientX, e.clientY, e.timeStamp]); while (tenu.l.length > 2 && e.timeStamp - tenu.l[0][2] > 90) tenu.l.shift();
+});
+for (const n of ["pointerup", "pointercancel"]) tableau.addEventListener(n, e => {
+  if (!tenu || e.pointerId !== tenu.id) return; const { bouge, l, elan } = tenu, a = l[0], b = l[l.length - 1], dt = (b[2] - a[2]) / 1000; tenu = null;
+  if (bouge) { if (dt > .01 && e.timeStamp - b[2] < 70) { vx = clamp((a[0] - b[0]) / dt, -2600, 2600); vy = clamp((a[1] - b[1]) / dt, -2600, 2600); } return reveiller(); }
+  if (n === "pointercancel" || elan) return;                                                       // un toucher pendant l'élan arrête le tableau, sans rien ouvrir
+  if (ouvert) return feuille.fermer(); const p = viser(e.clientX, e.clientY); if (p) ouvrir(p);
+});
+// le titre sous le doigt, avec un peu de marge autour
+function viser(X, Y) { let m = null; for (const p of poses.values()) { if (!p.o.r || p.e.classList.contains("tu")) continue; const l = p.X - x, b = p.Y - y + RANG - 18, dx = Math.max(l - X, 0, X - l - p.o.l), dy = Math.max(b - p.o.f * 1.16 - Y, 0, Y - b), d = Math.hypot(dx, dy); if (d < 16 && (!m || d < m[0])) m = [d, p]; } return m?.[1]; }
+monde.addEventListener("click", e => { if (e.detail === 0) for (const p of poses.values()) if (p.e.contains(e.target)) return ouvrir(p); });   // au clavier
+
+// ---- ouvrir un récit : les autres mots s'effacent, le titre se range en haut, la plante sort de terre
+const plante = $("#plante"); preparerFeuille(() => apres(), () => { document.body.classList.remove("ouvert"); plante.classList.remove("sortie"); ouvert?.e.classList.remove("choisi"); ouvert = null; px = 1e9; garnir(); });
+function ouvrir(p) {
+  ouvert?.e.classList.remove("choisi"); ouvert = p; const r = p.o.r; document.body.classList.add("ouvert"); p.vu = true; p.e.classList.add("vu", "choisi");
+  feuille.ouvrir(`<p class="usage">${USAGES[r.usage]}</p><p class="texte">${r.texte.split(" ").map((m, i) => `<span style="--i:${i}">${m}</span>`).join(" ")}</p><a class="lien" href="${FICHE(r.p.slug)}">${r.p.nom} →</a>`, r.usage, true); feuille.el.querySelector(".bas").setAttribute("aria-label", "Récit suivant");
+  const haut = Math.max(20, innerHeight * .035); glisser(p.X - (W - p.o.w) / 2, p.Y + RANG - 18 - p.o.f * 1.16 - haut);
+  const [ax, ay, ar] = ATTACHE[r.p.slug], sol = innerHeight - feuille.haut, libre = sol - haut - p.o.f * 1.16 - 22, h = Math.min(libre / ay, W * .92 / ar), w = h * ar, g = clamp(W / 2 - ax * w, 10, Math.max(10, W - w - 10));
+  plante.classList.remove("sortie"); plante.style.transition = "none"; Object.assign(plante.style, { width: w + "px", height: h + "px", left: g + "px", top: sol - ay * h + 6 + "px", transformOrigin: `${ax * 100}% ${ay * 100}%` }); plante.innerHTML = `<img src="${web(r.p.slug)}" alt="">`; plante.offsetWidth; plante.style.transition = "";
+  const im = plante.firstChild; im.decode().catch(() => {}).then(() => { if (ouvert === p && plante.firstChild === im) plante.classList.add("sortie"); });
+}
+function apres() { if (!ouvert) return; const [R, d] = place(ouvert.q); let { c, i, q } = ouvert, o; do { if (++i >= R.l.length) { i = 0; c++; } o = R.l[i]; } while (!o.r || (actif && o.r.usage !== actif && R.l.some(z => z.r?.usage === actif)));
+  const cle = q + ":" + c + ":" + i; if (!poses.has(cle)) poses.set(cle, poser(q, c, o, i, d + c * R.L + o.x, q * RANG + o.y)); ouvrir(poses.get(cle)); }
+feuille.el.addEventListener("click", e => { if (e.target.closest(".bas")) apres(); });
+addEventListener("keydown", e => { const d = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key]; if (d) { e.preventDefault(); e.stopImmediatePropagation(); if (ouvert) feuille.fermer(); glisser(x + d[0] * W * .6, y + d[1] * H * .4, 450); } }, true);
+
+// ---- les usages
+function trier(e, o) { e.classList.toggle("tu", !!actif && o.r.usage !== actif); }
+for (const u of Object.keys(USAGES)) { if (!TOUS.some(r => r.usage === u)) continue; const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<span>${USAGES[u]}</span>`; b.setAttribute("aria-label", USAGES[u]); b.setAttribute("aria-pressed", "false"); teintes(b, u);
+  b.onclick = () => { actif = actif === u ? null : u; if (ouvert) feuille.fermer(); document.querySelectorAll("#usages button").forEach(z => z.setAttribute("aria-pressed", String(!!actif && z === b))); for (const p of poses.values()) if (p.o.r) trier(p.e, p.o); if (actif) proche(); }; $("#usages").append(b); }
+// un usage rare peut être loin : le tableau y va
+function proche() { let m = null; const cx = x + W / 2, cy = y + H / 2; for (let q = Math.floor(y / RANG) - 8; q < (y + H) / RANG + 8; q++) { const [R, d] = place(q); for (let c = Math.floor((x - d) / R.L) - 1; c <= Math.floor((x + W - d) / R.L) + 1; c++) R.l.forEach(o => { if (o.r?.usage !== actif) return; const X = d + c * R.L + o.x + o.w / 2, Y = q * RANG + RANG / 2, e = Math.hypot(X - cx, Y - cy); if (!m || e < m[0]) m = [e, X, Y]; }); } if (m && m[0] > W * .45) glisser(m[1] - W / 2, m[2] - H / 2, 900); }
+
+// ---- départ : le tableau arrive en glissant de biais, pour montrer qu'il va dans tous les sens. Au retour d'une fiche, on le retrouve où on l'a laissé.
+Promise.all([document.fonts.load("400 40px Basteleur"), document.fonts.load("400 13px Ronzino")]).catch(() => {}).then(() => {
+  composer(); let l = null; try { l = parent.TUB.arriere && JSON.parse(sessionStorage.getItem(CLR)); } catch { /* page ouverte seule */ }
+  if (l) { [x, y] = l; dessiner(); } else { x = Math.random() * 6000 | 0; y = Math.random() * 60 * RANG | 0; dessiner(); if (!tenu) glisser(x + 250, y + 190, 2100); }
+  window.recits = { rangs, place, get etat() { return { x, y, n: poses.size, ouvert: ouvert?.o.r.titre, actif }; } };
+});
+addEventListener("resize", () => { if (innerWidth === W) { H = tableau.clientHeight; px = 1e9; return dessiner(); } feuille.fermer(); for (const p of poses.values()) p.e.remove(); poses.clear(); px = 1e9; composer(); dessiner(); });
 </script>
-<script src="menu.js?v=1d5b8bc4"></script>
+<script src="menu.js?v=fa2aec08"></script>
 </body>
 </html>

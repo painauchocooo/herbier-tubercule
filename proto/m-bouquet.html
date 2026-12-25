@@ -16,9 +16,9 @@ addEventListener("click", e => {
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try { if (parent.TUB.relais) document.documentElement.className = "relais"; } catch { /* page ouverte seule */ }</script>
-<link rel="stylesheet" href="vendor/polices.css?v=1d5b8bc4">
-<link rel="stylesheet" href="commun.css?v=1d5b8bc4">
-<link rel="stylesheet" href="m.css?v=1d5b8bc4">
+<link rel="stylesheet" href="vendor/polices.css?v=fa2aec08">
+<link rel="stylesheet" href="commun.css?v=fa2aec08">
+<link rel="stylesheet" href="m.css?v=fa2aec08">
 <title>Tubercule — Le bouquet</title>
 <style>
   html, body { height: 100%; overflow: hidden; background: var(--cobalt); } html.relais, .relais body { background: none; }
@@ -31,7 +31,7 @@ addEventListener("click", e => {
   .blanc .pl { scale: 0; } .blanc.sort .pl { scale: 1; transition: scale 1s calc(var(--n) * 80ms) cubic-bezier(.2,1.15,.4,1); }
   #rond { z-index: 2; position: absolute; inset: 0; background: var(--cobalt); clip-path: circle(var(--r, 0px) at var(--x, 50%) var(--y, 50%)); pointer-events: none; } #rond .bq { transform-origin: var(--x, 50%) var(--y, 50%); transform: scale(1.7); }
   #cercle { z-index: 3; position: absolute; left: 0; top: 0; width: 172px; height: 172px; margin: -86px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; opacity: 0; }
-  :root { --terre: 214px; } .carton { gap: 6px; } .terre { background: none; pointer-events: none; } .terre::before { display: none; } .terre a { pointer-events: auto; }
+  :root { --terre: 158px; } .terre .nom { font-size: 30px; } .terre .gestes { margin: 0; } .terre .ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .carton { gap: 6px; } .terre { background: none; pointer-events: none; } .terre::before { display: none; } .terre a { pointer-events: auto; }
   #refaire { position: fixed; left: 20px; top: 8px; z-index: 6; color: #fff; }
 </style>
 </head>
@@ -40,9 +40,9 @@ addEventListener("click", e => {
 <div id="scene" aria-hidden="true"><div class="bq blanc"></div><div id="rond"><div class="bq"></div></div><i id="cercle"></i></div>
 <a class="lien" id="refaire" href="accueil-lisiere.html">↺ Refaire la promenade</a>
 <section class="terre" aria-live="polite"><div class="carton"></div></section>
-<script src="donnees.js?v=1d5b8bc4"></script>
-<script src="pre-attaches.js?v=1d5b8bc4"></script>
-<script src="m.js?v=1d5b8bc4"></script>
+<script src="donnees.js?v=fa2aec08"></script>
+<script src="pre-attaches.js?v=fa2aec08"></script>
+<script src="m.js?v=fa2aec08"></script>
 <script>
 // Le bouquet en cyanotype, debout. Un seul geste : poser le doigt, la loupe rend sa couleur à la plante et la nomme.
 menu(-1);
@@ -50,7 +50,7 @@ const NOMBRES = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept
 const lus = new URLSearchParams(QS).get("c")?.split(",") || (() => { try { return JSON.parse(sessionStorage.getItem(CLE)); } catch { return null; } })() || [];
 const choix = lus.filter(s => ATTACHE[s]).slice(0, 10), cueilli = choix.length > 0, P = (cueilli ? choix : DEFAUT).map(s => ({ s, d: CABINET.find(p => p.slug === s), at: ATTACHE[s] })), n = P.length;
 const [blanc, couleur] = document.querySelectorAll(".bq"), carton = $(".carton"), rond = $("#rond"), cercle = $("#cercle"), html = document.documentElement;
-const accueil = `<h1 class="nom" style="font-size:min(7.4vw,31px);text-wrap:wrap">${n === 1 ? "Rien dans cette plante" : "Rien dans ce bouquet"}<br>ne se mange.</h1><p>${cueilli ? "Votre cueillette" : "Le bouquet du Cabinet"} · ${NOMBRES[n]} plante${n > 1 ? "s" : ""}</p><p>Touchez une plante</p>`; carton.innerHTML = accueil;
+const accueil = `<h1 class="nom" style="font-size:min(7.4vw,31px);text-wrap:wrap">${n === 1 ? "Rien dans cette plante" : "Rien dans ce bouquet"}<br>ne se mange.</h1><p>${cueilli ? "Votre cueillette" : "Le bouquet du Cabinet"} · ${NOMBRES[n]} plante${n > 1 ? "s" : ""}</p><p class="sr">Touchez une plante</p>`; carton.innerHTML = accueil;
 $("#refaire").addEventListener("click", () => { try { sessionStorage.removeItem(CLE); } catch { /* stockage bloqué */ } });
 const ign = (x, y) => { const f = .06711056 * x + .00583715 * y, k = 52.9829189 * (f - Math.floor(f)); return k - Math.floor(k); };
 // l'empreinte : traits de la gravure et contour en blanc, cernés d'un halo bleu qui sépare les plantes
@@ -65,7 +65,7 @@ async function charger(p) {
 }
 // l'éventail : les plus élancées au centre et en haut ; tout tient dans la largeur, rien n'est coupé
 function composer() {
-  const l = P.filter(p => p.c), m = l.length, W = innerWidth, B = innerHeight - 214, haut = 62; [...l].sort((a, b) => a.ar - b.ar).forEach((p, i) => { const c = i ? (i % 2 ? -1 : 1) * Math.ceil(i / 2) : 0, t = m > 1 ? Math.ceil(i / 2) / Math.ceil((m - 1) / 2 || 1) : 0; p.ang = (m === 2 ? (i ? 14 : -12) : Math.sign(c) * t * 47) - p.phi * .85; p.h = 1 - t * .36; p.z = 20 - i; });
+  const l = P.filter(p => p.c), m = l.length, W = innerWidth, B = innerHeight - 168, haut = 60; [...l].sort((a, b) => a.ar - b.ar).forEach((p, i) => { const c = i ? (i % 2 ? -1 : 1) * Math.ceil(i / 2) : 0, t = m > 1 ? Math.ceil(i / 2) / Math.ceil((m - 1) / 2 || 1) : 0; p.ang = (m === 2 ? (i ? 14 : -12) : Math.sign(c) * t * 47) - p.phi * .85; p.h = 1 - t * .36; p.z = 20 - i; });
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of l) { const a = p.ang * Math.PI / 180; for (const [u, v] of p.bords) { const dx = (u - p.at[0]) * p.ar * p.h, dy = (v - p.at[1]) * p.h, X = dx * Math.cos(a) - dy * Math.sin(a), Y = dx * Math.sin(a) + dy * Math.cos(a); x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
   const k = Math.min((W - 24) / (x1 - x0), (B - haut) / (y1 - y0)), ox = W / 2 - (x0 + x1) / 2 * k, oy = B - y1 * k - Math.max(0, (B - haut - (y1 - y0) * k) / 2);
   l.forEach(p => { const h = p.h * k, w = h * p.ar, i = P.indexOf(p); for (const e of p.el) { Object.assign(e.style, { left: ox - p.at[0] * w + "px", top: oy - p.at[1] * h + "px", width: w + "px", height: h + "px", transformOrigin: `${p.at[0] * 100}% ${p.at[1] * 100}%`, rotate: p.ang + "deg", zIndex: p.z }); e.style.setProperty("--n", i); } p.m = [ox, oy, p.ang * Math.PI / 180, w, h]; });
@@ -75,9 +75,9 @@ const dans = (p, x, y) => { const [ox, oy, a, w, h] = p.m, dx = x - ox, dy = y -
 function trouver(x, y) { let m = null, d = 1e9; for (const p of P) { if (!p.m) continue; const [u, v] = dans(p, x, y); if (u >= 0 && u < 1 && v >= 0 && v < 1 && p.A[(v * p.H | 0) * p.W + (u * p.W | 0)] > 90 && (!m || !m.touche || p.z > m.z)) { if (m) m.touche = false; m = p; p.touche = true; d = -1; continue; } if (d < 0) continue; const e = Math.hypot((u - p.cx) * p.m[3], (v - p.cy) * p.m[4]); if (e < d) { d = e; m = p; } } P.forEach(p => { p.touche = false; }); return m; }
 let nom = null, prise = false;
 function loupe(e) {
-  const x = clamp(e.clientX, 20, innerWidth - 20), y = clamp(e.clientY - 58, 60, innerHeight - 200), p = trouver(x, y);   // un peu au-dessus du doigt, pour ne pas la cacher
+  const x = clamp(e.clientX, 20, innerWidth - 20), y = clamp(e.clientY - 58, 60, innerHeight - 150), p = trouver(x, y);   // un peu au-dessus du doigt, pour ne pas la cacher
   for (const o of [rond]) { o.style.setProperty("--x", x + "px"); o.style.setProperty("--y", y + "px"); o.style.setProperty("--r", "85px"); } cercle.style.transform = `translate(${x}px, ${y}px)`; cercle.style.opacity = 1;
-  if (p && p !== nom) { nom = p; carton.innerHTML = `<h2 class="nom">${p.d.nom}</h2><div class="gestes"><a class="action" href="${FICHE(p.s)}">Ouvrir la fiche →</a></div>`; }
+  if (p && p !== nom) { nom = p; carton.innerHTML = `<div class="ligne"><h2 class="nom">${p.d.nom}</h2><a class="lien" style="white-space:nowrap" href="${FICHE(p.s)}">Ouvrir la fiche →</a></div>`; }
 }
 const scene = $("#scene"); scene.addEventListener("pointerdown", e => { prise = true; try { scene.setPointerCapture(e.pointerId); } catch { /* pointeur parti */ } loupe(e); }); scene.addEventListener("pointermove", e => { if (prise) loupe(e); }); for (const t of ["pointerup", "pointercancel"]) scene.addEventListener(t, () => { prise = false; });
 (async () => {
@@ -92,6 +92,6 @@ const scene = $("#scene"); scene.addEventListener("pointerdown", e => { prise = 
   for (const p of P) if (p.im) { const f = new Image(); f.src = web(p.s); try { await f.decode(); p.im.src = f.src; } catch { /* la petite suffit */ } }
 })();
 </script>
-<script src="menu.js?v=1d5b8bc4"></script>
+<script src="menu.js?v=fa2aec08"></script>
 </body>
 </html>
